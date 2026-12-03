@@ -2,257 +2,415 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123b70">
-  <meta name="description" content="Studyhub Zim connects students to MedStudy, O Level and A Level learning websites.">
-  <title>Studyhub Zim</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b18">
+<meta name="description" content="Study Hub Zim - Your learning platform.">
+<title>Study Hub Zim</title>
 
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon.png">
 
-  <style>
-    :root {
-      --navy: #123b70;
-      --blue: #1675d1;
-      --green: #18864b;
-      --purple: #7437bd;
-      --text: #172b46;
-      --muted: #617087;
-      --bg: #f5f8fc;
-    }
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-    * { box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 50% 0%, #102b54 0%, transparent 45%),
+    linear-gradient(145deg, #030712, #071426 55%, #020617);
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 25px 16px 45px;
+}
 
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: var(--text);
-      background: var(--bg);
-      min-height: 100vh;
-    }
+.container {
+  width: 100%;
+  max-width: 1050px;
+  margin: auto;
+}
 
-    header {
-      background: white;
-      border-bottom: 1px solid #e5eaf1;
-      padding: 24px 18px;
-      text-align: center;
-    }
+header {
+  text-align: center;
+  padding: 35px 15px 30px;
+}
 
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      justify-content: center;
-    }
+.logo {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
 
-    .logo {
-      display: grid;
-      place-items: center;
-      background: #e8f2ff;
-      color: var(--navy);
-      border-radius: 16px;
-      width: 54px;
-      height: 54px;
-      font-size: 30px;
-    }
+h1 {
+  font-size: clamp(30px, 6vw, 48px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow: 0 0 20px #168bff80;
+}
 
-    h1 {
-      margin: 0;
-      font-size: clamp(25px, 5vw, 38px);
-      letter-spacing: -1.3px;
-    }
+h1 span {
+  color: #28a5ff;
+}
 
-    h1 span { color: var(--blue); }
+.subtitle {
+  color: #a8bdd8;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+}
 
-    .tagline {
-      margin: 10px 0 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
+.line {
+  width: 130px;
+  height: 3px;
+  background: #168bff;
+  box-shadow: 0 0 15px #168bff;
+  border-radius: 10px;
+  margin: 22px auto 0;
+}
 
-    main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 30px 18px;
-    }
+.section-title {
+  text-align: center;
+  margin: 25px 0 22px;
+  font-size: 20px;
+  letter-spacing: 2px;
+  color: #d8eaff;
+}
 
-    .welcome { margin-bottom: 22px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 19px;
+}
 
-    .welcome h2 {
-      margin: 0 0 7px;
-      font-size: 24px;
-    }
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 155px;
+  padding: 22px 12px;
+  text-align: center;
+  text-decoration: none;
+  color: white;
+  background: linear-gradient(145deg, #101f38, #081326);
+  border: 1px solid #168bff;
+  border-radius: 17px;
+  box-shadow:
+    0 0 8px #168bff35,
+    inset 0 0 15px #168bff0c;
+  transition: transform .2s, box-shadow .2s;
+  cursor: pointer;
+}
 
-    .welcome p {
-      margin: 0;
-      line-height: 1.6;
-      color: var(--muted);
-    }
+.tile:hover {
+  transform: translateY(-5px);
+  box-shadow:
+    0 0 12px #168bff,
+    0 0 30px #168bff40,
+    inset 0 0 20px #168bff18;
+}
 
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
+.tile:active {
+  transform: scale(.97);
+}
 
-    .card {
-      background: white;
-      border: 1px solid #e5eaf1;
-      border-radius: 20px;
-      padding: 22px 18px;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      box-shadow: 0 5px 18px #16365c0a;
-    }
+.tile .emoji {
+  font-size: 39px;
+  margin-bottom: 13px;
+}
 
-    .symbol {
-      width: 58px;
-      height: 58px;
-      border-radius: 17px;
-      display: grid;
-      place-items: center;
-      font-size: 31px;
-      margin-bottom: 17px;
-    }
+.tile h2 {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
 
-    .medical .symbol { background: #e4f2ff; }
-    .olevel .symbol { background: #e5f7e9; }
-    .alevel .symbol { background: #f0e8ff; }
+.tile p {
+  font-size: 12px;
+  color: #a8bdd8;
+  line-height: 1.5;
+}
 
-    .card h3 {
-      font-size: 22px;
-      margin: 0 0 7px;
-    }
+.university { border-color: #268fff; }
+.olevel { border-color: #20d7a1; }
+.alevel { border-color: #a879ff; }
+.psychometric { border-color: #ffbd45; }
+.competition { border-color: #ff647c; }
+.mentorship { border-color: #39d9e8; }
+.scholarships { border-color: #e9bd45; }
+.tutor { border-color: #54df91; }
+.store { border-color: #ff9c48; }
+.support { border-color: #ff6d9c; }
+.registration { border-color: #a879ff; }
 
-    .card p {
-      font-size: 14px;
-      color: var(--muted);
-      line-height: 1.55;
-      margin: 0 0 22px;
-      flex: 1;
-    }
+.admin-area {
+  text-align: center;
+  margin-top: 35px;
+}
 
-    .open {
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      font-weight: 700;
-      padding: 12px 15px;
-      border-radius: 12px;
-      color: white;
-      transition: filter .2s, transform .2s;
-    }
+.admin-login {
+  display: inline-block;
+  min-width: 210px;
+  padding: 14px 25px;
+  border: 1px solid #ffbd45;
+  border-radius: 12px;
+  background: #171b27;
+  color: #ffcf70;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 0 13px #ffbd4530;
+  transition: .2s;
+}
 
-    .open:hover { filter: brightness(.94); }
-    .open:active { transform: scale(.98); }
-    .medical .open { background: var(--blue); }
-    .olevel .open { background: var(--green); }
-    .alevel .open { background: var(--purple); }
+.admin-login:hover {
+  box-shadow: 0 0 22px #ffbd45;
+  transform: translateY(-3px);
+}
 
-    .note {
-      margin-top: 25px;
-      background: #eaf2fc;
-      border-radius: 14px;
-      padding: 15px 17px;
-      color: #294d77;
-      font-size: 14px;
-      line-height: 1.6;
-    }
+footer {
+  text-align: center;
+  margin-top: 40px;
+  color: #7188a7;
+  font-size: 12px;
+  line-height: 1.8;
+}
 
-    footer {
-      text-align: center;
-      padding: 18px;
-      color: var(--muted);
-      font-size: 13px;
-    }
+.notice {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000b;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
 
-    @media (max-width: 650px) {
-      main { padding: 25px 14px; }
-      .cards { grid-template-columns: 1fr; gap: 14px; }
-      .card {
-        display: grid;
-        grid-template-columns: 58px 1fr;
-        column-gap: 14px;
-        padding: 17px;
-      }
-      .symbol { grid-row: 1 / 3; margin: 0; }
-      .card h3 { align-self: end; }
-      .card p { margin: 4px 0 14px; }
-      .open { grid-column: 1 / -1; }
-    }
+.notice-box {
+  width: 100%;
+  max-width: 340px;
+  background: #101f38;
+  border: 1px solid #168bff;
+  border-radius: 17px;
+  padding: 27px;
+  text-align: center;
+  box-shadow: 0 0 30px #168bff55;
+}
 
-    @media (min-width: 651px) and (max-width: 800px) {
-      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-  </style>
+.notice-box h2 {
+  color: #54b5ff;
+  margin-bottom: 12px;
+}
+
+.notice-box p {
+  color: #c3d5eb;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.notice-box button {
+  margin-top: 20px;
+  padding: 11px 28px;
+  border: 0;
+  border-radius: 9px;
+  background: #168bff;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  body {
+    padding: 12px 12px 35px;
+  }
+
+  header {
+    padding-top: 25px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .tile {
+    min-height: 145px;
+    padding: 17px 8px;
+  }
+
+  .tile .emoji {
+    font-size: 34px;
+  }
+
+  .tile h2 {
+    font-size: 14px;
+  }
+
+  .tile p {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 350px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
 </head>
 
 <body>
-  <header>
-    <div class="brand">
-      <div class="logo" aria-hidden="true">🎓</div>
-      <h1>Studyhub <span>Zim</span></h1>
-    </div>
-    <p class="tagline">Learn · Practise · Excel</p>
-  </header>
 
-  <main>
-    <section class="welcome">
-      <h2>Your learning hub</h2>
-      <p>Choose your study platform to get started.</p>
-    </section>
+<div class="container">
 
-    <section class="cards" aria-label="Study websites">
-      <article class="card medical">
-        <div class="symbol" aria-hidden="true">🩺</div>
-        <h3>MedStudy</h3>
-        <p>Medical quizzes and learning resources for your studies.</p>
-        <a class="open"
-                      href="./medstudy.html">
-          Open MedStudy →
-        </a>
-      </article>
+<header>
+  <div class="logo">🎓</div>
+  <h1>STUDY HUB <span>ZIM</span></h1>
+  <p class="subtitle">
+    Your education. Your opportunities. Your future.<br>
+    One platform connecting learners across Zimbabwe.
+  </p>
+  <div class="line"></div>
+</header>
 
-      <article class="card olevel">
-        <div class="symbol" aria-hidden="true">📚</div>
-        <h3>O Level</h3>
-        <p>Practise your subjects and prepare for examinations.</p>
-        <a class="open"
-           href="https://imoyo3250-netizen.github.io/O-Level-/">
-          Open O Level →
-        </a>
-      </article>
+<h2 class="section-title">EXPLORE OUR PLATFORMS</h2>
 
-      <article class="card alevel">
-        <div class="symbol" aria-hidden="true">⚛️</div>
-        <h3>A Level</h3>
-        <p>Explore advanced subjects and prepare for examinations.</p>
-        <a class="open"
-           href="https://imoyo3250-netizen.github.io/A-Level/">
-          Open A Level →
-        </a>
-      </article>
-    </section>
+<main class="grid">
 
-    <div class="note">
-      💡 <strong>Study anywhere.</strong> Open your preferred website
-      using the buttons above. An internet connection is required.
-    </div>
-  </main>
+  <a class="tile university" href="./medstudy.html">
+    <div class="emoji">🩺</div>
+    <h2>UNIVERSITY</h2>
+    <p>Medical studies and university learning</p>
+  </a>
 
-  <footer>Studyhub Zim · Your learning, all in one place</footer>
+  <a class="tile olevel"
+     href="https://imoyo3250-netizen.github.io/O-Level-/">
+    <div class="emoji">📘</div>
+    <h2>O LEVEL</h2>
+    <p>Notes, quizzes and examination preparation</p>
+  </a>
+
+  <a class="tile alevel"
+     href="https://imoyo3250-netizen.github.io/A-Level/">
+    <div class="emoji">🎓</div>
+    <h2>A LEVEL</h2>
+    <p>Advanced learning and revision resources</p>
+  </a>
+
+  <a class="tile psychometric" href="#"
+     onclick="comingSoon(event, 'Psychometric Tests')">
+    <div class="emoji">🧠</div>
+    <h2>PSYCHOMETRIC TESTS</h2>
+    <p>Discover your strengths and abilities</p>
+  </a>
+
+  <a class="tile competition" href="#"
+     onclick="comingSoon(event, 'Study Hub Online Competition')">
+    <div class="emoji">🏆</div>
+    <h2>ONLINE COMPETITION</h2>
+    <p>Challenge yourself and compete</p>
+  </a>
+
+  <a class="tile mentorship" href="#"
+     onclick="comingSoon(event, 'Mentorships')">
+    <div class="emoji">🤝</div>
+    <h2>MENTORSHIPS</h2>
+    <p>Connect with experienced mentors</p>
+  </a>
+
+  <a class="tile scholarships" href="#"
+     onclick="comingSoon(event, 'Scholarships')">
+    <div class="emoji">🎖️</div>
+    <h2>SCHOLARSHIPS</h2>
+    <p>Explore educational opportunities</p>
+  </a>
+
+  <a class="tile tutor" href="#"
+     onclick="comingSoon(event, 'Find a Tutor')">
+    <div class="emoji">👨‍🏫</div>
+    <h2>FIND A TUTOR</h2>
+    <p>Find free or paid tutoring support</p>
+  </a>
+
+  <a class="tile store" href="#"
+     onclick="comingSoon(event, 'Store / Cart')">
+    <div class="emoji">🛒</div>
+    <h2>STORE / CART</h2>
+    <p>Explore educational products</p>
+  </a>
+
+  <a class="tile support" href="#"
+     onclick="comingSoon(event, 'Support Us')">
+    <div class="emoji">❤️</div>
+    <h2>SUPPORT US</h2>
+    <p>Help us grow educational access</p>
+  </a>
+
+  <a class="tile registration" href="#"
+     onclick="comingSoon(event, 'Tutor Registration')">
+    <div class="emoji">📝</div>
+    <h2>TUTOR REGISTRATION</h2>
+    <p>Join our tutoring community</p>
+  </a>
+
+</main>
+
+<div class="admin-area">
+  <a class="admin-login" href="./medstudy.html?mode=admin">
+    🔐 ADMIN LOGIN
+  </a>
+</div>
+
+<footer>
+  <p>STUDY HUB ZIM</p>
+  <p>Learning today. Leading tomorrow.</p>
+</footer>
+
+</div>
+
+<div class="notice" id="notice">
+  <div class="notice-box">
+    <h2>Coming Soon 🚀</h2>
+    <p id="noticeText">
+      This service is currently being developed.
+    </p>
+    <button onclick="closeNotice()">GOT IT</button>
+  </div>
+</div>
 
 <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js")
-        .then(() => console.log("Studyhub service worker registered"))
-        .catch((error) => console.error("Service worker registration failed:", error));
-    });
+function comingSoon(event, service) {
+  event.preventDefault();
+
+  document.getElementById("noticeText").textContent =
+    service + " is currently being developed. It will be available soon.";
+
+  document.getElementById("notice").style.display = "flex";
+}
+
+function closeNotice() {
+  document.getElementById("notice").style.display = "none";
+}
+
+document.getElementById("notice").addEventListener("click", function(event) {
+  if (event.target === this) {
+    closeNotice();
   }
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js").catch(function(error) {
+      console.log("Service worker registration failed:", error);
+    });
+  });
+}
 </script>
+
 </body>
 </html>
