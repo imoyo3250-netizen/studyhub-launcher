@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050b18">
-<meta name="description" content="Study Hub Zim - Your learning platform.">
+<meta name="theme-color" content="#02040a">
+<meta name="description" content="Study Hub Zim - Learn, Practise, Compete and Grow.">
 <title>Study Hub Zim</title>
 
 <link rel="manifest" href="./manifest.json">
@@ -22,170 +22,238 @@
 body {
   min-height: 100vh;
   background:
-    radial-gradient(circle at 50% 0%, #102b54 0%, transparent 45%),
-    linear-gradient(145deg, #030712, #071426 55%, #020617);
-  color: #ffffff;
+    radial-gradient(ellipse at top, #101b35 0%, #03050a 55%, #000 100%);
+  color: white;
   font-family: Arial, Helvetica, sans-serif;
-  padding: 25px 16px 45px;
+  padding: 12px;
 }
 
 .container {
   width: 100%;
-  max-width: 1050px;
-  margin: auto;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px;
+  border: 3px solid #bdeaff;
+  border-radius: 27px;
+  background: linear-gradient(145deg, #03060c, #080d17, #02040a);
+  box-shadow:
+    0 0 8px #31aaff,
+    0 0 20px #168bff80,
+    inset 0 0 15px #168bff18;
 }
 
 header {
   text-align: center;
-  padding: 35px 15px 30px;
+  padding: 12px 5px 17px;
 }
 
 .logo {
-  font-size: 48px;
-  margin-bottom: 12px;
+  font-size: clamp(48px, 8vw, 72px);
+  line-height: 1.1;
+  filter: drop-shadow(0 0 12px #008cff);
 }
 
 h1 {
-  font-size: clamp(30px, 6vw, 48px);
+  font-size: clamp(28px, 5vw, 43px);
   font-weight: 900;
-  letter-spacing: 1px;
-  text-shadow: 0 0 20px #168bff80;
-}
-
-h1 span {
-  color: #28a5ff;
+  margin-top: 3px;
+  text-shadow: 0 0 13px #ffffff40;
 }
 
 .subtitle {
-  color: #a8bdd8;
-  margin-top: 12px;
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.line {
-  width: 130px;
-  height: 3px;
-  background: #168bff;
-  box-shadow: 0 0 15px #168bff;
-  border-radius: 10px;
-  margin: 22px auto 0;
-}
-
-.section-title {
-  text-align: center;
-  margin: 25px 0 22px;
-  font-size: 20px;
-  letter-spacing: 2px;
-  color: #d8eaff;
+  font-size: clamp(13px, 2.5vw, 19px);
+  margin-top: 6px;
+  color: #e4e9f4;
+  font-weight: 600;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 19px;
+  gap: 11px;
+  padding: 0 5px;
 }
 
 .tile {
-  position: relative;
+  min-width: 0;
+  min-height: 112px;
+  padding: 12px 5px;
+  border-radius: 16px;
+  border: 1px solid #263d59;
+  background: linear-gradient(145deg, #111c2b, #080e18);
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  min-height: 155px;
-  padding: 22px 12px;
+  align-items: center;
   text-align: center;
   text-decoration: none;
   color: white;
-  background: linear-gradient(145deg, #101f38, #081326);
-  border: 1px solid #168bff;
-  border-radius: 17px;
   box-shadow:
-    0 0 8px #168bff35,
-    inset 0 0 15px #168bff0c;
-  transition: transform .2s, box-shadow .2s;
+    0 4px 12px #000a,
+    inset 0 0 12px #ffffff08;
+  transition: .2s ease;
   cursor: pointer;
 }
 
-.tile:hover {
-  transform: translateY(-5px);
-  box-shadow:
-    0 0 12px #168bff,
-    0 0 30px #168bff40,
-    inset 0 0 20px #168bff18;
-}
-
 .tile:active {
-  transform: scale(.97);
+  transform: scale(.96);
 }
 
-.tile .emoji {
-  font-size: 39px;
-  margin-bottom: 13px;
+.tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 17px #168bff70;
+}
+
+.tile .icon {
+  font-size: clamp(30px, 5vw, 45px);
+  line-height: 1.15;
+  margin-bottom: 7px;
+  filter: drop-shadow(0 0 7px currentColor);
 }
 
 .tile h2 {
-  font-size: 16px;
+  font-size: clamp(12px, 2vw, 18px);
+  line-height: 1.15;
   font-weight: 800;
-  margin-bottom: 7px;
+  overflow-wrap: anywhere;
 }
 
 .tile p {
-  font-size: 12px;
-  color: #a8bdd8;
-  line-height: 1.5;
+  font-size: 10px;
+  color: #bdcce0;
+  margin-top: 5px;
+  line-height: 1.3;
 }
 
-.university { border-color: #268fff; }
-.olevel { border-color: #20d7a1; }
-.alevel { border-color: #a879ff; }
-.psychometric { border-color: #ffbd45; }
-.competition { border-color: #ff647c; }
-.mentorship { border-color: #39d9e8; }
-.scholarships { border-color: #e9bd45; }
-.tutor { border-color: #54df91; }
-.store { border-color: #ff9c48; }
-.support { border-color: #ff6d9c; }
-.registration { border-color: #a879ff; }
+/* Individual tile colours */
+
+.university {
+  background: linear-gradient(145deg, #073d86, #061b40);
+  border-color: #087dff;
+}
+
+.university .icon { color: #168bff; }
+
+.alevel {
+  background: linear-gradient(145deg, #48204c, #170e28);
+  border-color: #a844b8;
+}
+
+.alevel .icon { color: #ff65dc; }
+
+.olevel {
+  background: linear-gradient(145deg, #07534f, #071f25);
+  border-color: #00bfa9;
+}
+
+.olevel .icon { color: #00e7c3; }
+
+.psychometric {
+  background: linear-gradient(145deg, #182d3c, #0a1724);
+  border-color: #314c61;
+}
+
+.psychometric .icon { color: #ff6cdb; }
+
+.competition {
+  background: linear-gradient(145deg, #252e39, #111923);
+  border-color: #43515e;
+}
+
+.competition .icon { color: #ffd21c; }
+
+.mentorship {
+  background: linear-gradient(145deg, #252044, #101329);
+  border-color: #4d3d83;
+}
+
+.mentorship .icon { color: #ed55ef; }
+
+.scholarships {
+  background: linear-gradient(145deg, #29302b, #121b19);
+  border-color: #62612a;
+}
+
+.scholarships .icon { color: #ffe52c; }
+
+.tutor {
+  background: linear-gradient(145deg, #102d3d, #091923);
+  border-color: #176c91;
+}
+
+.tutor .icon { color: #13baff; }
+
+.store {
+  background: linear-gradient(145deg, #172d3b, #091723);
+  border-color: #17617d;
+}
+
+.store .icon { color: #08d8ed; }
+
+.support {
+  background: linear-gradient(145deg, #172b3a, #091521);
+  border-color: #405b72;
+}
+
+.support .icon { color: #ff5b9c; }
+
+.registration {
+  background: linear-gradient(145deg, #0b3545, #071c2b);
+  border: 2px solid #39aaff;
+  box-shadow:
+    0 0 9px #168bff,
+    inset 0 0 12px #168bff20;
+}
+
+.registration .icon { color: #00d5e9; }
+
+/* Admin login remains at the bottom */
 
 .admin-area {
+  padding: 17px 5px 7px;
   text-align: center;
-  margin-top: 35px;
 }
 
 .admin-login {
-  display: inline-block;
-  min-width: 210px;
-  padding: 14px 25px;
-  border: 1px solid #ffbd45;
-  border-radius: 12px;
-  background: #171b27;
-  color: #ffcf70;
-  font-weight: 800;
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 15px 12px;
+  border: 2px solid #35aaff;
+  border-radius: 14px;
+  color: white;
+  background: linear-gradient(100deg, #0648c9, #087bff);
+  font-size: 17px;
+  font-weight: 900;
   text-decoration: none;
-  box-shadow: 0 0 13px #ffbd4530;
+  box-shadow:
+    0 0 10px #168bff,
+    0 0 22px #168bff65;
   transition: .2s;
 }
 
 .admin-login:hover {
-  box-shadow: 0 0 22px #ffbd45;
   transform: translateY(-3px);
+  box-shadow: 0 0 25px #168bff;
 }
 
 footer {
   text-align: center;
-  margin-top: 40px;
-  color: #7188a7;
-  font-size: 12px;
-  line-height: 1.8;
+  color: #8da2bd;
+  font-size: 11px;
+  margin-top: 14px;
+  padding-bottom: 5px;
 }
+
+/* Coming soon popup */
 
 .notice {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #000b;
+  background: #000d;
   align-items: center;
   justify-content: center;
   padding: 20px;
@@ -194,71 +262,83 @@ footer {
 .notice-box {
   width: 100%;
   max-width: 340px;
-  background: #101f38;
-  border: 1px solid #168bff;
-  border-radius: 17px;
-  padding: 27px;
+  padding: 25px;
   text-align: center;
-  box-shadow: 0 0 30px #168bff55;
+  border: 2px solid #35aaff;
+  border-radius: 18px;
+  background: #081321;
+  box-shadow: 0 0 25px #168bff80;
 }
 
 .notice-box h2 {
-  color: #54b5ff;
+  color: #45b5ff;
   margin-bottom: 12px;
 }
 
 .notice-box p {
-  color: #c3d5eb;
-  line-height: 1.6;
+  color: #d7e4f4;
   font-size: 14px;
+  line-height: 1.6;
 }
 
 .notice-box button {
-  margin-top: 20px;
+  margin-top: 18px;
   padding: 11px 28px;
   border: 0;
   border-radius: 9px;
-  background: #168bff;
+  background: #087bff;
   color: white;
   font-weight: bold;
-  cursor: pointer;
 }
 
-@media (max-width: 700px) {
+/* Mobile layout */
+
+@media (max-width: 480px) {
   body {
-    padding: 12px 12px 35px;
+    padding: 7px;
+  }
+
+  .container {
+    padding: 8px;
+    border-width: 2px;
+    border-radius: 20px;
   }
 
   header {
-    padding-top: 25px;
+    padding: 8px 3px 14px;
   }
 
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 8px;
+    padding: 0 2px;
   }
 
   .tile {
-    min-height: 145px;
-    padding: 17px 8px;
-  }
-
-  .tile .emoji {
-    font-size: 34px;
-  }
-
-  .tile h2 {
-    font-size: 14px;
+    min-height: 103px;
+    padding: 9px 3px;
+    border-radius: 12px;
   }
 
   .tile p {
-    font-size: 11px;
+    font-size: 9px;
+  }
+
+  .admin-login {
+    font-size: 15px;
   }
 }
 
-@media (max-width: 350px) {
-  .grid {
-    grid-template-columns: 1fr;
+@media (max-width: 330px) {
+  .tile {
+    min-height: 94px;
+  }
+
+  .tile h2 {
+    font-size: 11px;
+  }
+
+  .tile .icon {
+    font-size: 27px;
   }
 }
 </style>
@@ -268,117 +348,97 @@ footer {
 
 <div class="container">
 
-<header>
-  <div class="logo">🎓</div>
-  <h1>STUDY HUB <span>ZIM</span></h1>
-  <p class="subtitle">
-    Your education. Your opportunities. Your future.<br>
-    One platform connecting learners across Zimbabwe.
-  </p>
-  <div class="line"></div>
-</header>
+  <header>
+    <div class="logo">🎓</div>
+    <h1>Study Hub Zim</h1>
+    <p class="subtitle">Learn • Practise • Compete • Grow</p>
+  </header>
 
-<h2 class="section-title">EXPLORE OUR PLATFORMS</h2>
+  <main class="grid">
 
-<main class="grid">
+    <a class="tile university" href="./medstudy.html">
+      <div class="icon">🎓</div>
+      <h2>University</h2>
+    </a>
 
-  <a class="tile university" href="./medstudy.html">
-    <div class="emoji">🩺</div>
-    <h2>UNIVERSITY</h2>
-    <p>Medical studies and university learning</p>
-  </a>
+    <a class="tile alevel"
+       href="https://imoyo3250-netizen.github.io/A-Level/">
+      <div class="icon">📖</div>
+      <h2>A-Level</h2>
+    </a>
 
-  <a class="tile olevel"
-     href="https://imoyo3250-netizen.github.io/O-Level-/">
-    <div class="emoji">📘</div>
-    <h2>O LEVEL</h2>
-    <p>Notes, quizzes and examination preparation</p>
-  </a>
+    <a class="tile olevel"
+       href="https://imoyo3250-netizen.github.io/O-Level-/">
+      <div class="icon">📚</div>
+      <h2>O-Level</h2>
+    </a>
 
-  <a class="tile alevel"
-     href="https://imoyo3250-netizen.github.io/A-Level/">
-    <div class="emoji">🎓</div>
-    <h2>A LEVEL</h2>
-    <p>Advanced learning and revision resources</p>
-  </a>
+    <a class="tile psychometric" href="#"
+       onclick="comingSoon(event, 'Psychometric Tests')">
+      <div class="icon">📋</div>
+      <h2>Psychometric Tests</h2>
+    </a>
 
-  <a class="tile psychometric" href="#"
-     onclick="comingSoon(event, 'Psychometric Tests')">
-    <div class="emoji">🧠</div>
-    <h2>PSYCHOMETRIC TESTS</h2>
-    <p>Discover your strengths and abilities</p>
-  </a>
+    <a class="tile competition" href="#"
+       onclick="comingSoon(event, 'Study Hub Online Competition')">
+      <div class="icon">🏆</div>
+      <h2>Study Hub Online Competition</h2>
+    </a>
 
-  <a class="tile competition" href="#"
-     onclick="comingSoon(event, 'Study Hub Online Competition')">
-    <div class="emoji">🏆</div>
-    <h2>ONLINE COMPETITION</h2>
-    <p>Challenge yourself and compete</p>
-  </a>
+    <a class="tile mentorship" href="#"
+       onclick="comingSoon(event, 'Mentorships')">
+      <div class="icon">👥</div>
+      <h2>Mentorships</h2>
+    </a>
 
-  <a class="tile mentorship" href="#"
-     onclick="comingSoon(event, 'Mentorships')">
-    <div class="emoji">🤝</div>
-    <h2>MENTORSHIPS</h2>
-    <p>Connect with experienced mentors</p>
-  </a>
+    <a class="tile scholarships" href="#"
+       onclick="comingSoon(event, 'Scholarships')">
+      <div class="icon">🏅</div>
+      <h2>Scholarships</h2>
+    </a>
 
-  <a class="tile scholarships" href="#"
-     onclick="comingSoon(event, 'Scholarships')">
-    <div class="emoji">🎖️</div>
-    <h2>SCHOLARSHIPS</h2>
-    <p>Explore educational opportunities</p>
-  </a>
+    <a class="tile tutor" href="#"
+       onclick="comingSoon(event, 'Find a Tutor')">
+      <div class="icon">📍</div>
+      <h2>Find a Tutor</h2>
+    </a>
 
-  <a class="tile tutor" href="#"
-     onclick="comingSoon(event, 'Find a Tutor')">
-    <div class="emoji">👨‍🏫</div>
-    <h2>FIND A TUTOR</h2>
-    <p>Find free or paid tutoring support</p>
-  </a>
+    <a class="tile store" href="#"
+       onclick="comingSoon(event, 'Store / Cart')">
+      <div class="icon">🛒</div>
+      <h2>Store / Cart</h2>
+    </a>
 
-  <a class="tile store" href="#"
-     onclick="comingSoon(event, 'Store / Cart')">
-    <div class="emoji">🛒</div>
-    <h2>STORE / CART</h2>
-    <p>Explore educational products</p>
-  </a>
+    <a class="tile support" href="#"
+       onclick="comingSoon(event, 'Support Us')">
+      <div class="icon">❤️</div>
+      <h2>Support Us</h2>
+    </a>
 
-  <a class="tile support" href="#"
-     onclick="comingSoon(event, 'Support Us')">
-    <div class="emoji">❤️</div>
-    <h2>SUPPORT US</h2>
-    <p>Help us grow educational access</p>
-  </a>
+    <a class="tile registration" href="#"
+       onclick="comingSoon(event, 'Tutor Registration')">
+      <div class="icon">👥</div>
+      <h2>Tutor Registration</h2>
+    </a>
 
-  <a class="tile registration" href="#"
-     onclick="comingSoon(event, 'Tutor Registration')">
-    <div class="emoji">📝</div>
-    <h2>TUTOR REGISTRATION</h2>
-    <p>Join our tutoring community</p>
-  </a>
+  </main>
 
-</main>
+  <div class="admin-area">
+    <a class="admin-login" href="./medstudy.html?mode=admin">
+      🔐 ADMIN LOGIN
+    </a>
+  </div>
 
-<div class="admin-area">
-  <a class="admin-login" href="./medstudy.html?mode=admin">
-    🔐 ADMIN LOGIN
-  </a>
-</div>
-
-<footer>
-  <p>STUDY HUB ZIM</p>
-  <p>Learning today. Leading tomorrow.</p>
-</footer>
+  <footer>
+    STUDY HUB ZIM · Learning today. Leading tomorrow.
+  </footer>
 
 </div>
 
 <div class="notice" id="notice">
   <div class="notice-box">
     <h2>Coming Soon 🚀</h2>
-    <p id="noticeText">
-      This service is currently being developed.
-    </p>
+    <p id="noticeText"></p>
     <button onclick="closeNotice()">GOT IT</button>
   </div>
 </div>
