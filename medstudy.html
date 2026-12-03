@@ -269,6 +269,10 @@ async function signOut() {
   $("authForm").reset();
   message("status", "");
 }
+  // Allow Admin Login from the launcher
+if (new URLSearchParams(window.location.search).get("mode") === "admin") {
+  openAuth("professor");
+}
 </script>
 </body>
 </html>
