@@ -27,14 +27,12 @@ body{
   max-width:1100px;
   margin:auto;
   padding:10px;
-  border:3px solid #d7f4ff;
+  border:2px solid #42627e;
   border-radius:27px;
-  background:#020408;
+  background:linear-gradient(145deg,#050a12,#020408);
   box-shadow:
-    0 0 5px #fff,
-    0 0 12px #168bff,
-    0 0 25px #168bff,
-    inset 0 0 12px #168bff55;
+    0 0 5px rgba(70,160,220,.18),
+    inset 0 0 12px rgba(30,100,170,.05);
 }
 
 header{
@@ -47,8 +45,7 @@ header{
   height:65px;
   margin:auto;
   color:#087dff;
-  filter:drop-shadow(0 0 5px #008cff)
-         drop-shadow(0 0 12px #008cff);
+  filter:drop-shadow(0 2px 4px rgba(0,140,255,.35));
 }
 
 .logo svg{width:100%;height:100%}
@@ -57,7 +54,7 @@ h1{
   font-size:clamp(29px,5vw,43px);
   font-weight:900;
   margin-top:0;
-  text-shadow:0 0 9px #ffffff55;
+  text-shadow:0 2px 5px #000;
 }
 
 .subtitle{
@@ -81,9 +78,13 @@ h1{
   padding:10px 5px 0;
 }
 
+/* CARDS WITH SUBTLE 3D DEPTH */
+
 .tile{
   min-width:0;
   min-height:108px;
+  position:relative;
+  overflow:hidden;
   border:1px solid #25394d;
   border-radius:15px;
   background:linear-gradient(145deg,#142333,#07101a);
@@ -95,15 +96,39 @@ h1{
   text-decoration:none;
   color:white;
   text-align:center;
-  box-shadow:inset 0 0 12px #ffffff08;
-  transition:.2s;
+
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255,.15),
+    inset 0 -6px 10px rgba(0,0,0,.35),
+    0 4px 0 rgba(0,0,0,.35),
+    0 7px 11px rgba(0,0,0,.35);
+
+  transition:transform .2s,filter .2s,box-shadow .2s;
 }
 
-.tile:active{transform:scale(.97)}
+/* Subtle glossy reflection */
+.tile:before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:10%;
+  width:80%;
+  height:35%;
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.10),
+    transparent
+  );
+  pointer-events:none;
+}
+
+.tile:active{
+  transform:translateY(2px);
+}
 
 .tile:hover{
-  filter:brightness(1.2);
-  box-shadow:0 0 15px currentColor;
+  filter:brightness(1.08);
+  transform:translateY(-2px);
 }
 
 .icon{
@@ -111,6 +136,7 @@ h1{
   height:48px;
   margin-bottom:4px;
   overflow:visible;
+  position:relative;
 }
 
 .icon svg{
@@ -121,17 +147,17 @@ h1{
   stroke-width:2.5;
   stroke-linecap:round;
   stroke-linejoin:round;
-  filter:drop-shadow(0 0 4px currentColor)
-         drop-shadow(0 0 8px currentColor);
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));
 }
 
 .tile h2{
   font-size:clamp(13px,2.1vw,19px);
   font-weight:900;
   line-height:1.12;
+  position:relative;
 }
 
-/* Tile colours */
+/* TILE COLOURS */
 
 .university{
   background:linear-gradient(145deg,#073d82,#06172d);
@@ -187,6 +213,8 @@ h1{
   color:#00d5ec;
 }
 
+/* BOTTOM CARDS */
+
 .support{
   background:linear-gradient(145deg,#142c3c,#071725);
   border-color:#344e63;
@@ -198,23 +226,21 @@ h1{
 
 .registration{
   background:linear-gradient(145deg,#092d40,#071927);
-  border:2px solid #48baff;
+  border:1.5px solid #287e9e;
   color:#00d9ed;
   min-height:80px;
   flex-direction:row;
   gap:12px;
   box-shadow:
-    0 0 5px #fff,
-    0 0 12px #168bff,
-    0 0 22px #168bff;
+    inset 0 1px 2px rgba(255,255,255,.14),
+    inset 0 -5px 10px rgba(0,0,0,.3),
+    0 4px 0 rgba(0,0,0,.35),
+    0 7px 11px rgba(0,0,0,.35);
 }
 
 .support .icon,.registration .icon{
   margin:0;
   flex-shrink:0;
-}
-
-.support .icon,.registration .icon{
   width:43px;
   height:43px;
 }
@@ -222,6 +248,8 @@ h1{
 .support h2,.registration h2{
   font-size:clamp(13px,2.2vw,20px);
 }
+
+/* ADMIN LOGIN */
 
 .admin-area{
   text-align:center;
@@ -234,17 +262,17 @@ h1{
   width:100%;
   margin:auto;
   padding:15px;
-  border:2px solid #54baff;
+  border:1.5px solid #398ac0;
   border-radius:13px;
-  background:linear-gradient(100deg,#0346c8,#087dff);
+  background:linear-gradient(100deg,#0346c8,#0872dc);
   color:white;
   text-decoration:none;
   font-size:18px;
   font-weight:900;
   box-shadow:
-    0 0 8px #fff,
-    0 0 15px #168bff,
-    0 0 25px #168bff;
+    inset 0 1px 2px rgba(255,255,255,.2),
+    inset 0 -5px 10px rgba(0,0,0,.25),
+    0 5px 10px rgba(0,0,0,.4);
 }
 
 footer{
@@ -253,6 +281,8 @@ footer{
   color:#8fa5bd;
   padding:12px 0 3px;
 }
+
+/* COMING SOON NOTICE */
 
 .notice{
   display:none;
@@ -269,15 +299,23 @@ footer{
   width:100%;
   max-width:340px;
   padding:25px;
-  border:2px solid #168bff;
+  border:1.5px solid #2877ad;
   border-radius:17px;
   background:#071321;
   text-align:center;
-  box-shadow:0 0 20px #168bff;
+  box-shadow:0 8px 25px #0009;
 }
 
-.notice-box h2{color:#40baff;margin-bottom:12px}
-.notice-box p{line-height:1.6;color:#dce9f7}
+.notice-box h2{
+  color:#40baff;
+  margin-bottom:12px;
+}
+
+.notice-box p{
+  line-height:1.6;
+  color:#dce9f7;
+}
+
 .notice-box button{
   margin-top:18px;
   padding:11px 25px;
@@ -288,17 +326,50 @@ footer{
   font-weight:bold;
 }
 
+/* MOBILE RESPONSIVENESS */
+
 @media(max-width:480px){
   body{padding:5px}
-  .container{padding:7px;border-radius:20px}
+
+  .container{
+    padding:7px;
+    border-radius:20px;
+  }
+
   header{padding-bottom:12px}
-  .grid,.bottom-grid{gap:7px;padding-left:2px;padding-right:2px}
-  .tile{min-height:99px;padding:7px 3px;border-radius:12px}
-  .icon{width:40px;height:40px}
+
+  .grid,.bottom-grid{
+    gap:7px;
+    padding-left:2px;
+    padding-right:2px;
+  }
+
+  .tile{
+    min-height:99px;
+    padding:7px 3px;
+    border-radius:12px;
+  }
+
+  .icon{
+    width:40px;
+    height:40px;
+  }
+
   .tile h2{font-size:13px}
-  .support,.registration{min-height:72px;gap:5px}
-  .support .icon,.registration .icon{width:34px;height:34px}
-  .support h2,.registration h2{font-size:12px}
+
+  .support,.registration{
+    min-height:72px;
+    gap:5px;
+  }
+
+  .support .icon,.registration .icon{
+    width:34px;
+    height:34px;
+  }
+
+  .support h2,.registration h2{
+    font-size:12px;
+  }
 }
 
 @media(max-width:330px){
@@ -329,8 +400,6 @@ footer{
   <h1>Study Hub Zim</h1>
   <p class="subtitle">Learn • Practise • Compete • Grow</p>
 </header>
-
-<!-- First nine tiles -->
 
 <main class="grid">
 
@@ -429,7 +498,7 @@ footer{
      onclick="comingSoon(event,'Scholarships')">
     <div class="icon">
       <svg viewBox="0 0 48 48">
-        <circle cx="24" cy="17" r="13" fill="none"/>
+        <circle cx="24" cy="17" r="13"/>
         <circle cx="24" cy="17" r="8"/>
         <path d="M15 28 L11 43 L23 37 L25 32"/>
         <path d="M33 28 L37 43 L25 37"/>
@@ -468,8 +537,6 @@ footer{
 
 </main>
 
-<!-- Two wider bottom tiles -->
-
 <div class="bottom-grid">
 
   <a class="tile support" href="#"
@@ -500,8 +567,6 @@ footer{
   </a>
 
 </div>
-
-<!-- Admin Login remains at the bottom -->
 
 <div class="admin-area">
   <a class="admin-login" href="./medstudy.html?mode=admin">
