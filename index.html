@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#02040a">
 <title>Study Hub Zim</title>
 
@@ -14,99 +14,100 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 
+html{min-height:100%;background:#000}
+
 body{
   min-height:100vh;
-  padding:8px;
+  min-height:100svh;
+  width:100%;
   background:#000;
   color:#fff;
   font-family:Arial,Helvetica,sans-serif;
+  overflow-x:hidden;
 }
 
 .container{
   width:100%;
-  max-width:1100px;
-  margin:auto;
-  padding:10px;
-  border:2px solid #42627e;
-  border-radius:27px;
-  background:linear-gradient(145deg,#050a12,#020408);
-  box-shadow:
-    0 0 5px rgba(70,160,220,.18),
-    inset 0 0 12px rgba(30,100,170,.05);
+  min-height:100vh;
+  min-height:100svh;
+  margin:0;
+  padding:clamp(12px,2.5vh,25px) clamp(12px,3vw,30px);
+  border:0;
+  border-radius:0;
+  background:
+    radial-gradient(ellipse at top,#071727 0%,#02060c 42%,#000 100%);
+  box-shadow:none;
+  display:flex;
+  flex-direction:column;
 }
 
 header{
   text-align:center;
-  padding:4px 5px 14px;
+  padding:5px 5px clamp(16px,2.5vh,25px);
 }
 
 .logo{
-  width:76px;
-  height:65px;
+  width:clamp(76px,12vh,105px);
+  height:clamp(65px,10vh,90px);
   margin:auto;
   color:#087dff;
-  filter:drop-shadow(0 2px 4px rgba(0,140,255,.35));
+  filter:drop-shadow(0 2px 8px rgba(0,140,255,.4));
 }
 
 .logo svg{width:100%;height:100%}
 
 h1{
-  font-size:clamp(29px,5vw,43px);
+  font-size:clamp(30px,6vw,48px);
   font-weight:900;
-  margin-top:0;
-  text-shadow:0 2px 5px #000;
+  margin-top:5px;
+  text-shadow:0 2px 8px #000;
 }
 
 .subtitle{
-  font-size:clamp(14px,2.5vw,20px);
+  font-size:clamp(14px,2.8vw,21px);
   font-weight:600;
-  margin-top:5px;
+  margin-top:7px;
   color:#f3f5fa;
 }
 
 .grid{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:10px;
-  padding:0 5px;
+  gap:clamp(8px,1.5vh,14px);
+  padding:0;
 }
 
 .bottom-grid{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:10px;
-  padding:10px 5px 0;
+  gap:clamp(8px,1.5vh,14px);
+  padding:clamp(12px,2vh,20px) 0 0;
 }
-
-/* CARDS WITH SUBTLE 3D DEPTH */
 
 .tile{
   min-width:0;
-  min-height:108px;
+  min-height:clamp(105px,14vh,145px);
   position:relative;
   overflow:hidden;
   border:1px solid #25394d;
-  border-radius:15px;
+  border-radius:16px;
   background:linear-gradient(145deg,#142333,#07101a);
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  padding:8px 5px;
+  padding:10px 5px;
   text-decoration:none;
   color:white;
   text-align:center;
-
   box-shadow:
     inset 0 1px 2px rgba(255,255,255,.15),
     inset 0 -6px 10px rgba(0,0,0,.35),
     0 4px 0 rgba(0,0,0,.35),
-    0 7px 11px rgba(0,0,0,.35);
-
-  transition:transform .2s,filter .2s,box-shadow .2s;
+    0 7px 12px rgba(0,0,0,.4);
+  transition:transform .2s,filter .2s;
 }
 
-/* Subtle glossy reflection */
 .tile:before{
   content:"";
   position:absolute;
@@ -114,29 +115,20 @@ h1{
   left:10%;
   width:80%;
   height:35%;
-  background:linear-gradient(
-    180deg,
-    rgba(255,255,255,.10),
-    transparent
-  );
+  background:linear-gradient(180deg,rgba(255,255,255,.10),transparent);
   pointer-events:none;
 }
 
-.tile:active{
-  transform:translateY(2px);
-}
-
-.tile:hover{
-  filter:brightness(1.08);
-  transform:translateY(-2px);
-}
+.tile:active{transform:translateY(2px)}
+.tile:hover{filter:brightness(1.08);transform:translateY(-2px)}
 
 .icon{
-  width:48px;
-  height:48px;
-  margin-bottom:4px;
+  width:clamp(39px,6vh,55px);
+  height:clamp(39px,6vh,55px);
+  margin-bottom:7px;
   overflow:visible;
   position:relative;
+  flex-shrink:0;
 }
 
 .icon svg{
@@ -151,138 +143,79 @@ h1{
 }
 
 .tile h2{
-  font-size:clamp(13px,2.1vw,19px);
+  font-size:clamp(13px,2.2vw,20px);
   font-weight:900;
-  line-height:1.12;
+  line-height:1.15;
   position:relative;
 }
 
 /* TILE COLOURS */
 
-.university{
-  background:linear-gradient(145deg,#073d82,#06172d);
-  border-color:#087fff;
-  color:#079aff;
-}
-
-.alevel{
-  background:linear-gradient(145deg,#45203f,#1b1023);
-  border-color:#d54acb;
-  color:#ff64e9;
-}
-
-.olevel{
-  background:linear-gradient(145deg,#064e49,#062421);
-  border-color:#00cbb5;
-  color:#00edcf;
-}
-
-.psychometric{
-  background:linear-gradient(145deg,#172b3a,#0b1621);
-  border-color:#344a5d;
-  color:#ff69d9;
-}
-
-.competition{
-  background:linear-gradient(145deg,#27333d,#101923);
-  border-color:#48525c;
-  color:#ffe21d;
-}
-
-.mentorship{
-  background:linear-gradient(145deg,#292047,#111328);
-  border-color:#534184;
-  color:#ed52e9;
-}
-
-.scholarships{
-  background:linear-gradient(145deg,#27332d,#101a17);
-  border-color:#555c27;
-  color:#ffe62b;
-}
-
-.tutor{
-  background:linear-gradient(145deg,#142c3d,#081723);
-  border-color:#176b91;
-  color:#12baff;
-}
-
-.store{
-  background:linear-gradient(145deg,#142d3b,#071721);
-  border-color:#17677c;
-  color:#00d5ec;
-}
+.university{background:linear-gradient(145deg,#073d82,#06172d);border-color:#087fff;color:#079aff}
+.alevel{background:linear-gradient(145deg,#45203f,#1b1023);border-color:#d54acb;color:#ff64e9}
+.olevel{background:linear-gradient(145deg,#064e49,#062421);border-color:#00cbb5;color:#00edcf}
+.psychometric{background:linear-gradient(145deg,#172b3a,#0b1621);border-color:#344a5d;color:#ff69d9}
+.competition{background:linear-gradient(145deg,#27333d,#101923);border-color:#48525c;color:#ffe21d}
+.mentorship{background:linear-gradient(145deg,#292047,#111328);border-color:#534184;color:#ed52e9}
+.scholarships{background:linear-gradient(145deg,#27332d,#101a17);border-color:#555c27;color:#ffe62b}
+.tutor{background:linear-gradient(145deg,#142c3d,#081723);border-color:#176b91;color:#12baff}
+.store{background:linear-gradient(145deg,#142d3b,#071721);border-color:#17677c;color:#00d5ec}
 
 /* BOTTOM CARDS */
 
-.support{
-  background:linear-gradient(145deg,#142c3c,#071725);
-  border-color:#344e63;
-  color:#ff5c9d;
-  min-height:80px;
+.support,.registration{
+  min-height:clamp(78px,10vh,100px);
   flex-direction:row;
-  gap:12px;
+  gap:10px;
 }
 
-.registration{
-  background:linear-gradient(145deg,#092d40,#071927);
-  border:1.5px solid #287e9e;
-  color:#00d9ed;
-  min-height:80px;
-  flex-direction:row;
-  gap:12px;
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.14),
-    inset 0 -5px 10px rgba(0,0,0,.3),
-    0 4px 0 rgba(0,0,0,.35),
-    0 7px 11px rgba(0,0,0,.35);
-}
+.support{background:linear-gradient(145deg,#142c3c,#071725);border-color:#344e63;color:#ff5c9d}
+.registration{background:linear-gradient(145deg,#092d40,#071927);border:1.5px solid #287e9e;color:#00d9ed}
 
 .support .icon,.registration .icon{
   margin:0;
   flex-shrink:0;
-  width:43px;
-  height:43px;
+  width:clamp(34px,5vh,46px);
+  height:clamp(34px,5vh,46px);
 }
 
-.support h2,.registration h2{
-  font-size:clamp(13px,2.2vw,20px);
-}
+.support h2,.registration h2{font-size:clamp(12px,2.2vw,19px)}
 
 /* ADMIN LOGIN */
 
 .admin-area{
   text-align:center;
-  padding:18px 5px 5px;
+  padding:clamp(18px,3vh,30px) 0 5px;
 }
 
 .admin-login{
   display:block;
-  max-width:420px;
+  max-width:650px;
   width:100%;
   margin:auto;
-  padding:15px;
+  padding:clamp(15px,2.5vh,22px);
   border:1.5px solid #398ac0;
-  border-radius:13px;
+  border-radius:15px;
   background:linear-gradient(100deg,#0346c8,#0872dc);
   color:white;
   text-decoration:none;
-  font-size:18px;
+  font-size:clamp(18px,3vw,25px);
   font-weight:900;
   box-shadow:
     inset 0 1px 2px rgba(255,255,255,.2),
     inset 0 -5px 10px rgba(0,0,0,.25),
-    0 5px 10px rgba(0,0,0,.4);
+    0 5px 12px rgba(0,0,0,.4);
 }
 
 footer{
   text-align:center;
-  font-size:11px;
+  font-size:clamp(10px,1.8vw,13px);
   color:#8fa5bd;
-  padding:12px 0 3px;
+  padding:clamp(14px,2vh,22px) 0 4px;
+  margin-top:auto;
 }
 
-/* COMING SOON NOTICE */
+/* COMING SOON */
 
 .notice{
   display:none;
@@ -306,16 +239,8 @@ footer{
   box-shadow:0 8px 25px #0009;
 }
 
-.notice-box h2{
-  color:#40baff;
-  margin-bottom:12px;
-}
-
-.notice-box p{
-  line-height:1.6;
-  color:#dce9f7;
-}
-
+.notice-box h2{color:#40baff;margin-bottom:12px}
+.notice-box p{line-height:1.6;color:#dce9f7}
 .notice-box button{
   margin-top:18px;
   padding:11px 25px;
@@ -326,51 +251,48 @@ footer{
   font-weight:bold;
 }
 
-/* MOBILE RESPONSIVENESS */
+/* PHONE LAYOUT */
 
 @media(max-width:480px){
-  body{padding:5px}
-
   .container{
-    padding:7px;
-    border-radius:20px;
+    padding:
+      max(12px,env(safe-area-inset-top))
+      12px
+      max(12px,env(safe-area-inset-bottom));
   }
 
-  header{padding-bottom:12px}
+  header{padding-bottom:16px}
 
-  .grid,.bottom-grid{
-    gap:7px;
-    padding-left:2px;
-    padding-right:2px;
-  }
+  .grid,.bottom-grid{gap:9px}
 
   .tile{
-    min-height:99px;
-    padding:7px 3px;
-    border-radius:12px;
+    min-height:clamp(105px,14vh,135px);
+    padding:8px 3px;
+    border-radius:14px;
   }
 
-  .icon{
-    width:40px;
-    height:40px;
-  }
-
-  .tile h2{font-size:13px}
+  .tile h2{font-size:clamp(12px,3.5vw,16px)}
 
   .support,.registration{
-    min-height:72px;
+    min-height:82px;
     gap:5px;
   }
 
-  .support .icon,.registration .icon{
-    width:34px;
-    height:34px;
-  }
-
-  .support h2,.registration h2{
-    font-size:12px;
-  }
+  .support h2,.registration h2{font-size:clamp(11px,3vw,14px)}
 }
+
+/* SHORT SCREENS */
+
+@media(max-height:750px){
+  header{padding-bottom:10px}
+  .logo{width:65px;height:55px}
+  .tile{min-height:95px}
+  .bottom-grid{padding-top:10px}
+  .admin-area{padding-top:13px}
+  footer{padding-top:10px}
+}
+
+/* VERY NARROW PHONES */
 
 @media(max-width:330px){
   .tile h2{font-size:11px}
@@ -385,16 +307,11 @@ footer{
 <header>
   <div class="logo">
     <svg viewBox="0 0 100 75" aria-hidden="true">
-      <path d="M5 22 L49 3 L95 22 L50 42 Z"
-        fill="#086cff" stroke="#008fff" stroke-width="3"/>
-      <path d="M20 30 L50 45 L80 30 L80 49 L50 66 L20 49 Z"
-        fill="#05bfff" stroke="#008fff" stroke-width="3"/>
-      <path d="M15 27 L15 48 M85 27 L85 48"
-        stroke="#00aaff" stroke-width="4"/>
-      <path d="M15 48 Q15 59 23 59"
-        stroke="#00aaff" stroke-width="3" fill="none"/>
-      <path d="M50 42 L50 57"
-        stroke="#d4f6ff" stroke-width="3"/>
+      <path d="M5 22 L49 3 L95 22 L50 42 Z" fill="#086cff" stroke="#008fff" stroke-width="3"/>
+      <path d="M20 30 L50 45 L80 30 L80 49 L50 66 L20 49 Z" fill="#05bfff" stroke="#008fff" stroke-width="3"/>
+      <path d="M15 27 L15 48 M85 27 L85 48" stroke="#00aaff" stroke-width="4"/>
+      <path d="M15 48 Q15 59 23 59" stroke="#00aaff" stroke-width="3" fill="none"/>
+      <path d="M50 42 L50 57" stroke="#d4f6ff" stroke-width="3"/>
     </svg>
   </div>
   <h1>Study Hub Zim</h1>
@@ -403,175 +320,137 @@ footer{
 
 <main class="grid">
 
-  <a class="tile university" href="./medstudy.html">
-    <div class="icon">
-      <svg viewBox="0 0 48 48">
-        <path d="M3 15 L24 5 L45 15 L24 25 Z" fill="currentColor"/>
-        <path d="M10 19 V30 L24 38 L38 30 V19"/>
-        <path d="M5 17 V31"/>
-        <path d="M5 31 Q5 36 10 36"/>
-        <path d="M42 17 V31"/>
-      </svg>
-    </div>
-    <h2>University</h2>
-  </a>
+<a class="tile university" href="./medstudy.html">
+  <div class="icon">
+    <svg viewBox="0 0 48 48">
+      <path d="M3 15 L24 5 L45 15 L24 25 Z" fill="currentColor"/>
+      <path d="M10 19 V30 L24 38 L38 30 V19"/>
+      <path d="M5 17 V31"/>
+      <path d="M5 31 Q5 36 10 36"/>
+      <path d="M42 17 V31"/>
+    </svg>
+  </div>
+  <h2>University</h2>
+</a>
 
-  <a class="tile alevel"
-     href="https://imoyo3250-netizen.github.io/A-Level/">
-    <div class="icon">
-      <svg viewBox="0 0 48 48">
-        <path d="M3 10 Q14 4 24 12 Q34 4 45 10 V38 Q34 32 24 40 Q14 32 3 38 Z"/>
-        <path d="M24 12 V40"/>
-        <path d="M9 17 Q15 15 19 19"/>
-        <path d="M9 24 Q15 22 19 26"/>
-        <path d="M29 19 Q35 15 40 17"/>
-        <path d="M29 26 Q35 22 40 24"/>
-      </svg>
-    </div>
-    <h2>A-Level</h2>
-  </a>
+<a class="tile alevel" href="https://imoyo3250-netizen.github.io/A-Level/">
+  <div class="icon">
+    <svg viewBox="0 0 48 48">
+      <path d="M3 10 Q14 4 24 12 Q34 4 45 10 V38 Q34 32 24 40 Q14 32 3 38 Z"/>
+      <path d="M24 12 V40 M9 17 Q15 15 19 19 M9 24 Q15 22 19 26 M29 19 Q35 15 40 17 M29 26 Q35 22 40 24"/>
+    </svg>
+  </div>
+  <h2>A-Level</h2>
+</a>
 
-  <a class="tile olevel"
-     href="https://imoyo3250-netizen.github.io/O-Level-/">
-    <div class="icon">
-      <svg viewBox="0 0 48 48">
-        <path d="M3 10 Q14 4 24 12 Q34 4 45 10 V38 Q34 32 24 40 Q14 32 3 38 Z"/>
-        <path d="M24 12 V40"/>
-        <path d="M9 17 Q15 15 19 19"/>
-        <path d="M9 24 Q15 22 19 26"/>
-        <path d="M29 19 Q35 15 40 17"/>
-        <path d="M29 26 Q35 22 40 24"/>
-      </svg>
-    </div>
-    <h2>O-Level</h2>
-  </a>
+<a class="tile olevel" href="https://imoyo3250-netizen.github.io/O-Level-/">
+  <div class="icon">
+    <svg viewBox="0 0 48 48">
+      <path d="M3 10 Q14 4 24 12 Q34 4 45 10 V38 Q34 32 24 40 Q14 32 3 38 Z"/>
+      <path d="M24 12 V40 M9 17 Q15 15 19 19 M9 24 Q15 22 19 26 M29 19 Q35 15 40 17 M29 26 Q35 22 40 24"/>
+    </svg>
+  </div>
+  <h2>O-Level</h2>
+</a>
 
-  <a class="tile psychometric" href="#"
-     onclick="comingSoon(event,'Psychometric Tests')">
-    <div class="icon">
-      <svg viewBox="0 0 48 48">
-        <rect x="7" y="8" width="34" height="36" rx="3"/>
-        <rect x="17" y="4" width="14" height="9" rx="2"/>
-        <path d="M14 22 L18 26 L24 19"/>
-        <path d="M28 23 H35"/>
-        <path d="M14 33 L18 37 L24 30"/>
-        <path d="M28 34 H35"/>
-      </svg>
-    </div>
-    <h2>Psychometric<br>Tests</h2>
-  </a>
+<a class="tile psychometric" href="#" onclick="comingSoon(event,'Psychometric Tests')">
+  <div class="icon">
+    <svg viewBox="0 0 48 48">
+      <rect x="7" y="8" width="34" height="36" rx="3"/>
+      <rect x="17" y="4" width="14" height="9" rx="2"/>
+      <path d="M14 22 L18 26 L24 19 M28 23 H35 M14 33 L18 37 L24 30 M28 34 H35"/>
+    </svg>
+  </div>
+  <h2>Psychometric<br>Tests</h2>
+</a>
 
-  <a class="tile competition" href="#"
-     onclick="comingSoon(event,'Study Hub Online Competition')">
-    <div class="icon">
-      <svg viewBox="0 0 48 48">
-        <path d="M15 7 H33 V20 Q33 34 24 34 Q15 34 15 20 Z"
-          fill="currentColor"/>
-        <path d="M15 12 H7 V17 Q7 28 18 28"/>
-        <path d="M33 12 H41 V17 Q41 28 30 28"/>
-        <path d="M24 34 V41"/>
-        <path d="M15 44 H33"/>
-        <path d="M24 12 L27 19 L34 19 L28 23 L30 30 L24 26 L18 30 L20 23 L14 19 L21 19 Z"
-          fill="#fff"/>
-      </svg>
-    </div>
-    <h2>Study Hub<br>Online Competition</h2>
-  </a>
+<a class="tile competition" href="#" onclick="comingSoon(event,'Study Hub Online Competition')">
+  <div class="icon">
+    <svg viewBox="0 0 48 48">
+      <path d="M15 7 H33 V20 Q33 34 24 34 Q15 34 15 20 Z" fill="currentColor"/>
+      <path d="M15 12 H7 V17 Q7 28 18 28 M33 12 H41 V17 Q41 28 30 28 M24 34 V41 M15 44 H33"/>
+      <path d="M24 12 L27 19 L34 19 L28 23 L30 30 L24 26 L18 30 L20 23 L14 19 L21 19 Z" fill="#fff"/>
+    </svg>
+  </div>
+  <h2>Study Hub<br>Online Competition</h2>
+</a>
 
-  <a class="tile mentorship" href="#"
-     onclick="comingSoon(event,'Mentorships')">
-    <div class="icon">
-      <svg viewBox="0 0 48 48">
-        <circle cx="24" cy="12" r="7" fill="currentColor"/>
-        <circle cx="9" cy="17" r="5" fill="currentColor"/>
-        <circle cx="39" cy="17" r="5" fill="currentColor"/>
-        <path d="M10 39 Q10 25 24 25 Q38 25 38 39 Z"
-          fill="currentColor"/>
-        <path d="M2 36 Q2 25 11 25"/>
-        <path d="M46 36 Q46 25 37 25"/>
-      </svg>
-    </div>
-    <h2>Mentorships</h2>
-  </a>
+<a class="tile mentorship" href="#" onclick="comingSoon(event,'Mentorships')">
+  <div class="icon">
+    <svg viewBox="0 0 48 48">
+      <circle cx="24" cy="12" r="7" fill="currentColor"/>
+      <circle cx="9" cy="17" r="5" fill="currentColor"/>
+      <circle cx="39" cy="17" r="5" fill="currentColor"/>
+      <path d="M10 39 Q10 25 24 25 Q38 25 38 39 Z" fill="currentColor"/>
+      <path d="M2 36 Q2 25 11 25 M46 36 Q46 25 37 25"/>
+    </svg>
+  </div>
+  <h2>Mentorships</h2>
+</a>
 
-  <a class="tile scholarships" href="#"
-     onclick="comingSoon(event,'Scholarships')">
-    <div class="icon">
-      <svg viewBox="0 0 48 48">
-        <circle cx="24" cy="17" r="13"/>
-        <circle cx="24" cy="17" r="8"/>
-        <path d="M15 28 L11 43 L23 37 L25 32"/>
-        <path d="M33 28 L37 43 L25 37"/>
-        <path d="M24 10 L26 15 L31 16 L27 20 L28 25 L24 22 L20 25 L21 20 L17 16 L22 15 Z"
-          fill="currentColor"/>
-      </svg>
-    </div>
-    <h2>Scholarships</h2>
-  </a>
+<a class="tile scholarships" href="#" onclick="comingSoon(event,'Scholarships')">
+  <div class="icon">
+    <svg viewBox="0 0 48 48">
+      <circle cx="24" cy="17" r="13"/>
+      <circle cx="24" cy="17" r="8"/>
+      <path d="M15 28 L11 43 L23 37 L25 32 M33 28 L37 43 L25 37"/>
+      <path d="M24 10 L26 15 L31 16 L27 20 L28 25 L24 22 L20 25 L21 20 L17 16 L22 15 Z" fill="currentColor"/>
+    </svg>
+  </div>
+  <h2>Scholarships</h2>
+</a>
 
-  <a class="tile tutor" href="#"
-     onclick="comingSoon(event,'Find a Tutor')">
-    <div class="icon">
-      <svg viewBox="0 0 48 48">
-        <path d="M24 44 Q7 25 9 17 A15 15 0 1 1 39 17 Q41 25 24 44 Z"
-          fill="currentColor"/>
-        <circle cx="24" cy="17" r="6" fill="#061521" stroke="#061521"/>
-      </svg>
-    </div>
-    <h2>Find a Tutor</h2>
-  </a>
+<a class="tile tutor" href="#" onclick="comingSoon(event,'Find a Tutor')">
+  <div class="icon">
+    <svg viewBox="0 0 48 48">
+      <path d="M24 44 Q7 25 9 17 A15 15 0 1 1 39 17 Q41 25 24 44 Z" fill="currentColor"/>
+      <circle cx="24" cy="17" r="6" fill="#061521" stroke="#061521"/>
+    </svg>
+  </div>
+  <h2>Find a Tutor</h2>
+</a>
 
-  <a class="tile store" href="#"
-     onclick="comingSoon(event,'Store / Cart')">
-    <div class="icon">
-      <svg viewBox="0 0 48 48">
-        <path d="M3 6 H9 L14 32 H39 L44 13 H12"/>
-        <path d="M15 18 H40"/>
-        <path d="M17 25 H37"/>
-        <circle cx="19" cy="40" r="3"/>
-        <circle cx="36" cy="40" r="3"/>
-      </svg>
-    </div>
-    <h2>Store / Cart</h2>
-  </a>
+<a class="tile store" href="#" onclick="comingSoon(event,'Store / Cart')">
+  <div class="icon">
+    <svg viewBox="0 0 48 48">
+      <path d="M3 6 H9 L14 32 H39 L44 13 H12 M15 18 H40 M17 25 H37"/>
+      <circle cx="19" cy="40" r="3"/>
+      <circle cx="36" cy="40" r="3"/>
+    </svg>
+  </div>
+  <h2>Store / Cart</h2>
+</a>
 
 </main>
 
 <div class="bottom-grid">
 
-  <a class="tile support" href="#"
-     onclick="comingSoon(event,'Support Us')">
-    <div class="icon">
-      <svg viewBox="0 0 48 48">
-        <path d="M24 42 L6 25 Q-1 15 9 9 Q18 4 24 15 Q30 4 39 9 Q49 15 42 25 Z"
-          fill="currentColor" stroke="none"/>
-      </svg>
-    </div>
-    <h2>Support Us</h2>
-  </a>
+<a class="tile support" href="#" onclick="comingSoon(event,'Support Us')">
+  <div class="icon">
+    <svg viewBox="0 0 48 48">
+      <path d="M24 42 L6 25 Q-1 15 9 9 Q18 4 24 15 Q30 4 39 9 Q49 15 42 25 Z" fill="currentColor" stroke="none"/>
+    </svg>
+  </div>
+  <h2>Support Us</h2>
+</a>
 
-  <a class="tile registration" href="#"
-     onclick="comingSoon(event,'Tutor Registration')">
-    <div class="icon">
-      <svg viewBox="0 0 48 48">
-        <circle cx="24" cy="10" r="7" fill="currentColor"/>
-        <circle cx="8" cy="16" r="5" fill="currentColor"/>
-        <circle cx="40" cy="16" r="5" fill="currentColor"/>
-        <path d="M10 42 Q10 24 24 24 Q38 24 38 42 Z"
-          fill="currentColor"/>
-        <path d="M1 39 Q1 26 10 26"/>
-        <path d="M47 39 Q47 26 38 26"/>
-      </svg>
-    </div>
-    <h2>Tutor Registration</h2>
-  </a>
+<a class="tile registration" href="#" onclick="comingSoon(event,'Tutor Registration')">
+  <div class="icon">
+    <svg viewBox="0 0 48 48">
+      <circle cx="24" cy="10" r="7" fill="currentColor"/>
+      <circle cx="8" cy="16" r="5" fill="currentColor"/>
+      <circle cx="40" cy="16" r="5" fill="currentColor"/>
+      <path d="M10 42 Q10 24 24 24 Q38 24 38 42 Z" fill="currentColor"/>
+      <path d="M1 39 Q1 26 10 26 M47 39 Q47 26 38 26"/>
+    </svg>
+  </div>
+  <h2>Tutor Registration</h2>
+</a>
 
 </div>
 
 <div class="admin-area">
-  <a class="admin-login" href="./medstudy.html?mode=admin">
-    🔐 ADMIN LOGIN
-  </a>
+  <a class="admin-login" href="./medstudy.html?mode=admin">🔐 ADMIN LOGIN</a>
 </div>
 
 <footer>
@@ -589,25 +468,25 @@ footer{
 </div>
 
 <script>
-function comingSoon(event, service) {
+function comingSoon(event,service){
   event.preventDefault();
   document.getElementById("noticeText").textContent =
     service + " is currently being developed. It will be available soon.";
-  document.getElementById("notice").style.display = "flex";
+  document.getElementById("notice").style.display="flex";
 }
 
-function closeNotice() {
-  document.getElementById("notice").style.display = "none";
+function closeNotice(){
+  document.getElementById("notice").style.display="none";
 }
 
-document.getElementById("notice").addEventListener("click", function(event) {
-  if (event.target === this) closeNotice();
+document.getElementById("notice").addEventListener("click",function(event){
+  if(event.target===this) closeNotice();
 });
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function() {
-    navigator.serviceWorker.register("./sw.js").catch(function(error) {
-      console.log("Service worker registration failed:", error);
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(error){
+      console.log("Service worker registration failed:",error);
     });
   });
 }
