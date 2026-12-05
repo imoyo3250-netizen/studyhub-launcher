@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -24,10 +25,31 @@
 </style>
 </head>
 <body>
-<div id="loginGate" class="login-block hidden"><div class="brandmark" style="text-align:center">🎓</div><h2>Administrator Login</h2><p>Sign in through the Study Hub Zim account system to continue.</p><div id="gateStatus" class="status">Checking administrator access…</div><button onclick="location.href='./medstudy.html?mode=admin'">Go to Login</button></div>
+
+<div id="loginGate" class="login-block hidden">
+ <div class="brandmark" style="text-align:center">🎓</div>
+ <h2>Administrator Login</h2>
+ <p>Sign in through the Study Hub Zim account system to continue.</p>
+ <div id="gateStatus" class="status">Checking administrator access…</div>
+ <button onclick="location.href='./login.html?mode=admin'">Go to Login</button>
+</div>
+
 <div id="app" class="shell hidden">
 <main class="main">
-<header class="topbar"><div class="brand"><div class="brandmark">🎓</div><div><h1>Study Hub Zim — Administrator Dashboard</h1><p>Manage content, users, tutors, subscriptions, competitions and more.</p></div></div><div class="top-actions"><button title="Notifications" onclick="openPage('activity')">🔔</button><button title="Account" onclick="openPage('users')">👤</button></div></header>
+<header class="topbar">
+ <div class="brand">
+  <div class="brandmark">🎓</div>
+  <div>
+   <h1>Study Hub Zim — Administrator Dashboard</h1>
+   <p>Manage content, users, tutors, subscriptions, competitions and more.</p>
+  </div>
+ </div>
+ <div class="top-actions">
+  <button title="Notifications" onclick="openPage('activity')">🔔</button>
+  <button title="Account" onclick="openPage('users')">👤</button>
+ </div>
+</header>
+
 <section id="homeGrid" class="dashboard-grid">
 <button class="card cyan" onclick="openWorkspace('olevel')"><span class="ico">📖</span><strong>O-Level</strong><small>(Content & Tests)</small></button>
 <button class="card pink" onclick="openWorkspace('alevel')"><span class="ico">📖</span><strong>A-Level</strong><small>(Content & Tests)</small></button>
@@ -42,29 +64,107 @@
 <button class="card blue" onclick="openWorkspace('tutor-management')"><span class="ico">🎓</span><strong>Tutor Management</strong><small>(Registration, Approvals, Resources)</small></button>
 <button class="card yellow" onclick="openWorkspace('payments')"><span class="ico">👑</span><strong>Subscriptions & Payments</strong><small>(EcoCash, Plans & Access)</small></button>
 </section>
-<section id="workspace" class="workspace"><div class="workspace-head"><button class="back" onclick="closeWorkspace()">← Back</button><div><h2 id="workspaceTitle">Management</h2><p id="workspaceDesc"></p></div></div><div id="workspaceActions" class="actions"></div><div id="workspaceStatus" class="status">Choose an action. Live data operations will be connected module by module.</div></section>
+
+<section id="workspace" class="workspace">
+ <div class="workspace-head">
+  <button class="back" onclick="closeWorkspace()">← Back</button>
+  <div>
+   <h2 id="workspaceTitle">Management</h2>
+   <p id="workspaceDesc"></p>
+  </div>
+ </div>
+ <div id="workspaceActions" class="actions"></div>
+ <div id="workspaceStatus" class="status">Choose an action. Live data operations will be connected module by module.</div>
+</section>
+
 <section id="pages">
-<div id="page-activity" class="page"><h2>Admin Activity Logs</h2><p class="page-desc">Review administrator actions and important platform events.</p><div class="mini-panel"><h3>Audit log connection</h3><p>The audit-log table and policies must be confirmed before live records are displayed.</p></div></div>
-<div id="page-password" class="page"><h2>Change Password</h2><p class="page-desc">Update the password for your signed-in administrator account.</p><div class="mini-panel"><input id="newPassword" type="password" placeholder="New password (at least 8 characters)"><button class="action" onclick="changePassword()">🔐 Update password</button><div id="passwordStatus" class="status"></div></div></div>
-<div id="page-settings" class="page"><h2>System Settings</h2><p class="page-desc">Platform-wide settings and privileged controls.</p><div class="subgrid"><div class="mini-panel"><h3>Feature Access Control</h3><p>Configure free, subscriber and tutor access.</p></div><div class="mini-panel"><h3>Registration Settings</h3><p>Manage student and tutor registration.</p></div><div class="mini-panel"><h3>System & Security</h3><p>Roles, permissions and backup settings.</p></div><div class="mini-panel"><h3>App Appearance & Integrations</h3><p>Branding, EcoCash and email integrations.</p></div></div></div>
-<div id="page-help" class="page"><h2>Help & Support</h2><p class="page-desc">Administrator help and platform support.</p></div>
-<div id="page-users" class="page"><h2>Users & Accounts</h2><p class="page-desc">Manage all platform users and roles.</p><div class="actions"><button class="action">👥 <span>All Users<em>Students, tutors and admins</em></span></button><button class="action">🛡️ <span>Approve / Suspend Accounts</span></button><button class="action">🔑 <span>Assign Roles & Permissions</span></button><button class="action">▤ <span>View User Activity Logs</span></button><button class="action">⬇️ <span>Export User Data</span></button></div></div>
+<div id="page-activity" class="page">
+ <h2>Admin Activity Logs</h2>
+ <p class="page-desc">Review administrator actions and important platform events.</p>
+ <div class="mini-panel"><h3>Audit log connection</h3><p>The audit-log table and policies must be confirmed before live records are displayed.</p></div>
+</div>
+
+<div id="page-password" class="page">
+ <h2>Change Password</h2>
+ <p class="page-desc">Update the password for your signed-in administrator account.</p>
+ <div class="mini-panel">
+  <input id="newPassword" type="password" placeholder="New password (at least 8 characters)">
+  <button class="action" onclick="changePassword()">🔐 Update password</button>
+  <div id="passwordStatus" class="status"></div>
+ </div>
+</div>
+
+<div id="page-settings" class="page">
+ <h2>System Settings</h2>
+ <p class="page-desc">Platform-wide settings and privileged controls.</p>
+ <div class="subgrid">
+  <div class="mini-panel"><h3>Feature Access Control</h3><p>Configure free, subscriber and tutor access.</p></div>
+  <div class="mini-panel"><h3>Registration Settings</h3><p>Manage student and tutor registration.</p></div>
+  <div class="mini-panel"><h3>System & Security</h3><p>Roles, permissions and backup settings.</p></div>
+  <div class="mini-panel"><h3>App Appearance & Integrations</h3><p>Branding, EcoCash and email integrations.</p></div>
+ </div>
+</div>
+
+<div id="page-help" class="page">
+ <h2>Help & Support</h2>
+ <p class="page-desc">Administrator help and platform support.</p>
+</div>
+
+<div id="page-users" class="page">
+ <h2>Users & Accounts</h2>
+ <p class="page-desc">Manage all platform users and roles.</p>
+ <div class="actions">
+  <button class="action">👥 <span>All Users<em>Students, tutors and admins</em></span></button>
+  <button class="action">🛡️ <span>Approve / Suspend Accounts</span></button>
+  <button class="action">🔑 <span>Assign Roles & Permissions</span></button>
+  <button class="action">▤ <span>View User Activity Logs</span></button>
+  <button class="action">⬇️ <span>Export User Data</span></button>
+ </div>
+</div>
 </section>
 </main>
-<aside class="sidebar"><div class="admin-id"><div class="admin-logo">🎓</div><div><strong id="adminName">Admin</strong><small>Platform Administrator</small></div></div><nav>
-<button class="side-link active" onclick="showHome(this)"><span>⌂</span>Dashboard</button>
-<button class="side-link" onclick="openPage('password',this)"><span>🔒</span>Change Password</button>
-<button class="side-link" onclick="openPage('activity',this)"><span>▤</span>Admin Activity Logs</button>
-<button class="side-link" onclick="openPage('settings',this)"><span>⚙</span>System Settings</button>
-<button class="side-link" onclick="openPage('help',this)"><span>ⓘ</span>Help & Support</button>
-<button class="side-link logout" onclick="signOut()"><span>↪</span>Logout</button>
-</nav></aside>
+
+<aside class="sidebar">
+ <div class="admin-id">
+  <div class="admin-logo">🎓</div>
+  <div><strong id="adminName">Admin</strong><small>Platform Administrator</small></div>
+ </div>
+ <nav>
+  <button class="side-link active" onclick="showHome(this)"><span>⌂</span>Dashboard</button>
+  <button class="side-link" onclick="openPage('password',this)"><span>🔒</span>Change Password</button>
+  <button class="side-link" onclick="openPage('activity',this)"><span>▤</span>Admin Activity Logs</button>
+  <button class="side-link" onclick="openPage('settings',this)"><span>⚙</span>System Settings</button>
+  <button class="side-link" onclick="openPage('help',this)"><span>ⓘ</span>Help & Support</button>
+  <button class="side-link logout" onclick="signOut()"><span>↪</span>Logout</button>
+ </nav>
+</aside>
 </div>
+
 <script>
 const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
 const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {auth:{
+  storage:window.sessionStorage,
+  persistSession:true,
+  autoRefreshToken:true,
+  detectSessionInUrl:true
+ }}
+);
+
 const $=id=>document.getElementById(id);
+
+const adminRoles=[
+ "admin",
+ "administrator",
+ "professor",
+ "master_admin",
+ "lecturer"
+];
+
 const workspaces={
 olevel:["O-Level — Content & Tests Management","Manage all O-Level content, tests, practices and study rooms.",[["💬","Study Rooms","Discussion rooms"],["▤","Examination Papers","Manage papers"],["▤","Notes & Guides","Learning materials"],["📚","Subjects","Manage subjects"],["⬆","Upload Test / Practice","Add papers and tests"],["✎","Edit / Delete","Tests and content"],["📣","Announcements & Pop-ups","O-Level only"]]],
 alevel:["A-Level — Content & Tests Management","Manage all A-Level content, tests, practices and study rooms.",[["💬","Study Rooms","Discussion rooms"],["▤","Examination Papers","Manage papers"],["▤","Notes & Guides","Learning materials"],["📚","Subjects","Manage subjects"],["⬆","Upload Test / Practice","Add papers and tests"],["✎","Edit / Delete","Tests and content"],["📣","Announcements & Pop-ups","A-Level only"]]],
@@ -79,14 +179,105 @@ store:["Store / Cart","Manage products, product categories, orders and sales.",[
 support:["Support Us","Manage donations, reviews and advertisements.",[["💬","View Thoughts & Reviews","User feedback"],["AD","Manage Advertisements","Create / Approve / Schedule"],["▱","Advertisement Packages","Set prices and duration"],["☷","Feedback & Suggestions","Analyse and respond"],["🤝","Donor & Support Records","Contributions and partners"]]],
 payments:["Subscriptions & Payments","Control paid access, pricing and EcoCash.",[["◉","Enable Paid Subscriptions",""],["$","Student Subscription Amount",""],["$","Tutor Registration Amount",""],["▣","Subscription Period","Start and end"],["EcoCash","EcoCash Integration","API and keys"],["⇄","Transaction Logs","Payments and status"],["▥","Subscriber Reports","Active, expired, revenue"]]]
 };
-async function init(){const {data:{session}}=await db.auth.getSession();if(!session){$("loginGate").classList.remove("hidden");$("gateStatus").textContent="Please sign in using your Study Hub Zim account.";return;}const {data:profile,error}=await db.from("profiles").select("username,role").eq("id",session.user.id).maybeSingle();const role=String(profile?.role||"").toLowerCase();if(error||!profile||!["admin","administrator","professor","master_admin"].includes(role)){$("loginGate").classList.remove("hidden");$("gateStatus").className="status error";$("gateStatus").textContent="This account does not currently have administrator access.";return;}$("adminName").textContent=profile.username||session.user.email||"Admin";$("app").classList.remove("hidden");}
-function openWorkspace(k){const w=workspaces[k];if(!w)return;$("homeGrid").classList.add("hidden");$("pages").classList.add("hidden");$("workspace").classList.add("active");$("workspaceTitle").textContent=w[0];$("workspaceDesc").textContent=w[1];$("workspaceActions").innerHTML=w[2].map((a,i)=>'<button class="action" onclick="actionNotice('+JSON.stringify(k)+','+i+')"><b>'+a[0]+'</b><span>'+a[1]+'<em>'+a[2]+'</em></span></button>').join("");$("workspaceStatus").textContent="Choose an action. This module's live data workflow has not yet been connected.";}
-function actionNotice(k,i){$("workspaceStatus").textContent=workspaces[k][2][i][1]+" selected. The database operation for this feature still needs to be connected.";}
-function closeWorkspace(){$("workspace").classList.remove("active");$("homeGrid").classList.remove("hidden");}
-function showHome(btn){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$("pages").classList.remove("active");$("homeGrid").classList.remove("hidden");$("workspace").classList.remove("active");document.querySelectorAll(".side-link").forEach(x=>x.classList.remove("active"));btn.classList.add("active");}
-function openPage(n,btn){closeWorkspace();$("homeGrid").classList.add("hidden");document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$("pages").classList.add("active");$("page-"+n).classList.add("active");document.querySelectorAll(".side-link").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");}
-async function changePassword(){const p=$("newPassword").value;if(p.length<8){$("passwordStatus").className="status error";$("passwordStatus").textContent="Use at least 8 characters.";return;}const {error}=await db.auth.updateUser({password:p});$("passwordStatus").className="status "+(error?"error":"ok");$("passwordStatus").textContent=error?error.message:"Password updated successfully.";}
-async function signOut(){await db.auth.signOut();location.href="./medstudy.html?mode=admin";}
+
+async function init(){
+ const {data:{session}}=await db.auth.getSession();
+
+ if(!session){
+  $("loginGate").classList.remove("hidden");
+  $("gateStatus").textContent="Please sign in using your Study Hub Zim account.";
+  return;
+ }
+
+ const {data:profile,error}=await db
+  .from("profiles")
+  .select("username,role")
+  .eq("id",session.user.id)
+  .maybeSingle();
+
+ const role=String(profile?.role||"").toLowerCase();
+
+ if(error||!profile||!adminRoles.includes(role)){
+  $("loginGate").classList.remove("hidden");
+  $("gateStatus").className="status error";
+  $("gateStatus").textContent="This account does not currently have administrator access.";
+  return;
+ }
+
+ $("adminName").textContent=profile.username||session.user.email||"Admin";
+ $("app").classList.remove("hidden");
+}
+
+function openWorkspace(k){
+ const w=workspaces[k];
+ if(!w)return;
+
+ $("homeGrid").classList.add("hidden");
+ $("pages").classList.add("hidden");
+ $("workspace").classList.add("active");
+ $("workspaceTitle").textContent=w[0];
+ $("workspaceDesc").textContent=w[1];
+
+ $("workspaceActions").innerHTML=w[2].map((a,i)=>
+  '<button class="action" onclick="actionNotice('+JSON.stringify(k)+','+i+')"><b>'+
+  a[0]+'</b><span>'+a[1]+'<em>'+a[2]+'</em></span></button>'
+ ).join("");
+
+ $("workspaceStatus").textContent="Choose an action. This module's live data workflow has not yet been connected.";
+}
+
+function actionNotice(k,i){
+ $("workspaceStatus").textContent=
+  workspaces[k][2][i][1]+
+  " selected. The database operation for this feature still needs to be connected.";
+}
+
+function closeWorkspace(){
+ $("workspace").classList.remove("active");
+ $("homeGrid").classList.remove("hidden");
+}
+
+function showHome(btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $("pages").classList.remove("active");
+ $("homeGrid").classList.remove("hidden");
+ $("workspace").classList.remove("active");
+ document.querySelectorAll(".side-link").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+}
+
+function openPage(n,btn){
+ closeWorkspace();
+ $("homeGrid").classList.add("hidden");
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $("pages").classList.add("active");
+ $("page-"+n).classList.add("active");
+ document.querySelectorAll(".side-link").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+}
+
+async function changePassword(){
+ const p=$("newPassword").value;
+
+ if(p.length<8){
+  $("passwordStatus").className="status error";
+  $("passwordStatus").textContent="Use at least 8 characters.";
+  return;
+ }
+
+ const {error}=await db.auth.updateUser({password:p});
+
+ $("passwordStatus").className="status "+(error?"error":"ok");
+ $("passwordStatus").textContent=
+  error?error.message:"Password updated successfully.";
+}
+
+async function signOut(){
+ await db.auth.signOut();
+ location.href="./login.html?mode=admin";
+}
+
 init();
 </script>
-</body></html>
+</body>
+</html>
