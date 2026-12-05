@@ -1,278 +1,352 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123b70">
-<title>MedStudy Hub Access</title>
+<meta name="theme-color" content="#02040a">
+<title>Study Hub Zim — User Access</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;min-height:100vh;display:grid;place-items:center;background:#f3f7fc;color:#172b46;font-family:system-ui,Arial,sans-serif}
-main{width:100%;max-width:560px;background:white;border-radius:20px;padding:22px;box-shadow:0 8px 30px #123b7018}
+html{min-height:100%;background:#000}
+body{
+  margin:0;
+  padding:16px;
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(ellipse at top,#071727 0%,#02060c 48%,#000 100%);
+  color:#fff;
+  font-family:Arial,Helvetica,sans-serif;
+}
+main{
+  width:100%;
+  max-width:560px;
+  padding:22px;
+  border:1px solid #25394d;
+  border-radius:16px;
+  background:linear-gradient(145deg,#142333,#07101a);
+  box-shadow:inset 0 1px 2px #ffffff18,0 8px 25px #0009;
+}
 header{text-align:center;margin-bottom:22px}
-.logo{font-size:38px}
-h1{margin:5px 0;font-size:27px}
-p{line-height:1.5;color:#617087}
-.panel{border:1px solid #dce6f2;border-radius:14px;padding:16px;margin:12px 0}
-button,.button{display:block;width:100%;padding:13px;margin-top:10px;border:0;border-radius:10px;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
-.primary{background:#1675d1;color:white}
-.secondary{background:#eaf2fc;color:#123b70}
-.light{background:#f0f3f8;color:#172b46}
-input{display:block;width:100%;padding:12px;margin:7px 0 14px;border:1px solid #cbd7e6;border-radius:9px;font:inherit}
-label{font-size:13px;font-weight:700}
+.logo{
+  font-size:44px;
+  filter:drop-shadow(0 2px 8px #087dff66);
+}
+h1{margin:5px 0;font-size:clamp(25px,6vw,32px);font-weight:900}
+h2,h3{color:#f3f8ff}
+p{line-height:1.5;color:#b8c9d8}
+.panel{
+  border:1px solid #25394d;
+  border-radius:14px;
+  padding:16px;
+  margin:12px 0;
+  background:linear-gradient(145deg,#142333,#07101a);
+}
+button,.button{
+  display:block;
+  width:100%;
+  padding:13px;
+  margin-top:10px;
+  border:1px solid #087fff;
+  border-radius:10px;
+  font:inherit;
+  font-weight:800;
+  text-align:center;
+  text-decoration:none;
+  cursor:pointer;
+  transition:.2s;
+}
+button:hover,.button:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.primary{
+  background:linear-gradient(145deg,#073d82,#06172d);
+  color:#fff;
+}
+.secondary{
+  background:linear-gradient(145deg,#092d40,#071927);
+  border-color:#287e9e;
+  color:#00d9ed;
+}
+.light{
+  background:linear-gradient(145deg,#142333,#07101a);
+  border-color:#344e63;
+  color:#fff;
+}
+input{
+  display:block;
+  width:100%;
+  padding:12px;
+  margin:7px 0 14px;
+  border:1px solid #34516a;
+  border-radius:9px;
+  background:#020b14;
+  color:#fff;
+  font:inherit;
+}
+input:focus{
+  outline:none;
+  border-color:#087fff;
+  box-shadow:0 0 0 2px #087fff33;
+}
+input::placeholder{color:#8298ad}
+label{font-size:13px;font-weight:800;color:#dceaf7}
 .hidden{display:none!important}
-.status{padding:10px;margin-top:12px;border-radius:8px;overflow-wrap:anywhere}
-.error{background:#fff0ef;color:#b42318}
-.ok{background:#eaf8f0;color:#18794e}
-.back{text-align:center}
-.back button{background:transparent;color:#617087}
+.status{
+  padding:10px;
+  margin-top:12px;
+  border:1px solid #16415d;
+  border-radius:8px;
+  background:#071a2a;
+  color:#bfeaff;
+  overflow-wrap:anywhere;
+}
+.error{background:#301016;border-color:#8b2637;color:#ffc5c5}
+.ok{background:#092c22;border-color:#167b59;color:#b7ffdb}
+footer{
+  text-align:center;
+  color:#8298ad;
+  font-size:11px;
+  margin-top:20px;
+}
 </style>
 </head>
+
 <body>
 <main>
+
 <header>
-<div class="logo">🩺</div>
-<h1>MedStudy Hub</h1>
-<p>Choose how you want to continue.</p>
+  <div class="logo">🎓</div>
+  <h1>Study Hub Zim</h1>
+  <p>Learn • Practise • Compete • Grow</p>
 </header>
 
-<section id="choices">
-<article class="panel">
-<h2>USERS</h2>
-<p>Sign in or register to access the existing medical quiz website.</p>
-<button class="primary" onclick="openAuth('student')">USERS — Sign In / Register</button>
-</article>
-<article class="panel">
-<h2>CREDENTIALS</h2>
-<p>Professor/administrator sign-in.</p>
-<button class="secondary" onclick="openAuth('professor')">CREDENTIALS — Professor Sign In</button>
-</article>
-</section>
+<section id="auth">
+  <div class="panel">
+    <h2 id="heading">User Login</h2>
+    <p id="description">Sign in to your Study Hub Zim account or create a new account.</p>
 
-<section id="auth" class="hidden">
-<h2 id="heading">Sign In</h2>
-<p id="description"></p>
-<form id="authForm">
-<label for="email">Email</label>
-<input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+    <form id="authForm">
+      <label for="email">Email Address</label>
+      <input id="email" type="email" autocomplete="email"
+             required placeholder="you@example.com">
 
-<label for="username">Username</label>
-<input id="username" autocomplete="username" required placeholder="Your username">
+      <label for="username">Username</label>
+      <input id="username" autocomplete="username"
+             required placeholder="Your username">
 
-<label for="password">Password</label>
-<input id="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters">
+      <label for="password">Password</label>
+      <input id="password" type="password" minlength="6"
+             autocomplete="current-password"
+             required placeholder="At least 6 characters">
 
-<button class="primary" type="submit">Sign In</button>
-<button class="secondary" id="register" type="button">Register New Account</button>
-</form>
-<div id="status" class="status" role="status" aria-live="polite"></div>
-<div class="back"><button type="button" onclick="back()">← Back</button></div>
+      <button class="primary" id="signInButton" type="submit">
+        USER LOGIN
+      </button>
+
+      <button class="secondary" id="registerButton" type="button">
+        CREATE NEW ACCOUNT
+      </button>
+    </form>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </div>
 </section>
 
 <section id="dashboard" class="hidden">
-<h2 id="welcome">Dashboard</h2>
-<p id="identity"></p>
+  <div class="panel">
+    <h2 id="welcome">Welcome</h2>
+    <p id="identity"></p>
 
-<div id="studentPanel" class="panel hidden">
-<h3>MedStudy Hub</h3>
-<p>Open the existing medical quiz website.</p>
-<a class="button primary" href="https://imoyo3250-netizen.github.io/medprep/">Open MedStudy Hub →</a>
-</div>
+    <h3>Your Study Platform</h3>
+    <p>Continue to your existing medical study platform.</p>
 
-<div id="professorPanel" class="panel hidden">
-<h3>Professor Dashboard</h3>
-<p>Choose an available action.</p>
-  <a class="button primary" href="https://imoyo3250-netizen.github.io/medprep/professor-dashboard.html">Professor Dashboard / View Exams</a>
-<a class="button primary" href="https://imoyo3250-netizen.github.io/medprep/professor-pdf-import.html">Upload / Load Tests</a>
-<a class="button secondary" href="https://imoyo3250-netizen.github.io/medprep/results-repository.html">Repository / View Results</a>
-<a class="button light" href="https://imoyo3250-netizen.github.io/medprep/">Visit MedStudy Hub →</a>
-</div>
+    <a class="button primary"
+       href="https://imoyo3250-netizen.github.io/medprep/">
+       OPEN MEDSTUDY HUB →
+    </a>
 
-<div id="dashboardStatus" class="status" role="status"></div>
-<button class="light" onclick="signOut()">Sign Out</button>
+    <button class="light" id="signOutButton" type="button">
+      SIGN OUT
+    </button>
+  </div>
 </section>
+
+<footer>
+  STUDY HUB ZIM · Learning today. Leading tomorrow.
+</footer>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL = "https://igxmvgcqpcngkzrppqms.supabase.co";
 const SUPABASE_KEY = "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: {
-    storage: window.sessionStorage,
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth: {
+      storage: window.sessionStorage,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
   }
-});
+);
 
-let accountType = "student";
 const $ = id => document.getElementById(id);
 
-function message(id, text, type="") {
-  const el = $(id);
-  el.textContent = text;
-  el.className = "status " + type;
+function message(text,type=""){
+  $("status").textContent = text;
+  $("status").className = "status " + type;
 }
 
-function openAuth(type) {
-  accountType = type;
-  $("choices").classList.add("hidden");
-  $("dashboard").classList.add("hidden");
-  $("auth").classList.remove("hidden");
-
-  $("heading").textContent = type === "student"
-    ? "User Sign In"
-    : "Professor Sign In";
-
-  $("description").textContent = type === "student"
-    ? "Sign in with your registered email and password."
-    : "Sign in with an authorised professor account.";
-
-  $("register").classList.toggle("hidden", type === "professor");
-  message("status", "");
-}
-
-function back() {
+function showDashboard(email,username){
   $("auth").classList.add("hidden");
-  $("choices").classList.remove("hidden");
-  message("status", "");
+  $("dashboard").classList.remove("hidden");
+  $("welcome").textContent = "Welcome, " + username;
+  $("identity").textContent = username + " · " + email;
 }
 
-function showNotice(text) {
-  message("dashboardStatus", text);
-}
-
-async function signIn() {
+async function signIn(){
   const email = $("email").value.trim();
   const username = $("username").value.trim();
   const password = $("password").value;
 
-  if (!email || !username || !password) {
-    message("status", "Enter your email, username and password.", "error");
+  if(!email || !username || !password){
+    message("Enter your email, username and password.","error");
     return;
   }
 
-  message("status", "Signing in...");
+  message("Signing in...");
 
-  const { data, error } = await db.auth.signInWithPassword({
+  const {data,error} = await db.auth.signInWithPassword({
     email,
     password
   });
 
-  if (error) {
-    message("status", error.message, "error");
+  if(error){
+    message(error.message,"error");
     return;
   }
 
   const user = data.user;
 
-  const { data: profile, error: profileError } = await db
+  const {data:profile,error:profileError} = await db
     .from("profiles")
-    .select("username, role")
-    .eq("id", user.id)
+    .select("username,role")
+    .eq("id",user.id)
     .maybeSingle();
 
-  if (
+  if(
     profileError ||
     !profile ||
     String(profile.username || "").toLowerCase() !== username.toLowerCase()
-  ) {
+  ){
     await db.auth.signOut();
-    message("status", "Username verification failed. Check your username or contact the administrator.", "error");
+    message(
+      "Username verification failed. Check your username or contact the administrator.",
+      "error"
+    );
     return;
   }
 
   const role = String(profile.role || "").toLowerCase();
-  const isProfessor = ["professor", "admin", "administrator"].includes(role);
 
-  if (accountType === "professor" && !isProfessor) {
+  if(["professor","admin","administrator","master_admin"].includes(role)){
     await db.auth.signOut();
-    message("status", "This account is not authorised for the professor dashboard.", "error");
+    message(
+      "Administrator accounts will use the shared login system introduced in a later step.",
+      "error"
+    );
     return;
   }
 
-  if (accountType === "student" && isProfessor) {
-    await db.auth.signOut();
-    message("status", "Please use CREDENTIALS to sign in with this account.", "error");
-    return;
-  }
-
-  showDashboard(user.email, profile.username, isProfessor);
+  showDashboard(user.email,profile.username);
 }
 
-function showDashboard(email, username, isProfessor) {
-  $("choices").classList.add("hidden");
-  $("auth").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
-
-  $("welcome").textContent = isProfessor
-    ? "Professor Dashboard"
-    : "Welcome to MedStudy Hub";
-
-  $("identity").textContent = username + " · " + email;
-
-  $("studentPanel").classList.toggle("hidden", isProfessor);
-  $("professorPanel").classList.toggle("hidden", !isProfessor);
-
-  message("dashboardStatus", "");
-}
-
-$("authForm").addEventListener("submit", async event => {
+$("authForm").addEventListener("submit",async event=>{
   event.preventDefault();
   await signIn();
 });
 
-$("register").addEventListener("click", async () => {
-  if (accountType !== "student") return;
-
+$("registerButton").addEventListener("click",async()=>{
   const email = $("email").value.trim();
   const username = $("username").value.trim();
   const password = $("password").value;
 
-  if (!email || !username || password.length < 6) {
-    message("status", "Enter a valid email, username and password of at least 6 characters.", "error");
+  if(!email || !username || password.length < 6){
+    message(
+      "Enter a valid email, username and password of at least 6 characters.",
+      "error"
+    );
     return;
   }
 
-  message("status", "Registering...");
+  message("Creating your account...");
 
-  const { data, error } = await db.auth.signUp({
+  const {data,error} = await db.auth.signUp({
     email,
     password,
-    options: {
-      data: { username }
+    options:{
+      data:{username}
     }
   });
 
-  if (error) {
-    message("status", error.message, "error");
+  if(error){
+    message(error.message,"error");
     return;
   }
 
-  if (!data.session) {
-    message("status", "Registration submitted. Verify your email if requested. Your database must create the profile before you can sign in.", "ok");
+  if(!data.session){
+    message(
+      "Registration submitted. Check your email to verify your account if requested. Your database must create your profile before you can sign in.",
+      "ok"
+    );
     return;
   }
 
-  message("status", "Account created. If your database has not automatically created your profile, ask the administrator to complete setup.", "ok");
+  message(
+    "Account created. You can now sign in.",
+    "ok"
+  );
 });
 
-async function signOut() {
+$("signOutButton").addEventListener("click",async()=>{
   await db.auth.signOut();
-
   $("dashboard").classList.add("hidden");
-  $("choices").classList.remove("hidden");
-  $("auth").classList.add("hidden");
-
+  $("auth").classList.remove("hidden");
   $("authForm").reset();
-  message("status", "");
+  message("You have signed out.");
+});
+
+async function checkSession(){
+  const {data:{session}} = await db.auth.getSession();
+
+  if(!session) return;
+
+  const {data:profile,error} = await db
+    .from("profiles")
+    .select("username,role")
+    .eq("id",session.user.id)
+    .maybeSingle();
+
+  if(error || !profile) return;
+
+  const role = String(profile.role || "").toLowerCase();
+
+  if(["professor","admin","administrator","master_admin"].includes(role)){
+    return;
+  }
+
+  showDashboard(session.user.email,profile.username);
 }
-  // Allow Admin Login from the launcher
-if (new URLSearchParams(window.location.search).get("mode") === "admin") {
-  openAuth("professor");
-}
+
+checkSession();
 </script>
+
 </body>
 </html>
