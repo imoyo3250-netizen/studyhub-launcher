@@ -15,10 +15,8 @@ html{background:#000;color:var(--white);font-family:Arial,Helvetica,sans-serif}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#082b49 0,#020812 45%,#000 100%);color:var(--white)}
 button,input{font:inherit}
 button{cursor:pointer}
-
 .shell{max-width:1500px;margin:0 auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:10px}
 .main{min-width:0}
-
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-bottom:10px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#071a2b,#020811);box-shadow:0 0 12px #087cff22,inset 0 0 12px #087cff12}
 .brand{display:flex;align-items:center;gap:10px}
 .brandmark{font-size:34px;filter:drop-shadow(0 0 7px #008dff)}
@@ -26,7 +24,6 @@ button{cursor:pointer}
 .brand p{margin:3px 0 0;color:#b8c9d8;font-size:12px}
 .top-actions{display:flex;align-items:center;gap:12px}
 .top-actions button{background:transparent;color:white;border:1px solid #1a719f;border-radius:50%;width:38px;height:38px;font-size:19px}
-
 .dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .card{min-width:0;min-height:105px;border:1px solid #197cb0;border-radius:12px;background:linear-gradient(150deg,#0a2033,#06111e 62%,#030a12);box-shadow:inset 0 1px 0 #a9e8ff22,inset 0 -10px 18px #0008,0 0 8px #008cff19;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 7px;color:var(--white);transition:.18s}
 .card:hover,.action:hover{border-color:#42dfff;box-shadow:0 0 12px #00aaff55,inset 0 0 12px #008cff18;transform:translateY(-1px)}
@@ -38,7 +35,6 @@ button{cursor:pointer}
 .cyan .ico{color:var(--cyan)}
 .blue .ico{color:#16aaff}
 .selected{border-color:#ffe600;box-shadow:0 0 13px #ffe60066,inset 0 0 12px #ffe60018}
-
 .sidebar{align-self:start;position:sticky;top:12px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(160deg,#081c2e,#020811);padding:12px;box-shadow:0 0 12px #008cff20}
 .admin-id{display:flex;align-items:center;gap:8px;padding:5px 3px 13px;border-bottom:1px solid #16415d;margin-bottom:10px}
 .admin-logo{font-size:29px}
@@ -48,7 +44,6 @@ button{cursor:pointer}
 .side-link:hover,.side-link.active{background:linear-gradient(90deg,#0753a4,#082a4a);box-shadow:inset 0 0 0 1px #168bd0}
 .side-link span{font-size:17px;width:20px;text-align:center}
 .side-link.logout{color:#ff4545;margin-top:14px;border-top:1px solid #24435a;border-radius:0;padding-top:15px}
-
 .workspace,.page{display:none;margin-top:10px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#071a2a,#020a12);padding:14px;box-shadow:0 0 12px #008cff18}
 .workspace.active,.page.active{display:block}
 .workspace-head{display:flex;align-items:center;gap:10px;border-bottom:1px solid #16415d;padding-bottom:10px;margin-bottom:12px}
@@ -60,7 +55,6 @@ button{cursor:pointer}
 .action b{font-size:19px;color:var(--cyan)}
 .action span{line-height:1.2}
 .action em{display:block;font-style:normal;color:#9eb4c6;font-size:10px;margin-top:3px}
-
 .subgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .mini-panel{border:1px solid #164e73;border-radius:10px;background:#061523;padding:12px}
 .mini-panel h3{font-size:13px;margin:0 0 8px}
@@ -68,33 +62,31 @@ button{cursor:pointer}
 .status{padding:10px;border-radius:8px;margin:8px 0;background:#10263a;color:#bfeaff;font-size:12px}
 .status.error{background:#3b1015;color:#ffc5c5}
 .status.ok{background:#0b3327;color:#b7ffdb}
-
 .login-block{max-width:460px;margin:8vh auto;padding:24px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#071a2a,#020811);box-shadow:0 0 22px #087cff33}
 .login-block h2{text-align:center;margin:0 0 5px}
 .login-block p{text-align:center;color:var(--muted);font-size:12px}
 .login-block button{width:100%;padding:12px;border:1px solid #168dff;border-radius:8px;background:linear-gradient(90deg,#075bcb,#093bdf);color:white;font-weight:bold}
 .hidden{display:none!important}
-
 @media(max-width:850px){
- .shell{grid-template-columns:1fr}
- .sidebar{position:static;grid-row:1}
- .sidebar nav{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
- .side-link{font-size:11px;padding:8px 5px}
- .side-link.logout{margin-top:3px;border:0;padding-top:8px}
- .dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
- .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shell{grid-template-columns:1fr}
+.sidebar{position:static;grid-row:1}
+.sidebar nav{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.side-link{font-size:11px;padding:8px 5px}
+.side-link.logout{margin-top:3px;border:0;padding-top:8px}
+.dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:520px){
- .shell{padding:7px;gap:7px}
- .topbar{padding:9px}
- .brandmark{font-size:28px}
- .brand p{font-size:10px}
- .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- .card{min-height:94px}
- .sidebar nav{grid-template-columns:repeat(2,1fr)}
- .subgrid{grid-template-columns:1fr}
- .workspace{padding:10px}
- .top-actions{gap:5px}
+.shell{padding:7px;gap:7px}
+.topbar{padding:9px}
+.brandmark{font-size:28px}
+.brand p{font-size:10px}
+.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.card{min-height:94px}
+.sidebar nav{grid-template-columns:repeat(2,1fr)}
+.subgrid{grid-template-columns:1fr}
+.workspace{padding:10px}
+.top-actions{gap:5px}
 }
 </style>
 </head>
@@ -110,7 +102,6 @@ button{cursor:pointer}
 </div>
 
 <div id="app" class="shell hidden">
-
 <main class="main">
 
 <header class="topbar">
@@ -151,7 +142,7 @@ button{cursor:pointer}
   </div>
  </div>
  <div id="workspaceActions" class="actions"></div>
- <div id="workspaceStatus" class="status">Choose an action. Live data operations will be connected module by module.</div>
+ <div id="workspaceStatus" class="status">Choose an action.</div>
 </section>
 
 <section id="pages">
@@ -217,7 +208,6 @@ button{cursor:pointer}
   <button class="side-link logout" onclick="signOut()"><span>↪</span>Logout</button>
  </nav>
 </aside>
-
 </div>
 
 <script>
@@ -227,39 +217,176 @@ const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
 const db=window.supabase.createClient(
  SUPABASE_URL,
  SUPABASE_KEY,
- {
-  auth:{
-   storage:window.sessionStorage,
-   persistSession:true,
-   autoRefreshToken:true,
-   detectSessionInUrl:true
-  }
- }
+ {auth:{
+  storage:window.sessionStorage,
+  persistSession:true,
+  autoRefreshToken:true,
+  detectSessionInUrl:true
+ }}
 );
 
 const $=id=>document.getElementById(id);
 
 const adminRoles=[
- "admin",
- "administrator",
- "professor",
- "master_admin",
- "lecturer"
+ "admin","administrator","professor","master_admin","lecturer"
 ];
 
+/*
+ * WORKSPACE DESTINATIONS
+ * Workspace selection determines the content destination.
+ * O-Level, A-Level and Competition are deliberately not
+ * routed to the University importer.
+ */
+const UNIVERSITY_BASE="https://imoyo3250-netizen.github.io/medprep/";
+
 const workspaces={
-olevel:["O-Level — Content & Tests Management","Manage all O-Level content, tests, practices and study rooms.",[["💬","Study Rooms","Discussion rooms"],["▤","Examination Papers","Manage papers"],["▤","Notes & Guides","Learning materials"],["📚","Subjects","Manage subjects"],["⬆","Upload Test / Practice","Add papers and tests"],["✎","Edit / Delete","Tests and content"],["📣","Announcements & Pop-ups","O-Level only"]]],
-alevel:["A-Level — Content & Tests Management","Manage all A-Level content, tests, practices and study rooms.",[["💬","Study Rooms","Discussion rooms"],["▤","Examination Papers","Manage papers"],["▤","Notes & Guides","Learning materials"],["📚","Subjects","Manage subjects"],["⬆","Upload Test / Practice","Add papers and tests"],["✎","Edit / Delete","Tests and content"],["📣","Announcements & Pop-ups","A-Level only"]]],
-university:["University — Content & Tests Management","Manage all university content, tests, practices and study rooms.",[["💬","Study Rooms","Discussion rooms"],["▤","Examination Papers","Manage papers"],["▤","Notes & Guides","Learning materials"],["📚","Subjects","Manage subjects"],["⬆","Upload Test / Practice","Add papers and tests"],["✎","Edit / Delete","Tests and content"],["📣","Announcements & Pop-ups","University only"]]],
-psychometric:["Psychometric Tests","Create, upload and manage psychometric tests by subject.",[["📖","English",""],["√","Mathematics",""],["⚗","Science",""],["▦","Accounts",""],["▥","Economics",""],["•••","Other Subjects",""],["＋","Create / Upload Test",""]]],
-competition:["Study Hub Online Competition","Create and manage competitions and leadership activities.",[["＋","Create New Competition",""],["▣","Manage Competitions","Edit / Schedule / Close"],["⭐","Leadership Programmes","Notice board, calls, events"],["👥","Registered Participants","View / Approve / Export"],["▥","Results & Rankings","Winners, certificates, reports"]]],
-mentorships:["Mentorships","Create and manage mentorship programmes.",[["＋","Add Mentorship Programme",""],["☷","Manage Programmes","Edit / Remove"],["👥","Assign Mentors","University / A-Level / O-Level"],["▤","Applications & Enrolment","View / Approve / Reject"],["▥","Mentor Reports & Feedback","Progress, attendance, impact"]]],
-scholarships:["Scholarships","Add, manage and track scholarship opportunities.",[["＋","Add Scholarship",""],["✉","Manage Scholarships","Edit / Remove / Expiry"],["✉","Applications & Enquiries","View / Shortlist / Approve"],["▤","Scholarship Categories","Local / International"],["▥","Reports & Statistics","Applications and awards"]]],
-tutors:["Find a Tutor","Manage tutor discovery, profiles and listings.",[["👤","Tutor Listings","Review published profiles"],["🔎","Search Tutors","Find and inspect listings"],["⭐","Tutor Reviews","Review ratings and feedback"]]],
-"tutor-management":["Tutor Management","Manage tutor registrations, resources and communication.",[["👤","Tutor Applications","Approve / Reject"],["👥","Registered Tutors","Edit / Suspend"],["📚","Tutor Resources","Notes, papers and tests"],["💬","Tutor Communication","Messages / Broadcast"],["⭐","Tutor Reviews & Ratings","View / Moderate"]]],
-store:["Store / Cart","Manage products, product categories, orders and sales.",[["＋","Add New Product",""],["◇","Manage Products","Edit / Price / Stock"],["♧","Orders & Payments","View / Confirm / Fulfil"],["▤","Product Categories","Books, notes, merchandise"],["▥","Sales & Revenue","Reports and analytics"]]],
-support:["Support Us","Manage donations, reviews and advertisements.",[["💬","View Thoughts & Reviews","User feedback"],["AD","Manage Advertisements","Create / Approve / Schedule"],["▱","Advertisement Packages","Set prices and duration"],["☷","Feedback & Suggestions","Analyse and respond"],["🤝","Donor & Support Records","Contributions and partners"]]],
-payments:["Subscriptions & Payments","Control paid access, pricing and EcoCash.",[["◉","Enable Paid Subscriptions",""],["$","Student Subscription Amount",""],["$","Tutor Registration Amount",""],["▣","Subscription Period","Start and end"],["EcoCash","EcoCash Integration","API and keys"],["⇄","Transaction Logs","Payments and status"],["▥","Subscriber Reports","Active, expired, revenue"]]]
+olevel:[
+ "O-Level — Content & Tests Management",
+ "Manage O-Level content, tests, practices and study rooms.",
+ [
+  ["💬","Study Rooms","Discussion rooms"],
+  ["▤","Examination Papers","Manage O-Level papers"],
+  ["▤","Notes & Guides","O-Level learning materials"],
+  ["📚","Subjects","Manage O-Level subjects"],
+  ["⬆","Upload Test / Practice","Add O-Level papers and tests"],
+  ["✎","Edit / Delete","Manage O-Level content"],
+  ["📣","Announcements & Pop-ups","O-Level only"]
+ ]
+],
+
+alevel:[
+ "A-Level — Content & Tests Management",
+ "Manage A-Level content, tests, practices and study rooms.",
+ [
+  ["💬","Study Rooms","Discussion rooms"],
+  ["▤","Examination Papers","Manage A-Level papers"],
+  ["▤","Notes & Guides","A-Level learning materials"],
+  ["📚","Subjects","Manage A-Level subjects"],
+  ["⬆","Upload Test / Practice","Add A-Level papers and tests"],
+  ["✎","Edit / Delete","Manage A-Level content"],
+  ["📣","Announcements & Pop-ups","A-Level only"]
+ ]
+],
+
+university:[
+ "University — Content & Tests Management",
+ "Manage University content, tests, practices and examinations.",
+ [
+  ["💬","Study Rooms","Discussion rooms"],
+  ["▤","Examination Papers","University examination papers"],
+  ["▤","Notes & Guides","University learning materials"],
+  ["📚","Subjects","Manage University subjects"],
+  ["⬆","Upload Test / Practice","Upload PDFs and HTML files"],
+  ["✎","Edit / Delete","Manage uploaded files"],
+  ["📝","Manage Examinations","Create and publish formal exams"],
+  ["🏆","Results Repository","Results and leadership board"],
+  ["📣","Announcements & Pop-ups","University only"]
+ ]
+],
+
+psychometric:[
+ "Psychometric Tests",
+ "Create, upload and manage psychometric tests by subject.",
+ [
+  ["📖","English",""],
+  ["√","Mathematics",""],
+  ["⚗","Science",""],
+  ["▦","Accounts",""],
+  ["▥","Economics",""],
+  ["•••","Other Subjects",""],
+  ["＋","Create / Upload Test",""]
+ ]
+],
+
+competition:[
+ "Study Hub Online Competition",
+ "Create and manage competitions and leadership activities.",
+ [
+  ["＋","Create New Competition",""],
+  ["▣","Manage Competitions","Edit / Schedule / Close"],
+  ["⭐","Leadership Programmes","Notice board, calls, events"],
+  ["👥","Registered Participants","View / Approve / Export"],
+  ["▥","Results & Rankings","Winners, certificates, reports"],
+  ["⬆","Upload Competition Questions","Competition question sets"]
+ ]
+],
+
+mentorships:[
+ "Mentorships","Create and manage mentorship programmes.",
+ [
+  ["＋","Add Mentorship Programme",""],
+  ["☷","Manage Programmes","Edit / Remove"],
+  ["👥","Assign Mentors","University / A-Level / O-Level"],
+  ["▤","Applications & Enrolment","View / Approve / Reject"],
+  ["▥","Mentor Reports & Feedback","Progress, attendance, impact"]
+ ]
+],
+
+scholarships:[
+ "Scholarships","Add, manage and track scholarship opportunities.",
+ [
+  ["＋","Add Scholarship",""],
+  ["✉","Manage Scholarships","Edit / Remove / Expiry"],
+  ["✉","Applications & Enquiries","View / Shortlist / Approve"],
+  ["▤","Scholarship Categories","Local / International"],
+  ["▥","Reports & Statistics","Applications and awards"]
+ ]
+],
+
+tutors:[
+ "Find a Tutor","Manage tutor discovery, profiles and listings.",
+ [
+  ["👤","Tutor Listings","Review published profiles"],
+  ["🔎","Search Tutors","Find and inspect listings"],
+  ["⭐","Tutor Reviews","Review ratings and feedback"]
+ ]
+],
+
+"tutor-management":[
+ "Tutor Management","Manage tutor registrations, resources and communication.",
+ [
+  ["👤","Tutor Applications","Approve / Reject"],
+  ["👥","Registered Tutors","Edit / Suspend"],
+  ["📚","Tutor Resources","Notes, papers and tests"],
+  ["💬","Tutor Communication","Messages / Broadcast"],
+  ["⭐","Tutor Reviews & Ratings","View / Moderate"]
+ ]
+],
+
+store:[
+ "Store / Cart","Manage products, product categories, orders and sales.",
+ [
+  ["＋","Add New Product",""],
+  ["◇","Manage Products","Edit / Price / Stock"],
+  ["♧","Orders & Payments","View / Confirm / Fulfil"],
+  ["▤","Product Categories","Books, notes, merchandise"],
+  ["▥","Sales & Revenue","Reports and analytics"]
+ ]
+],
+
+support:[
+ "Support Us","Manage donations, reviews and advertisements.",
+ [
+  ["💬","View Thoughts & Reviews","User feedback"],
+  ["AD","Manage Advertisements","Create / Approve / Schedule"],
+  ["▱","Advertisement Packages","Set prices and duration"],
+  ["☷","Feedback & Suggestions","Analyse and respond"],
+  ["🤝","Donor & Support Records","Contributions and partners"]
+ ]
+],
+
+payments:[
+ "Subscriptions & Payments","Control paid access, pricing and EcoCash.",
+ [
+  ["◉","Enable Paid Subscriptions",""],
+  ["$","Student Subscription Amount",""],
+  ["$","Tutor Registration Amount",""],
+  ["▣","Subscription Period","Start and end"],
+  ["EcoCash","EcoCash Integration","API and keys"],
+  ["⇄","Transaction Logs","Payments and status"],
+  ["▥","Subscriber Reports","Active, expired, revenue"]
+ ]
+]
 };
 
 let checkingAccess=false;
@@ -330,6 +457,7 @@ window.addEventListener("pageshow",async(event)=>{
  }
 });
 
+/* Open a workspace before showing its management tools. */
 function openWorkspace(k){
  const w=workspaces[k];
  if(!w)return;
@@ -337,6 +465,7 @@ function openWorkspace(k){
  $("homeGrid").classList.add("hidden");
  $("pages").classList.add("hidden");
  $("workspace").classList.add("active");
+
  $("workspaceTitle").textContent=w[0];
  $("workspaceDesc").textContent=w[1];
 
@@ -345,19 +474,68 @@ function openWorkspace(k){
   a[0]+'</b><span>'+a[1]+'<em>'+a[2]+'</em></span></button>'
  ).join("");
 
+ $("workspaceStatus").className="status";
  $("workspaceStatus").textContent=
-  "Choose an action. This module's live data workflow has not yet been connected.";
+  "You are inside the "+w[0]+" workspace. Choose a management action.";
 }
 
+/*
+ * University actions are connected to existing University pages.
+ * Other workspace actions remain clearly marked as not connected
+ * until their own repositories and destinations are implemented.
+ */
 function actionNotice(k,i){
+ const action=workspaces[k][2][i][1];
+
+ if(k==="university"){
+  const routes={
+   "Examination Papers":UNIVERSITY_BASE,
+   "Notes & Guides":UNIVERSITY_BASE,
+   "Subjects":UNIVERSITY_BASE,
+   "Upload Test / Practice":UNIVERSITY_BASE+"professor-pdf-import.html?workspace=university",
+   "Edit / Delete":UNIVERSITY_BASE+"professor-pdf-import.html?workspace=university",
+   "Manage Examinations":UNIVERSITY_BASE+"professor-dashboard.html",
+   "Results Repository":UNIVERSITY_BASE+"results-repository.html"
+  };
+
+  if(routes[action]){
+   $("workspaceStatus").className="status";
+   $("workspaceStatus").textContent="Opening University: "+action+"…";
+   window.location.href=routes[action];
+   return;
+  }
+ }
+
+ if(k==="olevel"){
+  $("workspaceStatus").className="status";
+  $("workspaceStatus").textContent=
+   action+" is reserved for the O-Level workspace. Its dedicated uploader and destination still need to be connected.";
+  return;
+ }
+
+ if(k==="alevel"){
+  $("workspaceStatus").className="status";
+  $("workspaceStatus").textContent=
+   action+" is reserved for the A-Level workspace. Its dedicated uploader and destination still need to be connected.";
+  return;
+ }
+
+ if(k==="competition"){
+  $("workspaceStatus").className="status";
+  $("workspaceStatus").textContent=
+   action+" belongs to the Competition workspace. Its competition-specific workflow still needs to be connected.";
+  return;
+ }
+
+ $("workspaceStatus").className="status";
  $("workspaceStatus").textContent=
-  workspaces[k][2][i][1]+
-  " selected. The database operation for this feature still needs to be connected.";
+  action+" selected. This module's live data workflow still needs to be connected.";
 }
 
 function closeWorkspace(){
  $("workspace").classList.remove("active");
  $("homeGrid").classList.remove("hidden");
+ $("pages").classList.remove("hidden");
 }
 
 function showHome(btn){
@@ -365,16 +543,19 @@ function showHome(btn){
  $("pages").classList.remove("active");
  $("homeGrid").classList.remove("hidden");
  $("workspace").classList.remove("active");
+
  document.querySelectorAll(".side-link").forEach(x=>x.classList.remove("active"));
  btn.classList.add("active");
 }
 
 function openPage(n,btn){
- closeWorkspace();
+ $("workspace").classList.remove("active");
  $("homeGrid").classList.add("hidden");
+
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  $("pages").classList.add("active");
  $("page-"+n).classList.add("active");
+
  document.querySelectorAll(".side-link").forEach(x=>x.classList.remove("active"));
  if(btn)btn.classList.add("active");
 }
@@ -409,7 +590,6 @@ async function signOut(){
   }
 
   sessionStorage.removeItem("sb-igxmvgcqpcngkzrppqms-auth-token");
-
   window.location.replace("./index.html");
 
  }catch(err){
