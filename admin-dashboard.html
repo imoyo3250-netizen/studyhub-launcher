@@ -13,7 +13,7 @@
 *{box-sizing:border-box}
 html{background:#000;color:var(--white);font-family:Arial,Helvetica,sans-serif}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#082b49 0,#020812 45%,#000 100%);color:var(--white)}
-button,input{font:inherit}
+button,input,select{font:inherit}
 button{cursor:pointer}
 .shell{max-width:1500px;margin:0 auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:10px}
 .main{min-width:0}
@@ -60,7 +60,7 @@ button{cursor:pointer}
 .action span{line-height:1.2}
 .action em{display:block;font-style:normal;color:#9eb4c6;font-size:10px;margin-top:3px}
 .subgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.mini-panel{border:1px solid #164e73;border-radius:10px;background:#061523;padding:12px}
+.mini-panel{border:1px solid #164e73;border-radius:10px;background:#061523;padding:12px;min-width:0}
 .mini-panel h3{font-size:13px;margin:0 0 8px}
 .mini-panel p{font-size:11px;color:#9eb3c5;margin:0;line-height:1.4}
 .status{padding:10px;border-radius:8px;margin:8px 0;background:#10263a;color:#bfeaff;font-size:12px}
@@ -71,6 +71,25 @@ button{cursor:pointer}
 .login-block p{text-align:center;color:var(--muted);font-size:12px}
 .login-block button{width:100%;padding:12px;border:1px solid #168dff;border-radius:8px;background:linear-gradient(90deg,#075bcb,#093bdf);color:white;font-weight:bold}
 .hidden{display:none!important}
+
+/* Analytics */
+.analytics-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0}
+.analytics-toolbar select{background:#071c2e;color:white;border:1px solid #1685bd;border-radius:8px;padding:9px}
+.analytics-toolbar button{background:#0753a4;color:white;border:1px solid #1685bd;border-radius:8px;padding:9px 13px}
+.analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.metric{border:1px solid #176b99;border-radius:10px;background:linear-gradient(145deg,#0a2033,#04101c);padding:14px;min-width:0}
+.metric small{display:block;color:#a9c1d5;font-size:11px}
+.metric strong{display:block;font-size:25px;margin-top:7px;color:#fff;overflow-wrap:anywhere}
+.metric .metric-note{font-size:10px;color:#7eddf0;margin-top:5px}
+.analytics-bars{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:grid;grid-template-columns:minmax(75px,120px) minmax(40px,1fr) 45px;gap:8px;align-items:center;font-size:11px}
+.bar-label{overflow-wrap:anywhere;color:#d8e9f5}
+.bar-track{height:12px;background:#102b40;border-radius:10px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#087cff,#12d9ed);border-radius:10px;min-width:0}
+.bar-value{text-align:right;color:#bdefff;font-variant-numeric:tabular-nums}
+.analytics-empty{font-size:12px;color:#9bb0c5;padding:10px 0}
+.analytics-section-title{font-size:14px;margin:0 0 12px}
+.analytics-date{font-size:10px;color:#91a9bd;margin-top:8px}
 @media(max-width:850px){
 .shell{grid-template-columns:1fr}
 .sidebar{position:static;grid-row:1}
@@ -89,6 +108,8 @@ button{cursor:pointer}
 .card{min-height:94px}
 .sidebar nav{grid-template-columns:repeat(2,1fr)}
 .subgrid{grid-template-columns:1fr}
+.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.metric strong{font-size:21px}
 .workspace{padding:10px}
 .top-actions{gap:5px}
 }
@@ -151,6 +172,51 @@ button{cursor:pointer}
 
 <section id="pages">
 
+<div id="page-analytics" class="page">
+ <h2>Platform Analytics</h2>
+ <p class="page-desc">Platform-wide usage and examination statistics. Master Admin access only.</p>
+
+ <div class="analytics-toolbar">
+  <label for="analyticsPeriod">Reporting period</label>
+  <select id="analyticsPeriod" onchange="loadAnalytics()">
+   <option value="7">Last 7 days</option>
+   <option value="30" selected>Last 30 days</option>
+   <option value="90">Last 90 days</option>
+  </select>
+  <button onclick="loadAnalytics()">↻ Refresh analytics</button>
+ </div>
+
+ <div id="analyticsStatus" class="status">Loading analytics…</div>
+
+ <div id="analyticsContent" class="hidden">
+  <div class="analytics-grid">
+   <div class="metric"><small>Total registered users</small><strong id="anTotalUsers">—</strong><div class="metric-note">All profiles</div></div>
+   <div class="metric"><small>New registrations</small><strong id="anNewUsers">—</strong><div class="metric-note">Selected period</div></div>
+   <div class="metric"><small>Recorded unique visitors</small><strong id="anVisitors">—</strong><div class="metric-note">Based on visitor IDs</div></div>
+   <div class="metric"><small>Total recorded events</small><strong id="anEvents">—</strong><div class="metric-note">Selected period</div></div>
+   <div class="metric"><small>Recorded page views</small><strong id="anPageViews">—</strong><div class="metric-note">Selected period</div></div>
+   <div class="metric"><small>Exam attempts</small><strong id="anAttempts">—</strong><div class="metric-note">Selected period</div></div>
+  </div>
+
+  <div class="subgrid">
+   <div class="mini-panel">
+    <h3 class="analytics-section-title">Activity by platform section</h3>
+    <div id="anSections" class="analytics-bars"></div>
+   </div>
+   <div class="mini-panel">
+    <h3 class="analytics-section-title">Most attempted subjects</h3>
+    <div id="anSubjects" class="analytics-bars"></div>
+   </div>
+  </div>
+
+  <div class="mini-panel" style="margin-top:10px">
+   <h3 class="analytics-section-title">Daily recorded activity</h3>
+   <div id="anDaily" class="analytics-bars"></div>
+   <div class="analytics-date">Dates are displayed in Zimbabwe local time.</div>
+  </div>
+ </div>
+</div>
+
 <div id="page-activity" class="page">
  <h2>Admin Activity Logs</h2>
  <p class="page-desc">Review administrator actions and important platform events.</p>
@@ -209,6 +275,8 @@ button{cursor:pointer}
  </div>
  <nav>
   <button class="side-link active" onclick="showHome(this)"><span>⌂</span>Dashboard</button>
+  <button id="analyticsNav" class="side-link hidden" onclick="openPage('analytics',this)"><span>📊</span>Analytics</button>
+  <button class="side-link" onclick="openPage('users',this)"><span>👥</span>Users & Accounts</button>
   <button class="side-link" onclick="openPage('password',this)"><span>🔒</span>Change Password</button>
   <button class="side-link" onclick="openPage('activity',this)"><span>▤</span>Admin Activity Logs</button>
   <button class="side-link" onclick="openPage('settings',this)"><span>⚙</span>System Settings</button>
@@ -384,6 +452,7 @@ payments:[
 
 let checkingAccess=false;
 let loggingOut=false;
+let isMasterAdmin=false;
 
 function showLoginGate(message,isError=false){
  $("app").classList.add("hidden");
@@ -399,7 +468,7 @@ function setPrivilege(label,type,description){
  $("adminRole").textContent=description;
 }
 
-/* Verify the signed-in administrator and the protected Master Admin record. */
+/* Verify the signed-in administrator and protected Master Admin record. */
 async function verifyAdminAccess(){
  if(checkingAccess||loggingOut)return;
  checkingAccess=true;
@@ -428,7 +497,6 @@ async function verifyAdminAccess(){
 
   $("adminName").textContent=profile.username||session.user.email||"Admin";
 
-  /* Check the actual Supabase Master Admin registry. */
   setPrivilege("VERIFYING MASTER ADMIN…","", "Checking protected privileges…");
 
   const {data:masterResult,error:masterError}=await db.rpc(
@@ -437,18 +505,23 @@ async function verifyAdminAccess(){
 
   if(masterError){
    console.error("Master Admin verification error:",masterError);
+   isMasterAdmin=false;
    setPrivilege(
     "VERIFICATION UNAVAILABLE",
     "unavailable",
     "Administrator — Master Admin check failed"
    );
   }else if(masterResult===true && session.user.id===MASTER_ADMIN_ID){
+   isMasterAdmin=true;
    setPrivilege(
     "MASTER ADMIN VERIFIED",
     "master",
     "Master Administrator"
    );
+   $("analyticsNav").classList.remove("hidden");
   }else{
+   isMasterAdmin=false;
+   $("analyticsNav").classList.add("hidden");
    setPrivilege(
     "STANDARD ADMINISTRATOR",
     "standard",
@@ -473,18 +546,148 @@ async function init(){
 
 db.auth.onAuthStateChange((event)=>{
  if(event==="SIGNED_OUT"&&!loggingOut){
+  isMasterAdmin=false;
   showLoginGate("Your session has ended. Please sign in again.");
  }
 });
 
 window.addEventListener("pageshow",async(event)=>{
  if(event.persisted){
+  isMasterAdmin=false;
   $("app").classList.add("hidden");
   $("loginGate").classList.remove("hidden");
   $("gateStatus").textContent="Checking administrator access…";
   await verifyAdminAccess();
  }
 });
+
+/* Analytics display helpers */
+function setAnalyticsStatus(message,type=""){
+ const el=$("analyticsStatus");
+ el.className="status "+type;
+ el.textContent=message;
+}
+
+function formatNumber(value){
+ return Number(value||0).toLocaleString();
+}
+
+function renderBars(containerId,items,labelKey,valueKey){
+ const container=$(containerId);
+ container.replaceChildren();
+
+ if(!Array.isArray(items)||items.length===0){
+  const empty=document.createElement("div");
+  empty.className="analytics-empty";
+  empty.textContent="No recorded activity yet.";
+  container.appendChild(empty);
+  return;
+ }
+
+ const max=Math.max(1,...items.map(item=>Number(item[valueKey]||0)));
+
+ items.forEach(item=>{
+  const row=document.createElement("div");
+  row.className="bar-row";
+
+  const label=document.createElement("div");
+  label.className="bar-label";
+  label.textContent=String(item[labelKey]??"Unknown");
+
+  const track=document.createElement("div");
+  track.className="bar-track";
+
+  const fill=document.createElement("div");
+  fill.className="bar-fill";
+  fill.style.width=(Number(item[valueKey]||0)/max*100)+"%";
+  track.appendChild(fill);
+
+  const value=document.createElement("div");
+  value.className="bar-value";
+  value.textContent=formatNumber(item[valueKey]);
+
+  row.append(label,track,value);
+  container.appendChild(row);
+ });
+}
+
+/* Load platform analytics using the Master Admin-only Supabase RPC. */
+async function loadAnalytics(){
+ if(!isMasterAdmin){
+  setAnalyticsStatus("Access denied. Master Admin verification is required.","error");
+  $("analyticsContent").classList.add("hidden");
+  return;
+ }
+
+ const days=Number($("analyticsPeriod").value);
+
+ if(![7,30,90].includes(days)){
+  setAnalyticsStatus("Invalid reporting period.","error");
+  return;
+ }
+
+ $("analyticsContent").classList.add("hidden");
+ setAnalyticsStatus("Retrieving analytics from Supabase…");
+
+ try{
+  const {data,error}=await db.rpc(
+   "get_studyhub_analytics",
+   {p_days:days}
+  );
+
+  if(error){
+   console.error("Analytics RPC error:",error);
+   setAnalyticsStatus(
+    "Could not retrieve analytics: "+error.message,
+    "error"
+   );
+   return;
+  }
+
+  if(!data||typeof data!=="object"){
+   setAnalyticsStatus("Supabase returned an unexpected analytics response.","error");
+   return;
+  }
+
+  $("anTotalUsers").textContent=formatNumber(data.total_users);
+  $("anNewUsers").textContent=formatNumber(data.new_users);
+  $("anVisitors").textContent=formatNumber(data.unique_visitors);
+  $("anEvents").textContent=formatNumber(data.total_events);
+  $("anPageViews").textContent=formatNumber(data.page_views);
+  $("anAttempts").textContent=formatNumber(data.exam_attempts);
+
+  renderBars(
+   "anSections",
+   data.section_activity,
+   "section",
+   "events"
+  );
+
+  renderBars(
+   "anSubjects",
+   data.popular_subjects,
+   "subject",
+   "attempts"
+  );
+
+  renderBars(
+   "anDaily",
+   data.daily_activity,
+   "date",
+   "events"
+  );
+
+  $("analyticsContent").classList.remove("hidden");
+  setAnalyticsStatus(
+   "Analytics loaded successfully. Reporting period: "+days+" days.",
+   "ok"
+  );
+
+ }catch(err){
+  console.error("Analytics error:",err);
+  setAnalyticsStatus("Unexpected error while loading analytics.","error");
+ }
+}
 
 function openWorkspace(k){
  const w=workspaces[k];
@@ -597,6 +800,11 @@ function showHome(btn){
 }
 
 function openPage(n,btn){
+ if(n==="analytics"&&!isMasterAdmin){
+  alert("Analytics is restricted to the Master Admin.");
+  return;
+ }
+
  $("workspace").classList.remove("active");
  $("homeGrid").classList.add("hidden");
 
@@ -606,6 +814,8 @@ function openPage(n,btn){
 
  document.querySelectorAll(".side-link").forEach(x=>x.classList.remove("active"));
  if(btn)btn.classList.add("active");
+
+ if(n==="analytics")loadAnalytics();
 }
 
 async function changePassword(){
