@@ -231,12 +231,6 @@ const adminRoles=[
  "admin","administrator","professor","master_admin","lecturer"
 ];
 
-/*
- * WORKSPACE DESTINATIONS
- * Workspace selection determines the content destination.
- * O-Level, A-Level and Competition are deliberately not
- * routed to the University importer.
- */
 const UNIVERSITY_BASE="https://imoyo3250-netizen.github.io/medprep/";
 
 const workspaces={
@@ -469,21 +463,36 @@ function openWorkspace(k){
  $("workspaceTitle").textContent=w[0];
  $("workspaceDesc").textContent=w[1];
 
- $("workspaceActions").innerHTML=w[2].map((a,i)=>
-  '<button class="action" onclick="actionNotice('+JSON.stringify(k)+','+i+')"><b>'+
-  a[0]+'</b><span>'+a[1]+'<em>'+a[2]+'</em></span></button>'
- ).join("");
+ /* FIXED: create buttons without embedding broken quotation marks in HTML. */
+ $("workspaceActions").replaceChildren();
+
+ w[2].forEach((a,i)=>{
+  const button=document.createElement("button");
+  button.className="action";
+
+  const icon=document.createElement("b");
+  icon.textContent=a[0];
+
+  const content=document.createElement("span");
+  content.append(document.createTextNode(a[1]));
+
+  const description=document.createElement("em");
+  description.textContent=a[2];
+
+  content.appendChild(description);
+  button.append(icon,content);
+
+  button.addEventListener("click",()=>actionNotice(k,i));
+
+  $("workspaceActions").appendChild(button);
+ });
 
  $("workspaceStatus").className="status";
  $("workspaceStatus").textContent=
   "You are inside the "+w[0]+" workspace. Choose a management action.";
 }
 
-/*
- * University actions are connected to existing University pages.
- * Other workspace actions remain clearly marked as not connected
- * until their own repositories and destinations are implemented.
- */
+/* University routes are connected to existing University pages. */
 function actionNotice(k,i){
  const action=workspaces[k][2][i][1];
 
@@ -509,21 +518,21 @@ function actionNotice(k,i){
  if(k==="olevel"){
   $("workspaceStatus").className="status";
   $("workspaceStatus").textContent=
-   action+" is reserved for the O-Level workspace. Its dedicated uploader and destination still need to be connected.";
+   action+" is reserved for the O-Level workspace. Its dedicated uploader and content destinations are not connected yet.";
   return;
  }
 
  if(k==="alevel"){
   $("workspaceStatus").className="status";
   $("workspaceStatus").textContent=
-   action+" is reserved for the A-Level workspace. Its dedicated uploader and destination still need to be connected.";
+   action+" is reserved for the A-Level workspace. Its dedicated uploader and content destinations are not connected yet.";
   return;
  }
 
  if(k==="competition"){
   $("workspaceStatus").className="status";
   $("workspaceStatus").textContent=
-   action+" belongs to the Competition workspace. Its competition-specific workflow still needs to be connected.";
+   action+" belongs to the Competition workspace. Its dedicated workflow is not connected yet.";
   return;
  }
 
