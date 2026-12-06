@@ -156,10 +156,10 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "https://igxmvgcqpcngkzrppqms.supabase.co";
-const SUPABASE_KEY = "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
+const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
 
-const db = window.supabase.createClient(
+const db=window.supabase.createClient(
  SUPABASE_URL,
  SUPABASE_KEY,
  {
@@ -172,25 +172,25 @@ const db = window.supabase.createClient(
  }
 );
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-const params = new URLSearchParams(location.search);
-const requestedLevel = params.get("level");
-const adminMode = params.get("mode")==="admin";
+const params=new URLSearchParams(location.search);
+const requestedLevel=params.get("level");
+const adminMode=params.get("mode")==="admin";
 
-const validLevels = ["O-Level","A-Level","University"];
+const validLevels=["O-Level","A-Level","University"];
 
-const selectedLevel = validLevels.includes(requestedLevel)
+const selectedLevel=validLevels.includes(requestedLevel)
  ? requestedLevel
  : null;
 
-const adminRoles = [
+const adminRoles=[
  "admin","administrator","professor","master_admin","lecturer"
 ];
 
-let registrationMode = false;
+let registrationMode=false;
 
-const platformUrls = {
+const platformUrls={
  "O-Level":"https://imoyo3250-netizen.github.io/O-Level/",
  "A-Level":"https://imoyo3250-netizen.github.io/A-Level/",
  "University":"https://imoyo3250-netizen.github.io/medprep/"
@@ -204,17 +204,17 @@ function message(text,type=""){
 function updateForm(){
  $("registrationFields").classList.toggle("hidden",!registrationMode);
 
- $("heading").textContent = adminMode
-  ? "Administrator Login"
-  : registrationMode ? "Create Account" : "User Login";
+ $("heading").textContent=adminMode
+  ?"Administrator Login"
+  :registrationMode?"Create Account":"User Login";
 
- $("description").textContent = adminMode
-  ? "Restricted administrator access."
-  : registrationMode
-   ? "Register your Study Hub Zim account."
-   : selectedLevel
-    ? "Sign in to your "+selectedLevel+" account."
-    : "Sign in or create your Study Hub Zim account.";
+ $("description").textContent=adminMode
+  ?"Restricted administrator access."
+  :registrationMode
+   ?"Register your Study Hub Zim account."
+   :selectedLevel
+    ?"Sign in to your "+selectedLevel+" account."
+    :"Sign in or create your Study Hub Zim account.";
 
  $("submitButton").textContent=registrationMode
   ?"CREATE ACCOUNT":"USER LOGIN";
@@ -230,10 +230,10 @@ function updateForm(){
 
  const isStudent=$("accountType").value==="student";
 
- $("educationLevel").required=registrationMode && isStudent;
+ $("educationLevel").required=registrationMode&&isStudent;
  $("educationField").classList.toggle("hidden",!isStudent);
 
- if(registrationMode && isStudent && selectedLevel){
+ if(registrationMode&&isStudent&&selectedLevel){
   $("educationLevel").value=selectedLevel;
  }
 }
@@ -262,21 +262,21 @@ function showDashboard(email,profile){
   return;
  }
 
- const level=selectedLevel || profile.education_level;
+ const level=selectedLevel||profile.education_level;
 
  $("accountInfo").textContent=
   (isAdmin?"Administrator":"Student")+" account · "+profile.account_status;
 
  $("levelInfo").textContent=isAdmin
-  ? (level ? "Selected platform: "+level : "Choose a platform to open:")
-  : "Education level: "+(profile.education_level||"Not specified");
+  ?(level?"Selected platform: "+level:"Choose a platform to open:")
+  :"Education level: "+(profile.education_level||"Not specified");
 
  const links=$("platformLinks");
  links.innerHTML="";
 
- const levels=isAdmin && !selectedLevel
-  ? ["O-Level","A-Level","University"]
-  : [level];
+ const levels=isAdmin&&!selectedLevel
+  ?["O-Level","A-Level","University"]
+  :[level];
 
  levels.filter(Boolean).forEach(item=>{
   const a=document.createElement("a");
@@ -304,13 +304,12 @@ async function loadProfile(user){
  const role=String(profile.role||"").toLowerCase();
  const status=String(profile.account_status||"active").toLowerCase();
 
- // Only the explicit Admin Login route opens the admin dashboard.
- if(adminRoles.includes(role) && adminMode){
-  location.href="./admin-dashboard.html";
+ // Only explicit Admin Login opens the admin dashboard.
+ if(adminRoles.includes(role)&&adminMode){
+  location.assign("./admin-dashboard.html");
   return;
  }
 
- // Non-admin accounts cannot enter Admin Login.
  if(adminMode){
   await db.auth.signOut();
   message("This account does not have administrator access.","error");
@@ -323,15 +322,13 @@ async function loadProfile(user){
   return;
  }
 
- if(status==="pending" && role!=="tutor"){
+ if(status==="pending"&&role!=="tutor"){
   await db.auth.signOut();
   message("Your account is awaiting approval.","error");
   return;
  }
 
- // Students must use their assigned education level.
- // Administrators may enter any selected education level.
- if(role==="student" && selectedLevel &&
+ if(role==="student"&&selectedLevel&&
     profile.education_level!==selectedLevel){
   await db.auth.signOut();
   message(
@@ -381,7 +378,7 @@ async function signIn(){
 
  const role=String(profile.role||"").toLowerCase();
 
- if(adminMode && !adminRoles.includes(role)){
+ if(adminMode&&!adminRoles.includes(role)){
   await db.auth.signOut();
   message("This account does not have administrator access.","error");
   return;
@@ -408,7 +405,7 @@ async function register(){
   return;
  }
 
- if(accountType==="student" && selectedLevel &&
+ if(accountType==="student"&&selectedLevel&&
     educationLevel!==selectedLevel){
   message("Your registration level must match the section selected on the homepage.","error");
   return;
@@ -452,7 +449,7 @@ $("authForm").addEventListener("submit",async event=>{
  $("submitButton").disabled=true;
 
  try{
-  if(registrationMode) await register();
+  if(registrationMode)await register();
   else await signIn();
  }finally{
   $("submitButton").disabled=false;
@@ -470,12 +467,10 @@ $("toggleButton").addEventListener("click",()=>{
 
 $("accountType").addEventListener("change",updateForm);
 
-// Logout ends the Supabase session completely.
-// Browser Back does not trigger logout.
 $("signOutButton").addEventListener("click",async()=>{
  $("signOutButton").disabled=true;
 
- const {error}=await db.auth.signOut();
+ const {error}=await db.auth.signOut({scope:"global"});
 
  if(error){
   message("Sign out failed: "+error.message,"error");
@@ -487,10 +482,22 @@ $("signOutButton").addEventListener("click",async()=>{
  location.replace("./index.html");
 });
 
-async function checkSession(){
- const {data:{session}}=await db.auth.getSession();
+/*
+ IMPORTANT:
+ Do not automatically redirect an existing admin session
+ when this page is reached through browser Back.
 
- if(!session)return;
+ The administrator must explicitly submit the Admin Login form
+ to enter the administrator dashboard.
+*/
+async function checkSession(){
+ if(adminMode){
+  return;
+ }
+
+ const {data:{session},error}=await db.auth.getSession();
+
+ if(error||!session)return;
 
  await loadProfile(session.user);
 }
