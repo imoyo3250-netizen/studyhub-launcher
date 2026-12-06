@@ -463,7 +463,6 @@ function openWorkspace(k){
  $("workspaceTitle").textContent=w[0];
  $("workspaceDesc").textContent=w[1];
 
- /* FIXED: create buttons without embedding broken quotation marks in HTML. */
  $("workspaceActions").replaceChildren();
 
  w[2].forEach((a,i)=>{
@@ -492,9 +491,16 @@ function openWorkspace(k){
   "You are inside the "+w[0]+" workspace. Choose a management action.";
 }
 
-/* University routes are connected to existing University pages. */
+/* University routes */
 function actionNotice(k,i){
  const action=workspaces[k][2][i][1];
+
+ if(k==="university"&&action==="Announcements & Pop-ups"){
+  $("workspaceStatus").className="status";
+  $("workspaceStatus").textContent="Opening University Announcements & Pop-ups…";
+  window.location.href=UNIVERSITY_BASE+"announcements-manager.html?workspace=university";
+  return;
+ }
 
  if(k==="university"){
   const routes={
