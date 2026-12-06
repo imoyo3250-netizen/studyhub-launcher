@@ -113,6 +113,85 @@ button{cursor:pointer}
 .workspace{padding:10px}
 .top-actions{gap:5px}
 }
+ /* USER MANAGEMENT DESIGN */
+.user-table-action {
+ padding:7px 9px;
+ border:1px solid #247ba6;
+ border-radius:7px;
+ background:#102b40;
+ color:#fff;
+ font-size:11px;
+}
+.user-table-action.danger {
+ border-color:#a34b4b;
+ background:#351416;
+ color:#ffc5c5;
+}
+.user-tools {
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin:12px 0;
+}
+.user-tools input,
+.user-tools select {
+ background:#061523;
+ color:#fff;
+ border:1px solid #1b648e;
+ border-radius:8px;
+ padding:9px;
+ min-width:140px;
+}
+.user-stats {
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:8px;
+ margin:12px 0;
+}
+.user-stat {
+ background:#061523;
+ border:1px solid #164e73;
+ border-radius:9px;
+ padding:10px;
+}
+.user-stat small {
+ display:block;
+ color:#9bb0c5;
+ font-size:10px;
+}
+.user-stat strong {
+ display:block;
+ font-size:20px;
+ margin-top:4px;
+}
+.user-table-wrap {
+ overflow-x:auto;
+ border:1px solid #164e73;
+ border-radius:9px;
+}
+.user-table {
+ width:100%;
+ border-collapse:collapse;
+ min-width:700px;
+ font-size:11px;
+}
+.user-table th {
+ background:#0b263b;
+ color:#bfeaff;
+ text-align:left;
+ padding:10px;
+ white-space:nowrap;
+}
+.user-table td {
+ border-top:1px solid #16364d;
+ padding:9px;
+}
+.user-note {
+ font-size:11px;
+ color:#9bb0c5;
+ line-height:1.5;
+ margin-top:9px;
+}
 </style>
 </head>
 
