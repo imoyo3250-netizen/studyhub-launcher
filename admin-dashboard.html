@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,6 +40,10 @@ button{cursor:pointer}
 .admin-logo{font-size:29px}
 .admin-id strong{display:block;font-size:14px}
 .admin-id small{color:#a9bed0;font-size:10px}
+.privilege{display:inline-block;margin-top:5px;padding:4px 7px;border:1px solid #1685bd;border-radius:6px;font-size:9px;font-weight:bold;letter-spacing:.3px;color:#bfeaff;background:#09253a}
+.privilege.master{border-color:#e8c93a;color:#ffe98a;background:#392e0a}
+.privilege.standard{border-color:#1685bd;color:#a9dcff}
+.privilege.unavailable{border-color:#a34b4b;color:#ffbaba;background:#351416}
 .side-link{display:flex;align-items:center;gap:9px;width:100%;padding:10px 8px;margin:3px 0;border:0;border-radius:8px;background:transparent;color:#e9f5ff;text-align:left;font-size:12px}
 .side-link:hover,.side-link.active{background:linear-gradient(90deg,#0753a4,#082a4a);box-shadow:inset 0 0 0 1px #168bd0}
 .side-link span{font-size:17px;width:20px;text-align:center}
@@ -196,7 +201,11 @@ button{cursor:pointer}
 <aside class="sidebar">
  <div class="admin-id">
   <div class="admin-logo">🎓</div>
-  <div><strong id="adminName">Admin</strong><small>Platform Administrator</small></div>
+  <div>
+   <strong id="adminName">Admin</strong>
+   <small id="adminRole">Checking administrator privileges…</small>
+   <div id="adminPrivilege" class="privilege">VERIFYING ACCESS…</div>
+  </div>
  </div>
  <nav>
   <button class="side-link active" onclick="showHome(this)"><span>⌂</span>Dashboard</button>
@@ -212,6 +221,8 @@ button{cursor:pointer}
 <script>
 const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
 const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+
+const MASTER_ADMIN_ID="40aa676b-ae74-4869-93ed-d7b84d767db6";
 
 const db=window.supabase.createClient(
  SUPABASE_URL,
@@ -246,7 +257,6 @@ olevel:[
   ["📣","Announcements & Pop-ups","O-Level only"]
  ]
 ],
-
 alevel:[
  "A-Level — Content & Tests Management",
  "Manage A-Level content, tests, practices and study rooms.",
@@ -260,7 +270,6 @@ alevel:[
   ["📣","Announcements & Pop-ups","A-Level only"]
  ]
 ],
-
 university:[
  "University — Content & Tests Management",
  "Manage University content, tests, practices and examinations.",
@@ -276,7 +285,6 @@ university:[
   ["📣","Announcements & Pop-ups","University only"]
  ]
 ],
-
 psychometric:[
  "Psychometric Tests",
  "Create, upload and manage psychometric tests by subject.",
@@ -290,7 +298,6 @@ psychometric:[
   ["＋","Create / Upload Test",""]
  ]
 ],
-
 competition:[
  "Study Hub Online Competition",
  "Create and manage competitions and leadership activities.",
@@ -303,7 +310,6 @@ competition:[
   ["⬆","Upload Competition Questions","Competition question sets"]
  ]
 ],
-
 mentorships:[
  "Mentorships","Create and manage mentorship programmes.",
  [
@@ -314,7 +320,6 @@ mentorships:[
   ["▥","Mentor Reports & Feedback","Progress, attendance, impact"]
  ]
 ],
-
 scholarships:[
  "Scholarships","Add, manage and track scholarship opportunities.",
  [
@@ -325,7 +330,6 @@ scholarships:[
   ["▥","Reports & Statistics","Applications and awards"]
  ]
 ],
-
 tutors:[
  "Find a Tutor","Manage tutor discovery, profiles and listings.",
  [
@@ -334,7 +338,6 @@ tutors:[
   ["⭐","Tutor Reviews","Review ratings and feedback"]
  ]
 ],
-
 "tutor-management":[
  "Tutor Management","Manage tutor registrations, resources and communication.",
  [
@@ -345,7 +348,6 @@ tutors:[
   ["⭐","Tutor Reviews & Ratings","View / Moderate"]
  ]
 ],
-
 store:[
  "Store / Cart","Manage products, product categories, orders and sales.",
  [
@@ -356,7 +358,6 @@ store:[
   ["▥","Sales & Revenue","Reports and analytics"]
  ]
 ],
-
 support:[
  "Support Us","Manage donations, reviews and advertisements.",
  [
@@ -367,7 +368,6 @@ support:[
   ["🤝","Donor & Support Records","Contributions and partners"]
  ]
 ],
-
 payments:[
  "Subscriptions & Payments","Control paid access, pricing and EcoCash.",
  [
@@ -392,6 +392,14 @@ function showLoginGate(message,isError=false){
  $("gateStatus").textContent=message;
 }
 
+function setPrivilege(label,type,description){
+ const el=$("adminPrivilege");
+ el.textContent=label;
+ el.className="privilege "+type;
+ $("adminRole").textContent=description;
+}
+
+/* Verify the signed-in administrator and the protected Master Admin record. */
 async function verifyAdminAccess(){
  if(checkingAccess||loggingOut)return;
  checkingAccess=true;
@@ -418,13 +426,41 @@ async function verifyAdminAccess(){
    return;
   }
 
-  $("adminName").textContent=
-   profile.username||session.user.email||"Admin";
+  $("adminName").textContent=profile.username||session.user.email||"Admin";
+
+  /* Check the actual Supabase Master Admin registry. */
+  setPrivilege("VERIFYING MASTER ADMIN…","", "Checking protected privileges…");
+
+  const {data:masterResult,error:masterError}=await db.rpc(
+   "is_studyhub_master_admin"
+  );
+
+  if(masterError){
+   console.error("Master Admin verification error:",masterError);
+   setPrivilege(
+    "VERIFICATION UNAVAILABLE",
+    "unavailable",
+    "Administrator — Master Admin check failed"
+   );
+  }else if(masterResult===true && session.user.id===MASTER_ADMIN_ID){
+   setPrivilege(
+    "MASTER ADMIN VERIFIED",
+    "master",
+    "Master Administrator"
+   );
+  }else{
+   setPrivilege(
+    "STANDARD ADMINISTRATOR",
+    "standard",
+    "Restricted administrator account"
+   );
+  }
 
   $("loginGate").classList.add("hidden");
   $("app").classList.remove("hidden");
 
  }catch(err){
+  console.error("Administrator verification error:",err);
   showLoginGate("Unable to verify administrator access. Please sign in again.",true);
  }finally{
   checkingAccess=false;
@@ -489,7 +525,6 @@ function openWorkspace(k){
   "You are inside the "+w[0]+" workspace. Choose a management action.";
 }
 
-/* Workspace navigation */
 function actionNotice(k,i){
  const action=workspaces[k][2][i][1];
 
