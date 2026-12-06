@@ -701,6 +701,64 @@ button{cursor:pointer}
 
  </div>
 </div>
+ <div id="storeOrdersPanel" class="store-panel" style="display:none">
+
+ <div class="store-form-header">
+  <div>
+   <span class="store-eyebrow">STORE MANAGEMENT</span>
+   <h2>Orders & Payments</h2>
+   <p>Review customer orders and check their payment and fulfilment status.</p>
+  </div>
+  <span class="store-step-count">ORDER MANAGEMENT</span>
+ </div>
+
+ <div class="store-section">
+
+  <div class="store-two-columns">
+   <div>
+    <label for="storeOrderSearch">Search orders</label>
+    <input id="storeOrderSearch" type="search"
+     placeholder="Search by order or customer...">
+   </div>
+
+   <div>
+    <label for="storeOrderFilter">Order status</label>
+    <select id="storeOrderFilter">
+     <option value="">All orders</option>
+     <option value="pending">Pending</option>
+     <option value="processing">Processing</option>
+     <option value="completed">Completed</option>
+     <option value="cancelled">Cancelled</option>
+    </select>
+   </div>
+  </div>
+
+  <div id="storeOrdersStatus" class="status">
+   Open Orders & Payments to load orders.
+  </div>
+
+  <div class="user-table-wrap">
+   <table class="user-table" style="min-width:850px">
+    <thead>
+     <tr>
+      <th>Order</th>
+      <th>Customer</th>
+      <th>Amount</th>
+      <th>Payment</th>
+      <th>Order status</th>
+      <th>Date</th>
+     </tr>
+    </thead>
+    <tbody id="storeOrdersTable">
+     <tr>
+      <td colspan="6">No orders loaded yet.</td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+
+ </div>
+ </div>
 <div id="workspaceStatus" class="status">Choose an action.</div>
 
 <section id="pages">
