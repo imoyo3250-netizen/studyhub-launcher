@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -451,7 +450,6 @@ window.addEventListener("pageshow",async(event)=>{
  }
 });
 
-/* Open a workspace before showing its management tools. */
 function openWorkspace(k){
  const w=workspaces[k];
  if(!w)return;
@@ -491,24 +489,17 @@ function openWorkspace(k){
   "You are inside the "+w[0]+" workspace. Choose a management action.";
 }
 
-/* University routes */
+/* Workspace navigation */
 function actionNotice(k,i){
  const action=workspaces[k][2][i][1];
 
- if(k==="university"&&action==="Announcements & Pop-ups"){
-  $("workspaceStatus").className="status";
-  $("workspaceStatus").textContent="Opening University Announcements & Pop-ups…";
-  window.location.href=UNIVERSITY_BASE+"announcements-manager.html?workspace=university";
-  return;
- }
-
  if(k==="university"){
   const routes={
-   "Examination Papers":UNIVERSITY_BASE,
-   "Notes & Guides":UNIVERSITY_BASE,
-   "Subjects":UNIVERSITY_BASE,
-   "Upload Test / Practice":UNIVERSITY_BASE+"professor-pdf-import.html?workspace=university",
-   "Edit / Delete":UNIVERSITY_BASE+"professor-pdf-import.html?workspace=university",
+   "Study Rooms":UNIVERSITY_BASE+"discussion-rooms-manager.html",
+   "Subjects":UNIVERSITY_BASE+"subject-manager.html",
+   "Upload Test / Practice":UNIVERSITY_BASE+"subject-manager.html",
+   "Edit / Delete":UNIVERSITY_BASE+"subject-manager.html",
+   "Announcements & Pop-ups":UNIVERSITY_BASE+"announcements-manager.html?workspace=university",
    "Manage Examinations":UNIVERSITY_BASE+"professor-dashboard.html",
    "Results Repository":UNIVERSITY_BASE+"results-repository.html"
   };
@@ -517,6 +508,13 @@ function actionNotice(k,i){
    $("workspaceStatus").className="status";
    $("workspaceStatus").textContent="Opening University: "+action+"…";
    window.location.href=routes[action];
+   return;
+  }
+
+  if(action==="Examination Papers"||action==="Notes & Guides"){
+   $("workspaceStatus").className="status";
+   $("workspaceStatus").textContent=
+    action+" is reserved for the University workspace. Its dedicated destination has not been connected yet.";
    return;
   }
  }
