@@ -1326,6 +1326,111 @@ function exportUsers() {
 
  showUserMessage("User data exported.", "ok");
 }
+ 
+/* STUDY HUB ACTIVITY LOGS */
+
+let activityLogRows = [];
+
+function setActivityStatus(message, type = "") {
+ const el = $("activityStatus");
+ if (!el) return;
+
+ el.className = "status " + type;
+ el.textContent = message;
+}
+
+async function loadActivityLogs() {
+ setActivityStatus("Loading activity records...");
+ $("activityTableBody").replaceChildren();
+
+ try {
+  const {data, error} = await db.rpc(
+   "get_studyhub_activity_logs",
+   {p_limit: 100}
+  );
+
+  if (error) {
+   console.error(error);
+   setActivityStatus(error.message, "error");
+   return;
+  }
+
+  if (!Array.isArray(data)) {
+   setActivityStatus("Unexpected database response.", "error");
+   return;
+  }
+
+  activityLogRows = data;
+  renderActivityLogs();
+
+  setActivityStatus(
+   "Loaded " + data.length + " activity records.",
+   "ok"
+  );
+
+ } catch (error) {
+  console.error(error);
+  setActivityStatus("Unable to load activity records.", "error");
+ }
+}
+
+function renderActivityLogs() {
+ const search = (
+  $("activitySearch").value || ""
+ ).toLowerCase().trim();
+
+ const filtered = activityLogRows.filter(log => {
+  const text = [
+   log.actor_username,
+   log.target_username,
+   log.action,
+   JSON.stringify(log.details || {})
+  ].join(" ").toLowerCase();
+
+  return !search || text.includes(search);
+ });
+
+ $("activityCount").textContent = filtered.length;
+
+ $("activityLatest").textContent =
+  filtered.length
+   ? new Date(filtered[0].created_at).toLocaleString()
+   : "—";
+
+ const body = $("activityTableBody");
+ body.replaceChildren();
+
+ if (!filtered.length) {
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  td.colSpan = 5;
+  td.textContent = "No matching activity records.";
+  tr.appendChild(td);
+  body.appendChild(tr);
+  return;
+ }
+
+ filtered.forEach(log => {
+  const tr = document.createElement("tr");
+
+  const values = [
+   new Date(log.created_at).toLocaleString(),
+   log.actor_username || "Unknown",
+   log.action || "—",
+   log.target_username || "—",
+   JSON.stringify(log.details || {})
+  ];
+
+  values.forEach(value => {
+   const td = document.createElement("td");
+   td.textContent = String(value);
+   tr.appendChild(td);
+  });
+
+  body.appendChild(tr);
+ });
+}
+
 init();
 </script>
 
