@@ -1037,6 +1037,13 @@ function openWorkspace(k){
 
 function actionNotice(k,i){
  const action=workspaces[k][2][i][1];
+ if(k==="store" && action==="Add New Product"){
+ $("storePanel").style.display="block";
+ $("storeFormStatus").className="status";
+ $("storeFormStatus").textContent="Loading product categories...";
+ loadStoreCategories();
+ return;
+ }
 
  if(k==="university"){
   const routes={
@@ -1679,6 +1686,166 @@ function renderActivityLogs() {
   body.appendChild(tr);
  });
 }
+
+/* STUDY HUB ZIM STORE - ADD PRODUCT */
+
+async function loadStoreCategories(){
+ const select=$("storeProductCategory");
+ select.innerHTML='<option value="">Choose category</option>';
+
+ const {data,error}=await db
+  .from("studyhub_store_categories")
+  .select("id,name")
+  .order("name");
+
+ if(error){
+  $("storeFormStatus").textContent=
+   "Could not load categories: "+error.message;
+  $("storeFormStatus").className="status error";
+  return;
+ }
+
+ (data||[]).forEach(category=>{
+  const option=document.createElement("option");
+  option.value=category.id;
+  option.textContent=category.name;
+  select.appendChild(option);
+ });
+
+ $("storeFormStatus").textContent=
+  "Ready. Complete the product details.";
+}
+
+$("storeProductForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const status=$("storeFormStatus");
+ const file=$("storeProductImage").files[0];
+
+ const name=$("storeProductName").value.trim();
+ const description=$("storeProductDescription").value.trim();
+ const price=Number($("storeProductPrice").value);
+ const category=$("storeProductCategory").value;
+ const town=$("storeProductTown").value.trim();
+ const shopName=$("storeShopName").value.trim();
+ const shopAddress=$("storeShopAddress").value.trim();
+ const latitude=$("storeLatitude").value;
+ const longitude=$("storeLongitude").value;
+ const delivery=$("storeDelivery").value==="true";
+ const stock=$("storeStock").value;
+
+ const lat=latitude===""?null:Number(latitude);
+ const lng=longitude===""?null:Number(longitude);
+
+ if(!file||!name||!category||!town||!Number.isFinite(price)||price<=0){
+  status.className="status error";
+  status.textContent="Complete all required fields and enter a valid price.";
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  status.className="status error";
+  status.textContent="Image must be 5 MB or smaller.";
+  return;
+ }
+
+ if(!file.type.startsWith("image/")){
+  status.className="status error";
+  status.textContent="Please select an image file.";
+  return;
+ }
+
+ if((latitude==="" )!==(longitude==="")){
+  status.className="status error";
+  status.textContent="Enter both map coordinates or leave both blank.";
+  return;
+ }
+
+ if((lat!==null&&(!Number.isFinite(lat)||lat < -90||lat > 90))||
+    (lng!==null&&(!Number.isFinite(lng)||lng < -180||lng > 180))){
+  status.className="status error";
+  status.textContent="The map coordinates are invalid.";
+  return;
+ }
+
+ if((shopName||shopAddress||lat!==null||lng!==null)&&
+    (!shopName||!shopAddress||lat===null||lng===null)){
+  status.className="status error";
+  status.textContent="For a physical shop location, enter its name, address and both coordinates.";
+  return;
+ }
+
+ if(stock!==""&&(!Number.isInteger(Number(stock))||Number(stock)<0)){
+  status.className="status error";
+  status.textContent="Enter a valid stock quantity.";
+  return;
+ }
+
+ const {data:{user},error:userError}=await db.auth.getUser();
+
+ if(userError||!user){
+  status.className="status error";
+  status.textContent="Your session has expired. Sign in again.";
+  return;
+ }
+
+ status.className="status";
+ status.textContent="Uploading product image...";
+
+ const extension=(file.name.split(".").pop()||"jpg").toLowerCase();
+ const imagePath=user.id+"/"+crypto.randomUUID()+"."+extension;
+
+ const {error:uploadError}=await db.storage
+  .from("studyhub-store-images")
+  .upload(imagePath,file,{contentType:file.type,upsert:false});
+
+ if(uploadError){
+  status.className="status error";
+  status.textContent="Image upload failed: "+uploadError.message;
+  return;
+ }
+
+ const {data:{publicUrl}}=db.storage
+  .from("studyhub-store-images")
+  .getPublicUrl(imagePath);
+
+ status.textContent="Saving product...";
+
+ const product={
+  seller_id:user.id,
+  category_id:category,
+  name:name,
+  description:description||null,
+  price:price,
+  image_url:publicUrl,
+  location:town,
+  town:town,
+  shop_name:shopName||null,
+  shop_address:shopAddress||null,
+  latitude:lat,
+  longitude:lng,
+  delivery_available:delivery,
+  stock_quantity:stock===""?null:Number(stock),
+  listing_status:"active"
+ };
+
+ const {error:saveError}=await db
+  .from("studyhub_store_products")
+  .insert(product);
+
+ if(saveError){
+  await db.storage.from("studyhub-store-images").remove([imagePath]);
+  status.className="status error";
+  status.textContent="Product could not be saved: "+saveError.message;
+  return;
+ }
+
+ status.className="status";
+ status.textContent="Product successfully added to the Store!";
+
+ this.reset();
+ await loadStoreCategories();
+});
 
 init();
 </script>
