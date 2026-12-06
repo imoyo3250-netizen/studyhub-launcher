@@ -248,79 +248,127 @@ button{cursor:pointer}
  <div id="workspaceActions" class="actions"></div>
 
 <!-- STORE MANAGEMENT PANEL -->
+<div id="storePanel" class="store-panel">
 
-<div id="storePanel" style="display:none;margin-top:15px;">
+ <div class="store-form-header">
+  <div>
+   <span class="store-eyebrow">STORE MANAGEMENT</span>
+   <h2>Add a new product</h2>
+   <p>Add an item to the Study Hub Zim Store.</p>
+  </div>
+  <span class="store-step-count">NEW LISTING</span>
+ </div>
 
- <div class="mini-panel">
-  <h3>＋ Add New Product</h3>
-  <p>Upload an item to the Study Hub Zim Store.</p>
+ <form id="storeProductForm" class="store-form">
 
-  <form id="storeProductForm">
+  <section class="store-section">
+   <div class="store-section-title">
+    <span>01</span>
+    <div><h3>Product information</h3>
+    <p>Tell customers what you're selling.</p></div>
+   </div>
 
-   <label>Product Picture</label>
-   <input type="file" id="storeProductImage"
-    accept="image/*" required>
-
-   <label>Product Name</label>
+   <label for="storeProductName">Product name *</label>
    <input type="text" id="storeProductName"
-    placeholder="e.g. Medical Lab Coat" required>
+    placeholder="e.g. Medical laboratory coat" required>
 
-   <label>Description</label>
+   <div class="store-two-columns">
+    <div>
+     <label for="storeProductCategory">Category *</label>
+     <select id="storeProductCategory" required>
+      <option value="">Choose category</option>
+     </select>
+    </div>
+    <div>
+     <label for="storeProductPrice">Price (USD) *</label>
+     <input type="number" id="storeProductPrice"
+      min="0.01" step="0.01" placeholder="0.00" required>
+    </div>
+   </div>
+
+   <label for="storeProductDescription">Product description</label>
    <textarea id="storeProductDescription"
-    placeholder="Describe the item"></textarea>
+    rows="4" placeholder="Describe the product, condition, size or other useful details..."></textarea>
+  </section>
 
-   <label>Price (USD)</label>
-   <input type="number" id="storeProductPrice"
-    min="0.01" step="0.01" required>
+  <section class="store-section">
+   <div class="store-section-title">
+    <span>02</span>
+    <div><h3>Product photo</h3>
+    <p>Upload a clear picture customers can view.</p></div>
+   </div>
 
-   <label>Category</label>
-   <select id="storeProductCategory" required>
-    <option value="">Choose category</option>
-   </select>
+   <label class="store-upload" for="storeProductImage">
+    <span class="store-upload-icon">＋</span>
+    <strong>Choose product photo</strong>
+    <small>JPG, PNG or WEBP · Maximum 5 MB</small>
+    <input type="file" id="storeProductImage"
+     accept="image/*" required>
+   </label>
+  </section>
 
-   <label>Town</label>
-   <input type="text" id="storeProductTown"
-    placeholder="e.g. Harare" required>
+  <section class="store-section">
+   <div class="store-section-title">
+    <span>03</span>
+    <div><h3>Availability and delivery</h3>
+    <p>Tell buyers where the product is available.</p></div>
+   </div>
 
-   <label>Physical Shop Name (optional)</label>
-   <input type="text" id="storeShopName"
-    placeholder="e.g. Study Hub Zim Shop">
+   <div class="store-two-columns">
+    <div>
+     <label for="storeProductTown">Town *</label>
+     <input type="text" id="storeProductTown"
+      placeholder="e.g. Harare" required>
+    </div>
+    <div>
+     <label for="storeStock">Stock quantity</label>
+     <input type="number" id="storeStock"
+      min="0" placeholder="Leave blank if unlimited">
+    </div>
+   </div>
 
-   <label>Physical Shop Address (optional)</label>
-   <input type="text" id="storeShopAddress"
-    placeholder="Enter the shop's address">
-
-   <label>Google Maps Latitude (optional)</label>
-   <input type="number" id="storeLatitude"
-    step="any" placeholder="Latitude">
-
-   <label>Google Maps Longitude (optional)</label>
-   <input type="number" id="storeLongitude"
-    step="any" placeholder="Longitude">
-
-   <label>Delivery Available?</label>
+   <label for="storeDelivery">Delivery availability</label>
    <select id="storeDelivery">
     <option value="false">No delivery</option>
     <option value="true">Delivery available</option>
    </select>
+  </section>
 
-   <label>Stock Quantity (optional)</label>
-   <input type="number" id="storeStock"
-    min="0" placeholder="Leave blank if unlimited">
-
-   <div id="storeFormStatus" class="status">
-    Complete the product details.
+  <section class="store-section">
+   <div class="store-section-title">
+    <span>04</span>
+    <div><h3>Physical shop location</h3>
+    <p>Optional. Only complete this if there is a physical shop.</p></div>
    </div>
 
-  </form>
- </div>
+   <label for="storeShopName">Shop name</label>
+   <input type="text" id="storeShopName"
+    placeholder="e.g. Study Hub Zim Shop">
 
+   <label for="storeShopAddress">Shop address</label>
+   <input type="text" id="storeShopAddress"
+    placeholder="Enter the physical shop address">
+
+   <label for="storeMapLink">Google Maps location link</label>
+   <input type="url" id="storeMapLink"
+    placeholder="Paste the copied Google Maps link">
+
+   <p class="store-help">Open Google Maps, find the shop, copy its location link and paste it here. No manual coordinates needed.</p>
+
+   <input type="hidden" id="storeLatitude">
+   <input type="hidden" id="storeLongitude">
+  </section>
+
+  <div id="storeFormStatus" class="status">
+   Complete the product details.
+  </div>
+
+  <button type="submit" class="store-publish">
+   Publish product →
+  </button>
+
+ </form>
 </div>
-```
-
-This is the form layout only; we haven't connected saving or image uploading yet.
-
-**Commit this change and tell me Done.** Next we'll connect the form to Supabase, including image upload and product saving.
 
 <div id="workspaceStatus" class="status">Choose an action.</div>
 
