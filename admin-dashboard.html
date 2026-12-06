@@ -983,6 +983,7 @@ function openPage(n,btn){
 
  if(n==="analytics")loadAnalytics();
 }
+ if(n==="users" && allStudyHubUsers.length === 0) loadUsers();
 
 async function changePassword(){
  const p=$("newPassword").value;
