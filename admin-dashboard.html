@@ -1027,9 +1027,9 @@ function openPage(n,btn){
  if(btn)btn.classList.add("active");
 
   if(n==="analytics")loadAnalytics();
- if(n==="users" && allStudyHubUsers.length === 0) loadUsers();
+if(n==="users" && allStudyHubUsers.length === 0) loadUsers();
+if(n==="activity") loadActivityLogs();
 }
- if(n==="activity") loadActivityLogs();
 
 async function changePassword(){
  const p=$("newPassword").value;
