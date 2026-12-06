@@ -296,11 +296,57 @@ button{cursor:pointer}
  </div>
 </div>
 
+
 <div id="page-activity" class="page">
  <h2>Admin Activity Logs</h2>
  <p class="page-desc">Review administrator actions and important platform events.</p>
- <div class="mini-panel"><h3>Audit log connection</h3><p>The audit-log table and policies must be confirmed before live records are displayed.</p></div>
+
+ <div class="user-stats">
+  <div class="user-stat">
+   <small>Records displayed</small>
+   <strong id="activityCount">0</strong>
+  </div>
+  <div class="user-stat">
+   <small>Latest activity</small>
+   <strong id="activityLatest">—</strong>
+  </div>
+ </div>
+
+ <div class="user-tools">
+  <input id="activitySearch" type="search"
+   placeholder="Search actions or usernames"
+   oninput="renderActivityLogs()">
+
+  <button class="user-table-action"
+   onclick="loadActivityLogs()">
+   Refresh Logs
+  </button>
+ </div>
+
+ <div id="activityStatus" class="status">
+  Open this page to load activity records.
+ </div>
+
+ <div class="user-table-wrap">
+  <table class="user-table">
+   <thead>
+    <tr>
+     <th>Date & Time</th>
+     <th>Administrator</th>
+     <th>Action</th>
+     <th>Target User</th>
+     <th>Details</th>
+    </tr>
+   </thead>
+   <tbody id="activityTableBody">
+    <tr>
+     <td colspan="5">No records loaded.</td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
 </div>
+
 
 <div id="page-password" class="page">
  <h2>Change Password</h2>
