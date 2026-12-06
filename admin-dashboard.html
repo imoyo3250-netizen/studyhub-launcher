@@ -615,7 +615,92 @@ button{cursor:pointer}
 
  </form>
 </div>
+<!-- MANAGE STORE PRODUCTS -->
 
+<div id="storeManagePanel" class="store-panel" style="display:none">
+
+ <div class="store-form-header">
+  <div>
+   <span class="store-eyebrow">STORE MANAGEMENT</span>
+   <h2>Manage Products</h2>
+   <p>View and manage products listed in the Study Hub Zim Store.</p>
+  </div>
+  <span class="store-step-count">PRODUCT INVENTORY</span>
+ </div>
+
+ <div class="store-section">
+
+  <div class="store-section-title">
+   <span>01</span>
+   <div>
+    <h3>Product inventory</h3>
+    <p>Search and review your listed products.</p>
+   </div>
+  </div>
+
+  <div class="store-two-columns">
+   <div>
+    <label for="storeManageSearch">Search products</label>
+    <input id="storeManageSearch" type="search"
+     placeholder="Search by product name...">
+   </div>
+
+   <div>
+    <label for="storeManageStatusFilter">Listing status</label>
+    <select id="storeManageStatusFilter">
+     <option value="">All listings</option>
+     <option value="active">Active</option>
+     <option value="pending">Pending</option>
+     <option value="rejected">Rejected</option>
+    </select>
+   </div>
+  </div>
+
+  <div class="user-stats">
+   <div class="user-stat">
+    <small>Total products</small>
+    <strong id="storeProductCount">0</strong>
+   </div>
+   <div class="user-stat">
+    <small>Active listings</small>
+    <strong id="storeActiveCount">0</strong>
+   </div>
+   <div class="user-stat">
+    <small>Out of stock</small>
+    <strong id="storeOutOfStockCount">0</strong>
+   </div>
+  </div>
+
+  <div id="storeManageStatus" class="status">
+   Open Manage Products to load inventory.
+  </div>
+
+  <div class="user-table-wrap">
+   <table class="user-table" style="min-width:850px">
+    <thead>
+     <tr>
+      <th>Product</th>
+      <th>Category</th>
+      <th>Price</th>
+      <th>Stock</th>
+      <th>Status</th>
+      <th>Actions</th>
+     </tr>
+    </thead>
+    <tbody id="storeProductsTable">
+     <tr>
+      <td colspan="6">No products loaded yet.</td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+
+  <p class="user-note">
+   Product changes made here will update the Study Hub Zim Store.
+  </p>
+
+ </div>
+</div>
 <div id="workspaceStatus" class="status">Choose an action.</div>
 
 <section id="pages">
