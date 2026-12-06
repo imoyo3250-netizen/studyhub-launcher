@@ -399,7 +399,28 @@ button{cursor:pointer}
    ⬇️ <span>Export User Data<em>Download CSV</em></span>
   </button>
  </div>
+<div id="roleManager" class="mini-panel" style="display:none;margin:15px 0;">
+ <h3>🔑 Assign Roles</h3>
+ <p>Select an account and choose its new role. Only the Master Admin can perform these changes.</p>
 
+ <label for="roleUserSelect">Select account</label>
+ <select id="roleUserSelect" style="width:100%;padding:12px;margin:8px 0;">
+  <option value="">Choose a user</option>
+ </select>
+
+ <label for="newUserRole">New role</label>
+ <select id="newUserRole" style="width:100%;padding:12px;margin:8px 0;">
+  <option value="admin">Administrator</option>
+  <option value="student">Student</option>
+ </select>
+
+ <button class="action" onclick="saveUserRole()">Save Role</button>
+ <button class="user-table-action" onclick="document.getElementById('roleManager').style.display='none'">
+  Close
+ </button>
+
+ <div id="roleManagerStatus" class="status"></div>
+</div>
  <div class="user-stats">
   <div class="user-stat">
    <small>Matching accounts</small>
