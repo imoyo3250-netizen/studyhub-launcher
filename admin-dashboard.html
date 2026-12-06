@@ -1423,7 +1423,14 @@ function actionNotice(k,i){
  loadStoreCategories();
  return;
  }
-
+  if(k==="store" && action==="Manage Products"){
+   $("storePanel").style.display="none";
+   $("storeManagePanel").style.display="block";
+   $("workspaceStatus").className="status";
+   $("workspaceStatus").textContent="Loading store inventory...";
+   loadStoreProducts();
+   return;
+  }
  if(k==="university"){
   const routes={
    "Study Rooms":UNIVERSITY_BASE+"discussion-rooms-manager.html",
@@ -2225,7 +2232,131 @@ $("storeProductForm").addEventListener("submit",async function(e){
  this.reset();
  await loadStoreCategories();
 });
+/* STORE PRODUCT MANAGEMENT */
 
+let storeProductsCache = [];
+let storeCategoriesCache = [];
+
+async function loadStoreProducts(){
+
+ const status=$("storeManageStatus");
+ status.className="status";
+ status.textContent="Loading products...";
+
+ try{
+
+  const [productsResult,categoriesResult]=await Promise.all([
+   db.from("studyhub_store_products")
+    .select("*")
+    .order("created_at",{ascending:false}),
+
+   db.from("studyhub_store_categories")
+    .select("id,name")
+  ]);
+
+  if(productsResult.error) throw productsResult.error;
+  if(categoriesResult.error) throw categoriesResult.error;
+
+  storeProductsCache=productsResult.data||[];
+  storeCategoriesCache=categoriesResult.data||[];
+
+  renderStoreProducts();
+
+  status.className="status ok";
+  status.textContent="Loaded "+storeProductsCache.length+" products.";
+
+ }catch(error){
+
+  console.error(error);
+  status.className="status error";
+  status.textContent="Could not load products: "+error.message;
+
+ }
+}
+
+function renderStoreProducts(){
+
+ const search=$("storeManageSearch").value.trim().toLowerCase();
+ const filter=$("storeManageStatusFilter").value;
+
+ const categories={};
+ storeCategoriesCache.forEach(c=>categories[c.id]=c.name);
+
+ const filtered=storeProductsCache.filter(p=>
+  String(p.name||"").toLowerCase().includes(search)&&
+  (!filter||p.listing_status===filter)
+ );
+
+ $("storeProductCount").textContent=storeProductsCache.length;
+ $("storeActiveCount").textContent=
+  storeProductsCache.filter(p=>p.listing_status==="active").length;
+ $("storeOutOfStockCount").textContent=
+  storeProductsCache.filter(p=>p.stock_quantity===0).length;
+
+ const body=$("storeProductsTable");
+ body.replaceChildren();
+
+ if(!filtered.length){
+  const row=document.createElement("tr");
+  const cell=document.createElement("td");
+  cell.colSpan=6;
+  cell.textContent="No matching products found.";
+  row.appendChild(cell);
+  body.appendChild(row);
+  return;
+ }
+
+ filtered.forEach(p=>{
+
+  const row=document.createElement("tr");
+  const productCell=document.createElement("td");
+
+  const wrapper=document.createElement("div");
+  wrapper.style.display="flex";
+  wrapper.style.alignItems="center";
+  wrapper.style.gap="9px";
+
+  if(p.image_url){
+   const img=document.createElement("img");
+   img.src=p.image_url;
+   img.alt=p.name||"Product";
+   img.style.width="45px";
+   img.style.height="45px";
+   img.style.objectFit="cover";
+   img.style.borderRadius="7px";
+   wrapper.appendChild(img);
+  }
+
+  const name=document.createElement("strong");
+  name.textContent=p.name||"Unnamed product";
+  wrapper.appendChild(name);
+  productCell.appendChild(wrapper);
+
+  const categoryCell=document.createElement("td");
+  categoryCell.textContent=categories[p.category_id]||"Uncategorised";
+
+  const priceCell=document.createElement("td");
+  priceCell.textContent="$"+Number(p.price||0).toFixed(2);
+
+  const stockCell=document.createElement("td");
+  stockCell.textContent=p.stock_quantity==null
+   ?"Unlimited":p.stock_quantity;
+
+  const statusCell=document.createElement("td");
+  statusCell.textContent=p.listing_status||"Unknown";
+
+  const actionCell=document.createElement("td");
+  actionCell.textContent="Coming next";
+
+  row.append(productCell,categoryCell,priceCell,
+   stockCell,statusCell,actionCell);
+
+  body.appendChild(row);
+ });
+}
+
+$("storeManageSearch").addEventListener("input",renderStoreProducts);
+$("storeManageStatusFilter").addEventListener("change",renderStoreProducts);
 init();
 </script>
 
