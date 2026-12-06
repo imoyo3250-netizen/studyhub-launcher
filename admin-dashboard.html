@@ -192,6 +192,252 @@ button{cursor:pointer}
  line-height:1.5;
  margin-top:9px;
 }
+ /* ===== STUDY HUB STORE FORM DESIGN ===== */
+
+.store-panel{
+ width:100%;
+ max-width:1050px;
+ margin:22px auto!important;
+ padding:0 5px;
+}
+
+.store-form-header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
+ padding:24px;
+ margin-bottom:18px;
+ border:1px solid #176b9b;
+ border-radius:16px;
+ background:linear-gradient(120deg,#0b2945,#061321);
+ box-shadow:0 8px 25px #0005;
+}
+
+.store-eyebrow{
+ color:#12d9ed;
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:2px;
+}
+
+.store-form-header h2{
+ margin:7px 0;
+ font-size:25px;
+ color:#fff;
+}
+
+.store-form-header p{
+ margin:0;
+ color:#9bb5cb;
+ font-size:13px;
+}
+
+.store-step-count{
+ padding:9px 13px;
+ border:1px solid #087cff;
+ border-radius:8px;
+ color:#8edaff;
+ background:#082747;
+ font-size:10px;
+ font-weight:bold;
+ white-space:nowrap;
+}
+
+.store-form{
+ display:flex;
+ flex-direction:column;
+ gap:17px;
+}
+
+.store-section{
+ padding:23px;
+ border:1px solid #17496c;
+ border-radius:15px;
+ background:linear-gradient(145deg,#091c2e,#06111e);
+ box-shadow:0 7px 20px #0004;
+}
+
+.store-section-title{
+ display:flex;
+ align-items:center;
+ gap:13px;
+ margin-bottom:22px;
+ padding-bottom:15px;
+ border-bottom:1px solid #183a54;
+}
+
+.store-section-title>span{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ min-width:43px;
+ height:43px;
+ border-radius:11px;
+ background:linear-gradient(135deg,#087cff,#0750bd);
+ color:white;
+ font-size:17px;
+ font-weight:bold;
+}
+
+.store-section-title h3{
+ margin:0;
+ color:#f4fbff;
+ font-size:17px;
+}
+
+.store-section-title p{
+ margin:5px 0 0;
+ color:#91aabd;
+ font-size:12px;
+}
+
+.store-section label{
+ display:block;
+ margin:15px 0 7px;
+ color:#dcecf8;
+ font-size:12px;
+ font-weight:700;
+}
+
+.store-section input:not([type="file"]),
+.store-section select,
+.store-section textarea{
+ display:block;
+ width:100%;
+ min-width:0;
+ padding:13px 14px;
+ border:1px solid #315675;
+ border-radius:9px;
+ outline:none;
+ background:#0a1a2b;
+ color:#f5fbff;
+ font-size:13px;
+ transition:.2s;
+}
+
+.store-section input:focus,
+.store-section select:focus,
+.store-section textarea:focus{
+ border-color:#12d9ed;
+ box-shadow:0 0 0 3px #12d9ed18;
+}
+
+.store-section textarea{
+ min-height:105px;
+ resize:vertical;
+}
+
+.store-section input::placeholder,
+.store-section textarea::placeholder{
+ color:#718ba1;
+}
+
+.store-two-columns{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:18px;
+}
+
+.store-upload{
+ display:flex!important;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ min-height:175px;
+ padding:25px;
+ border:2px dashed #28658b;
+ border-radius:13px;
+ background:#07182a;
+ text-align:center;
+ cursor:pointer;
+}
+
+.store-upload:hover{
+ border-color:#12d9ed;
+ background:#0a2036;
+}
+
+.store-upload-icon{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:48px;
+ height:48px;
+ border-radius:50%;
+ background:#073d70;
+ color:#55dfff;
+ font-size:28px;
+}
+
+.store-upload strong{
+ color:#e9f8ff;
+ font-size:14px;
+}
+
+.store-upload small{
+ color:#8fa9bd;
+ font-size:11px;
+}
+
+.store-upload input[type="file"]{
+ display:block;
+ max-width:100%;
+ color:#bcd3e5;
+ font-size:11px;
+}
+
+.store-help{
+ color:#65ccef!important;
+ font-size:11px!important;
+ line-height:1.6;
+ margin-top:9px!important;
+}
+
+.store-publish{
+ width:100%;
+ min-height:49px;
+ border:1px solid #168dff;
+ border-radius:10px;
+ background:linear-gradient(100deg,#075bcb,#087cff);
+ color:white;
+ font-size:14px;
+ font-weight:bold;
+ box-shadow:0 5px 16px #087cff35;
+}
+
+.store-publish:hover{
+ filter:brightness(1.15);
+ transform:translateY(-1px);
+}
+
+#storeFormStatus{
+ margin:0;
+}
+
+@media(max-width:650px){
+ .store-form-header{
+  padding:17px;
+  align-items:flex-start;
+ }
+ .store-form-header h2{
+  font-size:20px;
+ }
+ .store-step-count{
+  font-size:9px;
+ }
+ .store-section{
+  padding:16px;
+ }
+ .store-two-columns{
+  grid-template-columns:1fr;
+  gap:0;
+ }
+ .store-section-title h3{
+  font-size:15px;
+ }
+ }
 </style>
 </head>
 
