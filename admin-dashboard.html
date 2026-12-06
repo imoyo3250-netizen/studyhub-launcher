@@ -1093,7 +1093,159 @@ async function signOut(){
 
 let allStudyHubUsers = [];
 let userManagementMode = "view";
+/* ROLE MANAGEMENT */
 
+async function openRoleManager() {
+ const panel = $("roleManager");
+ const status = $("roleManagerStatus");
+ const select = $("roleUserSelect");
+
+ if (!isMasterAdmin) {
+  status.textContent = "Master Admin access required.";
+  status.className = "status error";
+  panel.style.display = "block";
+  return;
+ }
+
+ panel.style.display = "block";
+ status.textContent = "Loading eligible accounts...";
+ status.className = "status";
+
+ if (allStudyHubUsers.length === 0) {
+  await loadUsers(false);
+ }
+
+ select.replaceChildren();
+
+ const eligible = allStudyHubUsers.filter(u =>
+  ["student", "admin", "administrator"].includes(
+   String(u.role || "").toLowerCase()
+  )
+ );
+
+ const firstOption = document.createElement("option");
+ firstOption.value = "";
+ firstOption.textContent = "Choose a user";
+ select.appendChild(firstOption);
+
+ eligible.forEach(u => {
+  const option = document.createElement("option");
+  option.value = u.user_id;
+  option.textContent =
+   (u.username || u.full_name || "User") +
+   " — " + u.role;
+  select.appendChild(option);
+ });
+
+ select.onchange = updateRoleOptions;
+ updateRoleOptions();
+
+ status.textContent =
+  eligible.length + " eligible accounts loaded.";
+ status.className = "status ok";
+}
+
+function updateRoleOptions() {
+ const userId = $("roleUserSelect").value;
+ const roleSelect = $("newUserRole");
+
+ const user = allStudyHubUsers.find(
+  u => u.user_id === userId
+ );
+
+ roleSelect.replaceChildren();
+
+ if (!user) {
+  const option = document.createElement("option");
+  option.value = "";
+  option.textContent = "Select an account first";
+  roleSelect.appendChild(option);
+  return;
+ }
+
+ const currentRole = String(user.role || "").toLowerCase();
+
+ const option = document.createElement("option");
+
+ if (currentRole === "student") {
+  option.value = "admin";
+  option.textContent = "Administrator";
+ } else {
+  option.value = "student";
+  option.textContent = "Student";
+ }
+
+ roleSelect.appendChild(option);
+}
+
+async function saveUserRole() {
+ const status = $("roleManagerStatus");
+ const targetId = $("roleUserSelect").value;
+ const newRole = $("newUserRole").value;
+
+ if (!isMasterAdmin) {
+  status.textContent = "Master Admin access required.";
+  status.className = "status error";
+  return;
+ }
+
+ if (!targetId || !newRole) {
+  status.textContent = "Select an account and role.";
+  status.className = "status error";
+  return;
+ }
+
+ const user = allStudyHubUsers.find(
+  u => u.user_id === targetId
+ );
+
+ if (!user) {
+  status.textContent = "Selected account not found.";
+  status.className = "status error";
+  return;
+ }
+
+ const name = user.username || user.full_name || "this user";
+
+ if (!confirm(
+  "Change " + name + "'s role to " + newRole + "?"
+ )) {
+  return;
+ }
+
+ status.textContent = "Saving role...";
+ status.className = "status";
+
+ try {
+  const { data, error } = await db.rpc(
+   "set_studyhub_user_role",
+   {
+    p_target_user_id: targetId,
+    p_new_role: newRole
+   }
+  );
+
+  if (error) throw error;
+
+  user.role = newRole;
+
+  renderUsers();
+  await loadUsers(false);
+
+  status.textContent =
+   data || "Role updated successfully.";
+
+  status.className = "status ok";
+
+  updateRoleOptions();
+
+ } catch (error) {
+  console.error(error);
+  status.textContent = error.message ||
+   "Unable to update role.";
+  status.className = "status error";
+ }
+ }
 function showUserMessage(message, type = "") {
  const el = $("usersStatus");
  if (!el) return;
