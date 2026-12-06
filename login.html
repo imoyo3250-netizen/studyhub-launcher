@@ -6,65 +6,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#02040a">
 <title>Study Hub Zim — Shared Login</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:16px;min-height:100vh;display:grid;place-items:center;
- background:radial-gradient(ellipse at top,#071727,#02060c 55%,#000);
- color:white;font-family:Arial,sans-serif
-}
-main{
- width:100%;max-width:560px;padding:22px;
- border:1px solid #25394d;border-radius:16px;
- background:linear-gradient(145deg,#142333,#07101a);
- box-shadow:0 8px 25px #0009
-}
+body{margin:0;padding:16px;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#071727,#02060c 55%,#000);color:white;font-family:Arial,sans-serif}
+main{width:100%;max-width:560px;padding:22px;border:1px solid #25394d;border-radius:16px;background:linear-gradient(145deg,#142333,#07101a);box-shadow:0 8px 25px #0009}
 header{text-align:center;margin-bottom:22px}
 .logo{font-size:44px}
 h1{margin:5px 0;font-size:30px}
 h2,h3{color:#f3f8ff}
 p{line-height:1.5;color:#b8c9d8}
-.panel{
- border:1px solid #25394d;border-radius:14px;
- padding:16px;margin:12px 0;background:#0b1723
-}
-button,.button{
- display:block;width:100%;padding:13px;margin-top:10px;
- border:1px solid #087fff;border-radius:10px;
- font:inherit;font-weight:800;text-align:center;
- text-decoration:none;cursor:pointer
-}
+.panel{border:1px solid #25394d;border-radius:14px;padding:16px;margin:12px 0;background:#0b1723}
+button,.button{display:block;width:100%;padding:13px;margin-top:10px;border:1px solid #087fff;border-radius:10px;font:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer}
 button:disabled{opacity:.6;cursor:not-allowed}
 .primary{background:linear-gradient(145deg,#073d82,#06172d);color:white}
 .secondary{background:#092d40;border-color:#287e9e;color:#00d9ed}
 .light{background:#142333;border-color:#344e63;color:white}
-input,select{
- display:block;width:100%;padding:12px;margin:7px 0 14px;
- border:1px solid #34516a;border-radius:9px;
- background:#020b14;color:white;font:inherit
-}
+input,select{display:block;width:100%;padding:12px;margin:7px 0 14px;border:1px solid #34516a;border-radius:9px;background:#020b14;color:white;font:inherit}
 label{font-size:13px;font-weight:800;color:#dceaf7}
 .hidden{display:none!important}
-.status{
- padding:10px;margin-top:12px;border:1px solid #16415d;
- border-radius:8px;background:#071a2a;color:#bfeaff;
- overflow-wrap:anywhere
-}
+.status{padding:10px;margin-top:12px;border:1px solid #16415d;border-radius:8px;background:#071a2a;color:#bfeaff;overflow-wrap:anywhere}
 .error{background:#301016;border-color:#8b2637;color:#ffc5c5}
 .ok{background:#092c22;border-color:#167b59;color:#b7ffdb}
 footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
-.level-tag{
- display:inline-block;padding:7px 12px;margin:5px 0 12px;
- border:1px solid #287e9e;border-radius:20px;
- color:#00d9ed;font-size:13px;font-weight:bold
-}
+.level-tag{display:inline-block;padding:7px 12px;margin:5px 0 12px;border:1px solid #287e9e;border-radius:20px;color:#00d9ed;font-size:13px;font-weight:bold}
 </style>
 </head>
-
 <body>
 <main>
-
 <header>
  <div class="logo">🎓</div>
  <h1>Study Hub Zim</h1>
@@ -76,20 +44,15 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
  <div class="panel">
   <h2 id="heading">User Login</h2>
   <p id="description">Sign in or create your Study Hub Zim account.</p>
-
   <form id="authForm">
-
    <div id="registrationFields" class="hidden">
-
     <label for="fullName">Full Name</label>
     <input id="fullName" autocomplete="name" placeholder="Your full name">
-
     <label for="accountType">Account Type</label>
     <select id="accountType">
      <option value="student">Student</option>
      <option value="tutor">Tutor</option>
     </select>
-
     <div id="educationField">
      <label for="educationLevel">Education Level</label>
      <select id="educationLevel">
@@ -100,29 +63,15 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
      </select>
     </div>
    </div>
-
    <label for="email">Email Address</label>
-   <input id="email" type="email" autocomplete="email"
-          required placeholder="you@example.com">
-
+   <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
    <label for="username">Username</label>
-   <input id="username" autocomplete="username"
-          required placeholder="Your username">
-
+   <input id="username" autocomplete="username" required placeholder="Your username">
    <label for="password">Password</label>
-   <input id="password" type="password" minlength="6"
-          autocomplete="current-password"
-          required placeholder="At least 6 characters">
-
-   <button class="primary" id="submitButton" type="submit">
-    USER LOGIN
-   </button>
-
-   <button class="secondary" id="toggleButton" type="button">
-    CREATE NEW ACCOUNT
-   </button>
+   <input id="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters">
+   <button class="primary" id="submitButton" type="submit">USER LOGIN</button>
+   <button class="secondary" id="toggleButton" type="button">CREATE NEW ACCOUNT</button>
   </form>
-
   <div id="status" class="status" role="status" aria-live="polite"></div>
  </div>
 </section>
@@ -132,21 +81,16 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
   <h2 id="welcome">Welcome</h2>
   <p id="identity"></p>
   <p id="accountInfo"></p>
-
   <div id="studentArea" class="hidden">
    <h3>Your Study Platform</h3>
    <p id="levelInfo"></p>
    <div id="platformLinks"></div>
   </div>
-
   <div id="tutorArea" class="hidden">
    <h3>Tutor Registration</h3>
    <p>Your tutor application is awaiting administrator approval.</p>
   </div>
-
-  <button class="light" id="signOutButton" type="button">
-   SIGN OUT
-  </button>
+  <button class="light" id="signOutButton" type="button">SIGN OUT</button>
  </div>
 </section>
 
@@ -154,44 +98,27 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
 const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
 
 const db=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY,
- {
-  auth:{
-   storage:window.sessionStorage,
-   persistSession:true,
-   autoRefreshToken:true,
-   detectSessionInUrl:true
-  }
- }
+ SUPABASE_URL,SUPABASE_KEY,
+ {auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
 );
 
 const $=id=>document.getElementById(id);
-
 const params=new URLSearchParams(location.search);
 const requestedLevel=params.get("level");
 const adminMode=params.get("mode")==="admin";
-
 const validLevels=["O-Level","A-Level","University"];
+const selectedLevel=validLevels.includes(requestedLevel)?requestedLevel:null;
 
-const selectedLevel=validLevels.includes(requestedLevel)
- ? requestedLevel
- : null;
-
-const adminRoles=[
- "admin","administrator","professor","master_admin","lecturer"
-];
-
+const adminRoles=["admin","administrator","professor","master_admin","lecturer"];
 let registrationMode=false;
 
 const platformUrls={
- "O-Level":"https://imoyo3250-netizen.github.io/O-Level/",
+ "O-Level":"https://imoyo3250-netizen.github.io/O-Level-/",
  "A-Level":"https://imoyo3250-netizen.github.io/A-Level/",
  "University":"https://imoyo3250-netizen.github.io/medprep/"
 };
@@ -203,39 +130,17 @@ function message(text,type=""){
 
 function updateForm(){
  $("registrationFields").classList.toggle("hidden",!registrationMode);
-
- $("heading").textContent=adminMode
-  ?"Administrator Login"
-  :registrationMode?"Create Account":"User Login";
-
- $("description").textContent=adminMode
-  ?"Restricted administrator access."
-  :registrationMode
-   ?"Register your Study Hub Zim account."
-   :selectedLevel
-    ?"Sign in to your "+selectedLevel+" account."
-    :"Sign in or create your Study Hub Zim account.";
-
- $("submitButton").textContent=registrationMode
-  ?"CREATE ACCOUNT":"USER LOGIN";
-
- $("toggleButton").textContent=registrationMode
-  ?"BACK TO LOGIN":"CREATE NEW ACCOUNT";
-
- $("password").autocomplete=registrationMode
-  ?"new-password":"current-password";
-
+ $("heading").textContent=adminMode?"Administrator Login":registrationMode?"Create Account":"User Login";
+ $("description").textContent=adminMode?"Restricted administrator access.":registrationMode?"Register your Study Hub Zim account.":selectedLevel?"Sign in to your "+selectedLevel+" account.":"Sign in or create your Study Hub Zim account.";
+ $("submitButton").textContent=registrationMode?"CREATE ACCOUNT":"USER LOGIN";
+ $("toggleButton").textContent=registrationMode?"BACK TO LOGIN":"CREATE NEW ACCOUNT";
+ $("password").autocomplete=registrationMode?"new-password":"current-password";
  $("fullName").required=registrationMode;
  $("accountType").required=registrationMode;
-
  const isStudent=$("accountType").value==="student";
-
  $("educationLevel").required=registrationMode&&isStudent;
  $("educationField").classList.toggle("hidden",!isStudent);
-
- if(registrationMode&&isStudent&&selectedLevel){
-  $("educationLevel").value=selectedLevel;
- }
+ if(registrationMode&&isStudent&&selectedLevel)$("educationLevel").value=selectedLevel;
 }
 
 if(selectedLevel){
@@ -246,13 +151,10 @@ if(selectedLevel){
 function showDashboard(email,profile){
  $("auth").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
-
  $("welcome").textContent="Welcome, "+profile.username;
  $("identity").textContent=profile.username+" · "+email;
-
  const role=String(profile.role||"").toLowerCase();
  const isAdmin=adminRoles.includes(role);
-
  $("studentArea").classList.add("hidden");
  $("tutorArea").classList.add("hidden");
 
@@ -263,20 +165,12 @@ function showDashboard(email,profile){
  }
 
  const level=selectedLevel||profile.education_level;
-
- $("accountInfo").textContent=
-  (isAdmin?"Administrator":"Student")+" account · "+profile.account_status;
-
- $("levelInfo").textContent=isAdmin
-  ?(level?"Selected platform: "+level:"Choose a platform to open:")
-  :"Education level: "+(profile.education_level||"Not specified");
+ $("accountInfo").textContent=(isAdmin?"Administrator":"Student")+" account · "+profile.account_status;
+ $("levelInfo").textContent=isAdmin?(level?"Selected platform: "+level:"Choose a platform to open:"):"Education level: "+(profile.education_level||"Not specified");
 
  const links=$("platformLinks");
  links.innerHTML="";
-
- const levels=isAdmin&&!selectedLevel
-  ?["O-Level","A-Level","University"]
-  :[level];
+ const levels=isAdmin&&!selectedLevel?["O-Level","A-Level","University"]:[level];
 
  levels.filter(Boolean).forEach(item=>{
   const a=document.createElement("a");
@@ -285,16 +179,13 @@ function showDashboard(email,profile){
   a.textContent="OPEN "+item.toUpperCase()+" →";
   links.appendChild(a);
  });
-
  $("studentArea").classList.remove("hidden");
 }
 
 async function loadProfile(user){
- const {data:profile,error}=await db
-  .from("profiles")
+ const {data:profile,error}=await db.from("profiles")
   .select("username,role,education_level,account_status")
-  .eq("id",user.id)
-  .maybeSingle();
+  .eq("id",user.id).maybeSingle();
 
  if(error||!profile){
   message("Could not load your account profile. Contact the administrator.","error");
@@ -304,7 +195,6 @@ async function loadProfile(user){
  const role=String(profile.role||"").toLowerCase();
  const status=String(profile.account_status||"active").toLowerCase();
 
- // Only explicit Admin Login opens the admin dashboard.
  if(adminRoles.includes(role)&&adminMode){
   location.assign("./admin-dashboard.html");
   return;
@@ -328,14 +218,9 @@ async function loadProfile(user){
   return;
  }
 
- if(role==="student"&&selectedLevel&&
-    profile.education_level!==selectedLevel){
+ if(role==="student"&&selectedLevel&&profile.education_level!==selectedLevel){
   await db.auth.signOut();
-  message(
-   "This account belongs to "+(profile.education_level||"another education level")+
-   ". Please select the correct section on the homepage.",
-   "error"
-  );
+  message("This account belongs to "+(profile.education_level||"another education level")+". Please select the correct section on the homepage.","error");
   return;
  }
 
@@ -353,31 +238,20 @@ async function signIn(){
  }
 
  message("Signing in...");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){message(error.message,"error");return;}
 
- const {data,error}=await db.auth.signInWithPassword({
-  email,password
- });
-
- if(error){
-  message(error.message,"error");
-  return;
- }
-
- const {data:profile,error:profileError}=await db
-  .from("profiles")
+ const {data:profile,error:profileError}=await db.from("profiles")
   .select("username,role,education_level,account_status")
-  .eq("id",data.user.id)
-  .maybeSingle();
+  .eq("id",data.user.id).maybeSingle();
 
- if(profileError||!profile||
-    String(profile.username||"").toLowerCase()!==username.toLowerCase()){
+ if(profileError||!profile||String(profile.username||"").toLowerCase()!==username.toLowerCase()){
   await db.auth.signOut();
   message("Username verification failed. Check your details.","error");
   return;
  }
 
  const role=String(profile.role||"").toLowerCase();
-
  if(adminMode&&!adminRoles.includes(role)){
   await db.auth.signOut();
   message("This account does not have administrator access.","error");
@@ -405,37 +279,23 @@ async function register(){
   return;
  }
 
- if(accountType==="student"&&selectedLevel&&
-    educationLevel!==selectedLevel){
+ if(accountType==="student"&&selectedLevel&&educationLevel!==selectedLevel){
   message("Your registration level must match the section selected on the homepage.","error");
   return;
  }
 
  message("Creating your account...");
-
  const {data,error}=await db.auth.signUp({
-  email,
-  password,
-  options:{
-   data:{
-    username,
-    full_name:fullName,
-    account_type:accountType,
-    education_level:accountType==="student"?educationLevel:null
-   }
-  }
+  email,password,
+  options:{data:{
+   username,full_name:fullName,account_type:accountType,
+   education_level:accountType==="student"?educationLevel:null
+  }}
  });
 
- if(error){
-  message(error.message,"error");
-  return;
- }
-
+ if(error){message(error.message,"error");return;}
  if(!data.session){
-  message(
-   "Registration submitted. Check your email to verify your account if requested.",
-   "ok"
-  );
+  message("Registration submitted. Check your email to verify your account if requested.","ok");
   return;
  }
 
@@ -445,20 +305,15 @@ async function register(){
 
 $("authForm").addEventListener("submit",async event=>{
  event.preventDefault();
-
  $("submitButton").disabled=true;
-
  try{
   if(registrationMode)await register();
   else await signIn();
- }finally{
-  $("submitButton").disabled=false;
- }
+ }finally{$("submitButton").disabled=false;}
 });
 
 $("toggleButton").addEventListener("click",()=>{
  if(adminMode)return;
-
  registrationMode=!registrationMode;
  $("authForm").reset();
  updateForm();
@@ -469,36 +324,21 @@ $("accountType").addEventListener("change",updateForm);
 
 $("signOutButton").addEventListener("click",async()=>{
  $("signOutButton").disabled=true;
-
  const {error}=await db.auth.signOut({scope:"global"});
-
  if(error){
   message("Sign out failed: "+error.message,"error");
   $("signOutButton").disabled=false;
   return;
  }
-
- window.sessionStorage.clear();
+ sessionStorage.clear();
  location.replace("./index.html");
 });
 
-/*
- IMPORTANT:
- Do not automatically redirect an existing admin session
- when this page is reached through browser Back.
-
- The administrator must explicitly submit the Admin Login form
- to enter the administrator dashboard.
-*/
+/* Do not automatically redirect an admin returning via browser Back. */
 async function checkSession(){
- if(adminMode){
-  return;
- }
-
+ if(adminMode)return;
  const {data:{session},error}=await db.auth.getSession();
-
  if(error||!session)return;
-
  await loadProfile(session.user);
 }
 
@@ -510,6 +350,5 @@ if(adminMode){
 updateForm();
 checkSession();
 </script>
-
 </body>
 </html>
