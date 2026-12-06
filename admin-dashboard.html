@@ -248,8 +248,79 @@ button{cursor:pointer}
  <div id="workspaceActions" class="actions"></div>
 
 <!-- STORE MANAGEMENT PANEL -->
+
 <div id="storePanel" style="display:none;margin-top:15px;">
+
+ <div class="mini-panel">
+  <h3>＋ Add New Product</h3>
+  <p>Upload an item to the Study Hub Zim Store.</p>
+
+  <form id="storeProductForm">
+
+   <label>Product Picture</label>
+   <input type="file" id="storeProductImage"
+    accept="image/*" required>
+
+   <label>Product Name</label>
+   <input type="text" id="storeProductName"
+    placeholder="e.g. Medical Lab Coat" required>
+
+   <label>Description</label>
+   <textarea id="storeProductDescription"
+    placeholder="Describe the item"></textarea>
+
+   <label>Price (USD)</label>
+   <input type="number" id="storeProductPrice"
+    min="0.01" step="0.01" required>
+
+   <label>Category</label>
+   <select id="storeProductCategory" required>
+    <option value="">Choose category</option>
+   </select>
+
+   <label>Town</label>
+   <input type="text" id="storeProductTown"
+    placeholder="e.g. Harare" required>
+
+   <label>Physical Shop Name (optional)</label>
+   <input type="text" id="storeShopName"
+    placeholder="e.g. Study Hub Zim Shop">
+
+   <label>Physical Shop Address (optional)</label>
+   <input type="text" id="storeShopAddress"
+    placeholder="Enter the shop's address">
+
+   <label>Google Maps Latitude (optional)</label>
+   <input type="number" id="storeLatitude"
+    step="any" placeholder="Latitude">
+
+   <label>Google Maps Longitude (optional)</label>
+   <input type="number" id="storeLongitude"
+    step="any" placeholder="Longitude">
+
+   <label>Delivery Available?</label>
+   <select id="storeDelivery">
+    <option value="false">No delivery</option>
+    <option value="true">Delivery available</option>
+   </select>
+
+   <label>Stock Quantity (optional)</label>
+   <input type="number" id="storeStock"
+    min="0" placeholder="Leave blank if unlimited">
+
+   <div id="storeFormStatus" class="status">
+    Complete the product details.
+   </div>
+
+  </form>
+ </div>
+
 </div>
+```
+
+This is the form layout only; we haven't connected saving or image uploading yet.
+
+**Commit this change and tell me Done.** Next we'll connect the form to Supabase, including image upload and product saving.
 
 <div id="workspaceStatus" class="status">Choose an action.</div>
 
