@@ -1537,6 +1537,19 @@ function openWorkspace(k){
 
 function actionNotice(k,i){
  const action=workspaces[k][2][i][1];
+ if(k==="store"){
+ $("storePanel").style.display="none";
+ $("storeManagePanel").style.display="none";
+ $("storeOrdersPanel").style.display="none";
+ $("storeCategoriesPanel").style.display="none";
+}
+
+if(k==="store" && action==="Product Categories"){
+ $("storeCategoriesPanel").style.display="block";
+ setStoreCategoriesStatus("Loading categories...");
+ loadManageStoreCategories();
+ return;
+}
  if(k==="store" && action==="Add New Product"){
  $("storePanel").style.display="block";
  $("storeFormStatus").className="status";
