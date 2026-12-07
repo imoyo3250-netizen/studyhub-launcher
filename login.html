@@ -48,11 +48,13 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
    <div id="registrationFields" class="hidden">
     <label for="fullName">Full Name</label>
     <input id="fullName" autocomplete="name" placeholder="Your full name">
+
     <label for="accountType">Account Type</label>
     <select id="accountType">
      <option value="student">Student</option>
      <option value="tutor">Tutor</option>
     </select>
+
     <div id="educationField">
      <label for="educationLevel">Education Level</label>
      <select id="educationLevel">
@@ -63,12 +65,16 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
      </select>
     </div>
    </div>
+
    <label for="email">Email Address</label>
    <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+
    <label for="username">Username</label>
    <input id="username" autocomplete="username" required placeholder="Your username">
+
    <label for="password">Password</label>
    <input id="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters">
+
    <button class="primary" id="submitButton" type="submit">USER LOGIN</button>
    <button class="secondary" id="toggleButton" type="button">CREATE NEW ACCOUNT</button>
   </form>
@@ -81,15 +87,18 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
   <h2 id="welcome">Welcome</h2>
   <p id="identity"></p>
   <p id="accountInfo"></p>
+
   <div id="studentArea" class="hidden">
    <h3>Your Study Platform</h3>
    <p id="levelInfo"></p>
    <div id="platformLinks"></div>
   </div>
+
   <div id="tutorArea" class="hidden">
    <h3>Tutor Registration</h3>
    <p>Your tutor application is awaiting administrator approval.</p>
   </div>
+
   <button class="light" id="signOutButton" type="button">SIGN OUT</button>
  </div>
 </section>
@@ -103,24 +112,46 @@ const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
 const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
 
 const db=window.supabase.createClient(
- SUPABASE_URL,SUPABASE_KEY,
- {auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   storage:window.sessionStorage,
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true
+  }
+ }
 );
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const requestedLevel=params.get("level");
 const adminMode=params.get("mode")==="admin";
+
 const validLevels=["O-Level","A-Level","University"];
 const selectedLevel=validLevels.includes(requestedLevel)?requestedLevel:null;
 
-const adminRoles=["admin","administrator","professor","master_admin","lecturer"];
+const adminRoles=[
+ "admin",
+ "administrator",
+ "professor",
+ "master_admin",
+ "lecturer"
+];
+
 let registrationMode=false;
 
 const platformUrls={
  "O-Level":"https://imoyo3250-netizen.github.io/O-Level-/",
  "A-Level":"https://imoyo3250-netizen.github.io/A-Level/",
  "University":"https://imoyo3250-netizen.github.io/medprep/"
+};
+
+const areaKeys={
+ "University":"university",
+ "A-Level":"alevel",
+ "O-Level":"olevel"
 };
 
 function message(text,type=""){
@@ -130,17 +161,37 @@ function message(text,type=""){
 
 function updateForm(){
  $("registrationFields").classList.toggle("hidden",!registrationMode);
- $("heading").textContent=adminMode?"Administrator Login":registrationMode?"Create Account":"User Login";
- $("description").textContent=adminMode?"Restricted administrator access.":registrationMode?"Register your Study Hub Zim account.":selectedLevel?"Sign in to your "+selectedLevel+" account.":"Sign in or create your Study Hub Zim account.";
- $("submitButton").textContent=registrationMode?"CREATE ACCOUNT":"USER LOGIN";
- $("toggleButton").textContent=registrationMode?"BACK TO LOGIN":"CREATE NEW ACCOUNT";
- $("password").autocomplete=registrationMode?"new-password":"current-password";
+
+ $("heading").textContent=
+  adminMode?"Administrator Login":
+  registrationMode?"Create Account":"User Login";
+
+ $("description").textContent=
+  adminMode?"Restricted administrator access.":
+  registrationMode?"Register your Study Hub Zim account.":
+  selectedLevel?"Sign in to your "+selectedLevel+" account.":
+  "Sign in or create your Study Hub Zim account.";
+
+ $("submitButton").textContent=
+  registrationMode?"CREATE ACCOUNT":"USER LOGIN";
+
+ $("toggleButton").textContent=
+  registrationMode?"BACK TO LOGIN":"CREATE NEW ACCOUNT";
+
+ $("password").autocomplete=
+  registrationMode?"new-password":"current-password";
+
  $("fullName").required=registrationMode;
  $("accountType").required=registrationMode;
+
  const isStudent=$("accountType").value==="student";
+
  $("educationLevel").required=registrationMode&&isStudent;
  $("educationField").classList.toggle("hidden",!isStudent);
- if(registrationMode&&isStudent&&selectedLevel)$("educationLevel").value=selectedLevel;
+
+ if(registrationMode&&isStudent&&selectedLevel){
+  $("educationLevel").value=selectedLevel;
+ }
 }
 
 if(selectedLevel){
@@ -151,26 +202,42 @@ if(selectedLevel){
 function showDashboard(email,profile){
  $("auth").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
+
  $("welcome").textContent="Welcome, "+profile.username;
  $("identity").textContent=profile.username+" · "+email;
+
  const role=String(profile.role||"").toLowerCase();
  const isAdmin=adminRoles.includes(role);
+
  $("studentArea").classList.add("hidden");
  $("tutorArea").classList.add("hidden");
 
  if(role==="tutor"){
-  $("accountInfo").textContent="Tutor account · "+profile.account_status;
+  $("accountInfo").textContent=
+   "Tutor account · "+profile.account_status;
+
   $("tutorArea").classList.remove("hidden");
   return;
  }
 
  const level=selectedLevel||profile.education_level;
- $("accountInfo").textContent=(isAdmin?"Administrator":"Student")+" account · "+profile.account_status;
- $("levelInfo").textContent=isAdmin?(level?"Selected platform: "+level:"Choose a platform to open:"):"Education level: "+(profile.education_level||"Not specified");
+
+ $("accountInfo").textContent=
+  (isAdmin?"Administrator":"Student")+
+  " account · "+profile.account_status;
+
+ $("levelInfo").textContent=
+  isAdmin?
+   (level?"Selected platform: "+level:"Choose a platform to open:"):
+   "Education level: "+(profile.education_level||"Not specified");
 
  const links=$("platformLinks");
  links.innerHTML="";
- const levels=isAdmin&&!selectedLevel?["O-Level","A-Level","University"]:[level];
+
+ const levels=
+  isAdmin&&!selectedLevel?
+   ["O-Level","A-Level","University"]:
+   [level];
 
  levels.filter(Boolean).forEach(item=>{
   const a=document.createElement("a");
@@ -179,21 +246,80 @@ function showDashboard(email,profile){
   a.textContent="OPEN "+item.toUpperCase()+" →";
   links.appendChild(a);
  });
+
  $("studentArea").classList.remove("hidden");
 }
 
+/* SUBSCRIPTION ACCESS CHECK */
+async function checkSubscription(role,profile){
+
+ if(role!=="student"){
+  return {allowed:true};
+ }
+
+ const level=selectedLevel||profile.education_level;
+ const areaKey=areaKeys[level];
+
+ if(!areaKey){
+  return {
+   allowed:false,
+   reason:"Your education level could not be verified."
+  };
+ }
+
+ message("Checking your subscription...");
+
+ try{
+  const {data:access,error}=await db.functions.invoke(
+   "subscription-access",
+   {
+    body:{
+     area_key:areaKey
+    }
+   }
+  );
+
+  if(error||!access){
+   console.error("Subscription check error:",error);
+
+   return {
+    allowed:false,
+    reason:"We could not verify your subscription. Please try again."
+   };
+  }
+
+  return access;
+
+ }catch(error){
+  console.error("Subscription check failed:",error);
+
+  return {
+   allowed:false,
+   reason:"Subscription verification failed. Please try again."
+  };
+ }
+}
+
 async function loadProfile(user){
+
  const {data:profile,error}=await db.from("profiles")
   .select("username,role,education_level,account_status")
-  .eq("id",user.id).maybeSingle();
+  .eq("id",user.id)
+  .maybeSingle();
 
  if(error||!profile){
-  message("Could not load your account profile. Contact the administrator.","error");
+  message(
+   "Could not load your account profile. Contact the administrator.",
+   "error"
+  );
   return;
  }
 
  const role=String(profile.role||"").toLowerCase();
- const status=String(profile.account_status||"active").toLowerCase();
+
+ const status=String(
+  profile.account_status||"active"
+ ).toLowerCase();
 
  if(adminRoles.includes(role)&&adminMode){
   location.assign("./admin-dashboard.html");
@@ -208,7 +334,10 @@ async function loadProfile(user){
 
  if(status==="suspended"||status==="rejected"){
   await db.auth.signOut();
-  message("Your account is not currently permitted to access the platform.","error");
+  message(
+   "Your account is not currently permitted to access the platform.",
+   "error"
+  );
   return;
  }
 
@@ -218,59 +347,55 @@ async function loadProfile(user){
   return;
  }
 
- if(role==="student"&&selectedLevel&&profile.education_level!==selectedLevel){
+ if(
+  role==="student"&&
+  selectedLevel&&
+  profile.education_level!==selectedLevel
+ ){
   await db.auth.signOut();
-  message("This account belongs to "+(profile.education_level||"another education level")+". Please select the correct section on the homepage.","error");
+
+  message(
+   "This account belongs to "+
+   (profile.education_level||"another education level")+
+   ". Please select the correct section on the homepage.",
+   "error"
+  );
   return;
  }
 
-  // Check subscription before showing student platform access.
-  if (role === "student" && selectedLevel) {
-    const areaKeys = {
-      "University": "university",
-      "A-Level": "alevel",
-      "O-Level": "olevel"
-    };
+ /* Check subscription for every student login,
+    including login without a selected homepage level. */
 
-    message("Checking your subscription...");
+ if(role==="student"){
 
-    const { data: access, error: accessError } =
-      await db.functions.invoke("subscription-access", {
-        body: {
-          area_key: areaKeys[selectedLevel]
-        }
-      });
+  const access=await checkSubscription(role,profile);
 
-    if (accessError || !access) {
-      message(
-        "We could not verify your subscription. Please try again.",
-        "error"
-      );
-      return;
-    }
+  if(!access.allowed){
 
-    if (!access.allowed) {
-      if (access.paymentRequired) {
-        message(
-          "Subscription required. Please pay " +
-          access.currency + " " + access.amount +
-          " to access this section.",
-          "error"
-        );
-      } else {
-        message(
-          access.reason || "Access to this section is restricted.",
-          "error"
-        );
-      }
-      return;
-    }
+   if(access.paymentRequired){
+    message(
+     "Subscription required. Please pay "+
+     access.currency+" "+access.amount+
+     " to access this section.",
+     "error"
+    );
+   }else{
+    message(
+     access.reason||
+     "Access to this section is restricted.",
+     "error"
+    );
+   }
+
+   return;
   }
+ }
 
  showDashboard(user.email,profile);
 }
 
 async function signIn(){
+
  const email=$("email").value.trim();
  const username=$("username").value.trim();
  const password=$("password").value;
@@ -281,20 +406,35 @@ async function signIn(){
  }
 
  message("Signing in...");
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){message(error.message,"error");return;}
+
+ const {data,error}=await db.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if(error){
+  message(error.message,"error");
+  return;
+ }
 
  const {data:profile,error:profileError}=await db.from("profiles")
   .select("username,role,education_level,account_status")
-  .eq("id",data.user.id).maybeSingle();
+  .eq("id",data.user.id)
+  .maybeSingle();
 
- if(profileError||!profile||String(profile.username||"").toLowerCase()!==username.toLowerCase()){
+ if(
+  profileError||
+  !profile||
+  String(profile.username||"").toLowerCase()!==username.toLowerCase()
+ ){
   await db.auth.signOut();
+
   message("Username verification failed. Check your details.","error");
   return;
  }
 
  const role=String(profile.role||"").toLowerCase();
+
  if(adminMode&&!adminRoles.includes(role)){
   await db.auth.signOut();
   message("This account does not have administrator access.","error");
@@ -305,6 +445,7 @@ async function signIn(){
 }
 
 async function register(){
+
  const email=$("email").value.trim();
  const username=$("username").value.trim();
  const password=$("password").value;
@@ -313,7 +454,10 @@ async function register(){
  const educationLevel=$("educationLevel").value;
 
  if(!email||!username||password.length<6||!fullName){
-  message("Complete all fields. Password must have at least 6 characters.","error");
+  message(
+   "Complete all fields. Password must have at least 6 characters.",
+   "error"
+  );
   return;
  }
 
@@ -322,43 +466,77 @@ async function register(){
   return;
  }
 
- if(accountType==="student"&&selectedLevel&&educationLevel!==selectedLevel){
-  message("Your registration level must match the section selected on the homepage.","error");
+ if(
+  accountType==="student"&&
+  selectedLevel&&
+  educationLevel!==selectedLevel
+ ){
+  message(
+   "Your registration level must match the section selected on the homepage.",
+   "error"
+  );
   return;
  }
 
  message("Creating your account...");
+
  const {data,error}=await db.auth.signUp({
-  email,password,
-  options:{data:{
-   username,full_name:fullName,account_type:accountType,
-   education_level:accountType==="student"?educationLevel:null
-  }}
+  email,
+  password,
+  options:{
+   data:{
+    username,
+    full_name:fullName,
+    account_type:accountType,
+    education_level:
+     accountType==="student"?educationLevel:null
+   }
+  }
  });
 
- if(error){message(error.message,"error");return;}
+ if(error){
+  message(error.message,"error");
+  return;
+ }
+
  if(!data.session){
-  message("Registration submitted. Check your email to verify your account if requested.","ok");
+  message(
+   "Registration submitted. Check your email to verify your account if requested.",
+   "ok"
+  );
   return;
  }
 
  message("Account created successfully. Loading your account...","ok");
+
  await loadProfile(data.user);
 }
 
 $("authForm").addEventListener("submit",async event=>{
+
  event.preventDefault();
+
  $("submitButton").disabled=true;
+
  try{
-  if(registrationMode)await register();
-  else await signIn();
- }finally{$("submitButton").disabled=false;}
+  if(registrationMode){
+   await register();
+  }else{
+   await signIn();
+  }
+ }finally{
+  $("submitButton").disabled=false;
+ }
 });
 
 $("toggleButton").addEventListener("click",()=>{
+
  if(adminMode)return;
+
  registrationMode=!registrationMode;
+
  $("authForm").reset();
+
  updateForm();
  message("");
 });
@@ -366,22 +544,31 @@ $("toggleButton").addEventListener("click",()=>{
 $("accountType").addEventListener("change",updateForm);
 
 $("signOutButton").addEventListener("click",async()=>{
+
  $("signOutButton").disabled=true;
+
  const {error}=await db.auth.signOut({scope:"global"});
+
  if(error){
   message("Sign out failed: "+error.message,"error");
   $("signOutButton").disabled=false;
   return;
  }
+
  sessionStorage.clear();
+
  location.replace("./index.html");
 });
 
 /* Do not automatically redirect an admin returning via browser Back. */
 async function checkSession(){
+
  if(adminMode)return;
+
  const {data:{session},error}=await db.auth.getSession();
+
  if(error||!session)return;
+
  await loadProfile(session.user);
 }
 
@@ -392,6 +579,7 @@ if(adminMode){
 
 updateForm();
 checkSession();
+
 </script>
 </body>
 </html>
