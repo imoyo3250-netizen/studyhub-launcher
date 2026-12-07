@@ -1814,6 +1814,414 @@ if(k==="store" && action==="Sales & Revenue"){
   action+" selected. This module's live data workflow still needs to be connected.";
 }
 
+/* =====================================
+   SUPPORT US ADMIN FUNCTIONS
+===================================== */
+
+function supportAdminSection(id,title){
+  [
+    "supportMaterialsAdmin",
+    "supportReviewsAdmin",
+    "supportersAdmin",
+    "supportSettingsAdmin"
+  ].forEach(x=>$(x).style.display="none");
+
+  $(id).style.display="block";
+  $("supportAdminTitle").textContent=title;
+  $("supportAdminStatus").textContent="Loading "+title+"...";
+}
+
+function supportAdminStatus(message,error=false){
+  $("supportAdminStatus").className=error?"status error":"status";
+  $("supportAdminStatus").textContent=message;
+}
+
+/* MATERIALS */
+
+async function loadSupportMaterials(){
+  supportAdminSection("supportMaterialsAdmin","Submitted Materials");
+
+  const box=$("supportMaterialsList");
+  box.textContent="Loading submissions...";
+
+  const {data,error}=await db
+    .from("studyhub_support_materials")
+    .select("*")
+    .order("created_at",{ascending:false})
+    .limit(100);
+
+  if(error){
+    box.textContent=error.message;
+    supportAdminStatus("Could not load materials.",true);
+    return;
+  }
+
+  box.replaceChildren();
+
+  if(!data||!data.length){
+    box.textContent="No materials have been submitted yet.";
+    return;
+  }
+
+  data.forEach(item=>{
+    const card=document.createElement("div");
+    card.className="store-section";
+
+    const title=document.createElement("h3");
+    title.textContent=item.material_title||"Untitled PDF";
+
+    const details=document.createElement("p");
+    details.textContent=
+      "Contributor: "+(item.contributor_name||"Anonymous")+
+      " | Status: "+(item.review_status||"pending");
+
+    const description=document.createElement("p");
+    description.textContent=item.description||"No description supplied.";
+
+    const download=document.createElement("button");
+    download.className="user-table-action";
+    download.textContent="Download PDF";
+    download.onclick=async()=>{
+      const {data:link,error}=await db.storage
+        .from("studyhub-support-materials")
+        .createSignedUrl(item.file_path,300);
+
+      if(error){
+        supportAdminStatus("Download failed: "+error.message,true);
+        return;
+      }
+
+      window.open(link.signedUrl,"_blank");
+    };
+
+    const approve=document.createElement("button");
+    approve.className="user-table-action";
+    approve.textContent="Approve";
+    approve.onclick=()=>updateMaterialStatus(item.id,"approved");
+
+    const reject=document.createElement("button");
+    reject.className="user-table-action";
+    reject.textContent="Reject";
+    reject.onclick=()=>updateMaterialStatus(item.id,"rejected");
+
+    const remove=document.createElement("button");
+    remove.className="user-table-action";
+    remove.textContent="Delete";
+    remove.onclick=()=>deleteSupportMaterial(item);
+
+    card.append(title,details,description,download,approve,reject,remove);
+    box.appendChild(card);
+  });
+
+  supportAdminStatus("Materials loaded.");
+}
+
+async function updateMaterialStatus(id,status){
+  const {error}=await db
+    .from("studyhub_support_materials")
+    .update({review_status:status})
+    .eq("id",id);
+
+  if(error){
+    supportAdminStatus("Update failed: "+error.message,true);
+    return;
+  }
+
+  supportAdminStatus("Material marked "+status+".");
+  loadSupportMaterials();
+}
+
+async function deleteSupportMaterial(item){
+  if(!confirm("Delete this submission and its PDF permanently?"))return;
+
+  const {error:storageError}=await db.storage
+    .from("studyhub-support-materials")
+    .remove([item.file_path]);
+
+  if(storageError){
+    supportAdminStatus("PDF deletion failed: "+storageError.message,true);
+    return;
+  }
+
+  const {error}=await db
+    .from("studyhub_support_materials")
+    .delete()
+    .eq("id",item.id);
+
+  if(error){
+    supportAdminStatus("PDF removed, but database record remains: "+error.message,true);
+    return;
+  }
+
+  supportAdminStatus("Submission deleted.");
+  loadSupportMaterials();
+}
+
+/* COMMUNITY REVIEWS */
+
+async function loadSupportReviews(){
+  supportAdminSection("supportReviewsAdmin","Community Reviews");
+
+  const box=$("supportReviewsList");
+  box.textContent="Loading reviews...";
+
+  const {data,error}=await db
+    .from("studyhub_support_reviews")
+    .select("*")
+    .order("created_at",{ascending:false})
+    .limit(200);
+
+  if(error){
+    box.textContent=error.message;
+    supportAdminStatus("Could not load reviews.",true);
+    return;
+  }
+
+  box.replaceChildren();
+
+  if(!data||!data.length){
+    box.textContent="No reviews have been submitted yet.";
+    return;
+  }
+
+  data.forEach(review=>{
+    const card=document.createElement("div");
+    card.className="store-section";
+
+    const heading=document.createElement("h3");
+    heading.textContent=(review.supporter_name||"Anonymous")+" — "+
+      "★".repeat(Number(review.rating||0));
+
+    const comment=document.createElement("p");
+    comment.textContent=review.comment||"No comment";
+
+    const visibility=document.createElement("p");
+    visibility.textContent=review.is_visible?"Visible publicly":"Hidden";
+
+    const toggle=document.createElement("button");
+    toggle.className="user-table-action";
+    toggle.textContent=review.is_visible?"Hide review":"Show review";
+    toggle.onclick=()=>toggleSupportReview(review);
+
+    const remove=document.createElement("button");
+    remove.className="user-table-action";
+    remove.textContent="Delete review";
+    remove.onclick=()=>deleteSupportReview(review.id);
+
+    card.append(heading,comment,visibility,toggle,remove);
+    box.appendChild(card);
+  });
+
+  supportAdminStatus("Reviews loaded.");
+}
+
+async function toggleSupportReview(review){
+  const {error}=await db
+    .from("studyhub_support_reviews")
+    .update({is_visible:!review.is_visible})
+    .eq("id",review.id);
+
+  if(error){
+    supportAdminStatus("Could not update review: "+error.message,true);
+    return;
+  }
+
+  loadSupportReviews();
+}
+
+async function deleteSupportReview(id){
+  if(!confirm("Permanently delete this review?"))return;
+
+  const {error}=await db
+    .from("studyhub_support_reviews")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    supportAdminStatus("Delete failed: "+error.message,true);
+    return;
+  }
+
+  loadSupportReviews();
+}
+
+/* SUPPORTER RECOGNITION */
+
+function clearSupporterForm(){
+  $("supporterId").value="";
+  $("supporterNameInput").value="";
+  $("supporterMessageInput").value="";
+}
+
+async function loadSupportersAdmin(){
+  supportAdminSection("supportersAdmin","Supporter Recognition");
+
+  const box=$("supportersAdminList");
+  box.textContent="Loading supporters...";
+
+  const {data,error}=await db
+    .from("studyhub_supporters")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    box.textContent=error.message;
+    supportAdminStatus("Could not load supporters.",true);
+    return;
+  }
+
+  box.replaceChildren();
+
+  if(!data||!data.length){
+    box.textContent="No supporters have been added yet.";
+    return;
+  }
+
+  data.forEach(person=>{
+    const card=document.createElement("div");
+    card.className="store-section";
+
+    const name=document.createElement("h3");
+    name.textContent=person.supporter_name;
+
+    const message=document.createElement("p");
+    message.textContent=person.message||"";
+
+    const status=document.createElement("p");
+    status.textContent=person.is_visible?"Visible publicly":"Hidden";
+
+    const edit=document.createElement("button");
+    edit.className="user-table-action";
+    edit.textContent="Edit";
+    edit.onclick=()=>{
+      $("supporterId").value=person.id;
+      $("supporterNameInput").value=person.supporter_name||"";
+      $("supporterMessageInput").value=person.message||"";
+      window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+    };
+
+    const toggle=document.createElement("button");
+    toggle.className="user-table-action";
+    toggle.textContent=person.is_visible?"Hide":"Show";
+    toggle.onclick=()=>toggleSupporter(person);
+
+    const remove=document.createElement("button");
+    remove.className="user-table-action";
+    remove.textContent="Delete";
+    remove.onclick=()=>deleteSupporter(person.id);
+
+    card.append(name,message,status,edit,toggle,remove);
+    box.appendChild(card);
+  });
+
+  supportAdminStatus("Supporters loaded.");
+}
+
+async function saveSupporterAdmin(){
+  const id=$("supporterId").value;
+  const name=$("supporterNameInput").value.trim();
+  const message=$("supporterMessageInput").value.trim();
+
+  if(!name){
+    supportAdminStatus("Enter a supporter name first.",true);
+    return;
+  }
+
+  let query;
+
+  if(id){
+    query=db.from("studyhub_supporters")
+      .update({supporter_name:name,message})
+      .eq("id",id);
+  }else{
+    query=db.from("studyhub_supporters")
+      .insert({supporter_name:name,message,is_visible:true});
+  }
+
+  const {error}=await query;
+
+  if(error){
+    supportAdminStatus("Could not save supporter: "+error.message,true);
+    return;
+  }
+
+  clearSupporterForm();
+  loadSupportersAdmin();
+}
+
+async function toggleSupporter(person){
+  const {error}=await db
+    .from("studyhub_supporters")
+    .update({is_visible:!person.is_visible})
+    .eq("id",person.id);
+
+  if(error){
+    supportAdminStatus("Could not update supporter: "+error.message,true);
+    return;
+  }
+
+  loadSupportersAdmin();
+}
+
+async function deleteSupporter(id){
+  if(!confirm("Delete this supporter from the recognition list?"))return;
+
+  const {error}=await db
+    .from("studyhub_supporters")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    supportAdminStatus("Delete failed: "+error.message,true);
+    return;
+  }
+
+  loadSupportersAdmin();
+}
+
+/* SUPPORT PAGE SETTINGS */
+
+async function loadSupportSettingsAdmin(){
+  supportAdminSection("supportSettingsAdmin","Support Page Settings");
+
+  const {data,error}=await db
+    .from("studyhub_support_settings")
+    .select("welcome_title,welcome_message,appreciation_message")
+    .eq("id",1)
+    .maybeSingle();
+
+  if(error){
+    supportAdminStatus("Could not load settings: "+error.message,true);
+    return;
+  }
+
+  $("supportWelcomeTitle").value=data?.welcome_title||"";
+  $("supportWelcomeMessage").value=data?.welcome_message||"";
+  $("supportAppreciationMessage").value=data?.appreciation_message||"";
+
+  supportAdminStatus("Settings loaded.");
+}
+
+async function saveSupportSettingsAdmin(){
+  const settings={
+    id:1,
+    welcome_title:$("supportWelcomeTitle").value.trim(),
+    welcome_message:$("supportWelcomeMessage").value.trim(),
+    appreciation_message:$("supportAppreciationMessage").value.trim()
+  };
+
+  const {error}=await db
+    .from("studyhub_support_settings")
+    .upsert(settings,{onConflict:"id"});
+
+  if(error){
+    supportAdminStatus("Could not save settings: "+error.message,true);
+    return;
+  }
+
+  supportAdminStatus("Support page settings saved successfully.");
+}
+
 function closeWorkspace(){
  $("workspace").classList.remove("active");
  $("homeGrid").classList.remove("hidden");
