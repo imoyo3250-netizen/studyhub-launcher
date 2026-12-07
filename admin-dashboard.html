@@ -2071,6 +2071,10 @@ if(k==="payments" && action==="EcoCash Integration"){
 }
  if(k==="payments" && action==="Transaction Logs"){
   $("transactionLogsPanel").style.display="block";
+  loadTransactionLogs();
+  return;
+}
+  $("transactionLogsPanel").style.display="block";
   return;
 }
  if(k==="support"){
