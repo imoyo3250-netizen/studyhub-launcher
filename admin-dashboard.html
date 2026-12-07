@@ -1113,6 +1113,64 @@ button{cursor:pointer}
 
 </div>
 <!-- END TRANSACTION LOGS PANEL -->
+ 
+<!-- SUBSCRIBER REPORTS PANEL -->
+<div id="subscriberReportsPanel" class="store-panel" style="display:none">
+
+  <div class="store-form-header">
+    <div>
+      <span class="store-eyebrow">SUBSCRIPTION ANALYTICS</span>
+      <h2>Subscriber Reports</h2>
+      <p>Monitor subscriptions, expiry and confirmed revenue.</p>
+    </div>
+    <span class="store-step-count">REPORTS</span>
+  </div>
+
+  <div id="subscriberReportsStatus" class="status">
+    Waiting to load subscriber reports.
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:15px 0">
+    <div class="status">
+      <small>Total Subscribers</small>
+      <h2 id="reportTotalSubscribers">0</h2>
+    </div>
+    <div class="status">
+      <small>Active</small>
+      <h2 id="reportActiveSubscribers">0</h2>
+    </div>
+    <div class="status">
+      <small>Expired</small>
+      <h2 id="reportExpiredSubscribers">0</h2>
+    </div>
+    <div class="status">
+      <small>Confirmed Revenue</small>
+      <h2 id="reportTotalRevenue">USD 0.00</h2>
+    </div>
+  </div>
+
+  <h3>Subscriber Details</h3>
+
+  <div style="overflow-x:auto">
+    <table style="width:100%;min-width:650px;border-collapse:collapse">
+      <thead>
+        <tr>
+          <th>Account</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Start Date</th>
+          <th>Expiry Date</th>
+        </tr>
+      </thead>
+      <tbody id="subscriberReportsBody">
+        <tr><td colspan="5">No reports loaded.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+<!-- END SUBSCRIBER REPORTS PANEL -->
+
 <div id="workspaceStatus" class="status">Choose an action.</div>
 
 </section>
