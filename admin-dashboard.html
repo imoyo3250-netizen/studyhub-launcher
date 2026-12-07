@@ -1704,27 +1704,41 @@ function openWorkspace(k){
 }
 
 function actionNotice(k,i){
- const action=workspaces[k][2][i][1];
+  const action=workspaces[k][2][i][1];
+
+ [
+  "storePanel",
+  "storeManagePanel",
+  "storeOrdersPanel",
+  "storeCategoriesPanel",
+  "storeSalesPanel",
+  "supportAdminPanel"
+ ].forEach(id=>{
+  const panel=$(id);
+  if(panel) panel.style.display="none";
+ });
+
  if(k==="support"){
   $("supportAdminPanel").style.display="block";
 
   [
-    "supportMaterialsAdmin",
-    "supportReviewsAdmin",
-    "supportersAdmin",
-    "supportSettingsAdmin"
+   "supportMaterialsAdmin",
+   "supportReviewsAdmin",
+   "supportersAdmin",
+   "supportSettingsAdmin"
   ].forEach(id=>$(id).style.display="none");
 
   $("supportAdminStatus").textContent="Choose a Support Us management section.";
   return;
  }
+
  if(k==="store"){
- $("storePanel").style.display="none";
- $("storeManagePanel").style.display="none";
- $("storeOrdersPanel").style.display="none";
- $("storeCategoriesPanel").style.display="none";
-    $("storeSalesPanel").style.display="none";
-}
+  $("storePanel").style.display="none";
+  $("storeManagePanel").style.display="none";
+  $("storeOrdersPanel").style.display="none";
+  $("storeCategoriesPanel").style.display="none";
+  $("storeSalesPanel").style.display="none";
+ }
 
 
 if(k==="store" && action==="Product Categories"){
