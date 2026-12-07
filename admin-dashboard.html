@@ -1626,18 +1626,20 @@ function actionNotice(k,i){
     $("storeSalesPanel").style.display="none";
 }
 
+
 if(k==="store" && action==="Product Categories"){
- $("storeCategoriesPanel").style.display="block";
- setStoreCategoriesStatus("Loading categories...");
- loadManageStoreCategories();
- return;
- if(k==="store" && action==="Sales & Revenue"){
+  $("storeCategoriesPanel").style.display="block";
+  setStoreCategoriesStatus("Loading categories...");
+  loadManageStoreCategories();
+  return;
+}
+
+if(k==="store" && action==="Sales & Revenue"){
   $("storeSalesPanel").style.display="block";
   loadStoreSales();
   return;
- }
- 
 }
+
  if(k==="store" && action==="Add New Product"){
  $("storePanel").style.display="block";
  $("storeFormStatus").className="status";
