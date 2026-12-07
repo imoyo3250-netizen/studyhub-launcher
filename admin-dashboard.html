@@ -1703,6 +1703,19 @@ function openWorkspace(k){
 
 function actionNotice(k,i){
  const action=workspaces[k][2][i][1];
+ if(k==="support"){
+  $("supportAdminPanel").style.display="block";
+
+  [
+    "supportMaterialsAdmin",
+    "supportReviewsAdmin",
+    "supportersAdmin",
+    "supportSettingsAdmin"
+  ].forEach(id=>$(id).style.display="none");
+
+  $("supportAdminStatus").textContent="Choose a Support Us management section.";
+  return;
+ }
  if(k==="store"){
  $("storePanel").style.display="none";
  $("storeManagePanel").style.display="none";
