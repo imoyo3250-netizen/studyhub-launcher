@@ -175,7 +175,7 @@ Order total: <span id="checkoutTotal">US$0.00</span>
 </div>
 
 <button onclick="submitOrder()">
-Continue
+ Continue to WhatsApp
 </button>
 
 <p id="message"></p>
@@ -342,7 +342,30 @@ if(p.seller_phone){
  });
 }
 
+
 function addToCart(id){
+
+ const product = products.find(p => p.id === id);
+ if(!product) return;
+
+ const item = cart.find(x => x.id === id);
+
+ if(item){
+  item.qty++;
+  item.sellerPhone = product.seller_phone || "";
+ } else {
+  cart.push({
+   id:product.id,
+   name:product.name,
+   price:Number(product.price),
+   qty:1,
+   sellerPhone:product.seller_phone || ""
+  });
+ }
+
+ updateCart();
+}
+
 
  const product = products.find(p => p.id === id);
  if(!product) return;
@@ -461,11 +484,123 @@ function toggleDelivery(){
  );
 }
 
+
 function submitOrder(){
 
- document.getElementById("message").textContent =
-  "Checkout is not connected yet. No order has been placed.";
+ const name = document.getElementById("name").value.trim();
+ const customerPhone = document.getElementById("phone").value.trim();
+ const fulfilment = document.getElementById("fulfilment").value;
+ const town = document.getElementById("town").value.trim();
+ const address = document.getElementById("address").value.trim();
+ const note = document.getElementById("note").value.trim();
+ const messageBox = document.getElementById("message");
+
+ if(!name || !customerPhone){
+  messageBox.textContent = "Please enter your name and phone number.";
+  return;
+ }
+
+ if(fulfilment === "delivery" && (!town || !address)){
+  messageBox.textContent = "Please enter your town and delivery address.";
+  return;
+ }
+
+ const sellers = {};
+
+ cart.forEach(item => {
+  const phone = (item.sellerPhone || "").replace(/\D/g,"");
+
+  if(!phone) return;
+
+  let whatsapp = phone;
+
+  if(whatsapp.startsWith("0")){
+   whatsapp = "263" + whatsapp.substring(1);
+  }else if(whatsapp.startsWith("00")){
+   whatsapp = whatsapp.substring(2);
+  }
+
+  if(!sellers[whatsapp]){
+   sellers[whatsapp] = [];
+  }
+
+  sellers[whatsapp].push(item);
+ });
+
+ messageBox.innerHTML = "";
+
+ const sellerNumbers = Object.keys(sellers);
+
+ if(!sellerNumbers.length){
+  messageBox.textContent =
+   "No seller WhatsApp numbers were found. Please contact the sellers.";
+  return;
+ }
+
+ const heading = document.createElement("p");
+ heading.textContent =
+  "Your order is ready! Choose a seller to open WhatsApp:";
+ messageBox.appendChild(heading);
+
+ sellerNumbers.forEach((number,index) => {
+
+  const items = sellers[number];
+
+  const total = items.reduce(
+   (sum,item) => sum + item.price * item.qty,0
+  );
+
+  let message =
+   "HELLO! I would like to place an order from Study Hub Zim Store.\n\n";
+
+  message += "CUSTOMER DETAILS\n";
+  message += "Name: " + name + "\n";
+  message += "Phone: " + customerPhone + "\n";
+  message += "Fulfilment: " + fulfilment + "\n";
+
+  if(fulfilment === "delivery"){
+   message += "Town: " + town + "\n";
+   message += "Address: " + address + "\n";
+  }
+
+  message += "\nORDER DETAILS\n";
+
+  items.forEach(item => {
+   message += item.name + " x " + item.qty +
+    " = " + money(item.price * item.qty) + "\n";
+  });
+
+  message += "\nSeller subtotal: " + money(total);
+
+  if(note){
+   message += "\nAdditional notes: " + note;
+  }
+
+  message += "\n\nPlease contact me to arrange payment and collection/delivery.";
+
+  const link = document.createElement("a");
+  link.href =
+   "https://wa.me/" + number + "?text=" +
+   encodeURIComponent(message);
+
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Contact Seller " + (index + 1) + " on WhatsApp";
+
+  link.style.display = "block";
+  link.style.background = "#168b50";
+  link.style.color = "white";
+  link.style.padding = "14px";
+  link.style.margin = "12px 0";
+  link.style.borderRadius = "8px";
+  link.style.textAlign = "center";
+  link.style.textDecoration = "none";
+  link.style.fontWeight = "bold";
+
+  messageBox.appendChild(link);
+ });
 }
+
 
 updateCart();
 loadStore();
