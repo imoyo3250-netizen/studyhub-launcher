@@ -2890,6 +2890,144 @@ function renderStoreOrders(){
 
 $("storeOrderSearch").addEventListener("input",renderStoreOrders);
 $("storeOrderFilter").addEventListener("change",renderStoreOrders);
+ 
+/* STORE SALES AND REVENUE REPORT */
+
+let storeSalesCache = [];
+
+function isStoreOrderPaid(order){
+ const payment=String(order.payment_status||"").trim().toLowerCase();
+ return payment==="paid" || payment==="confirmed";
+}
+
+function isStoreOrderCancelled(order){
+ const status=String(order.order_status||"").trim().toLowerCase();
+ return status==="cancelled" || status==="canceled";
+}
+
+function storeMoney(value){
+ return "$"+Number(value||0).toFixed(2);
+}
+
+async function loadStoreSales(){
+
+ const status=$("storeSalesStatus");
+ status.className="status";
+ status.textContent="Loading sales report...";
+
+ try{
+
+  const {data,error}=await db
+   .from("studyhub_store_orders")
+   .select("id,customer_id,order_number,total_amount,order_status,payment_status,created_at,payment_method")
+   .order("created_at",{ascending:false});
+
+  if(error) throw error;
+
+  storeSalesCache=data||[];
+  renderStoreSales();
+
+  status.className="status ok";
+  status.textContent="Sales report loaded successfully.";
+
+ }catch(error){
+
+  console.error("Store sales report error:",error);
+  status.className="status error";
+  status.textContent="Could not load sales report: "+error.message;
+
+ }
+}
+
+function renderStoreSales(){
+
+ const period=$("storeSalesPeriod").value;
+ const now=Date.now();
+
+ let orders=storeSalesCache;
+
+ if(period!=="all"){
+  const days=Number(period);
+  const cutoff=now-(days*24*60*60*1000);
+
+  orders=orders.filter(order=>
+   order.created_at &&
+   new Date(order.created_at).getTime()>=cutoff
+  );
+ }
+
+ const paidOrders=orders.filter(order=>
+  isStoreOrderPaid(order) &&
+  !isStoreOrderCancelled(order)
+ );
+
+ const pendingOrders=orders.filter(order=>
+  !isStoreOrderPaid(order) &&
+  !isStoreOrderCancelled(order)
+ );
+
+ const revenue=paidOrders.reduce((sum,order)=>
+  sum+Number(order.total_amount||0),0
+ );
+
+ const pending= pendingOrders.reduce((sum,order)=>
+  sum+Number(order.total_amount||0),0
+ );
+
+ $("storeRevenueTotal").textContent=storeMoney(revenue);
+ $("storeRevenuePending").textContent=storeMoney(pending);
+ $("storeRevenuePaidCount").textContent=paidOrders.length;
+ $("storeRevenueOrderCount").textContent=orders.length;
+
+ const body=$("storeSalesTable");
+ body.replaceChildren();
+
+ if(!orders.length){
+  const row=document.createElement("tr");
+  const cell=document.createElement("td");
+  cell.colSpan=5;
+  cell.textContent="No orders found for this reporting period.";
+  row.appendChild(cell);
+  body.appendChild(row);
+  return;
+ }
+
+ orders.forEach(order=>{
+
+  const row=document.createElement("tr");
+
+  const dateCell=document.createElement("td");
+  dateCell.textContent=order.created_at
+   ?new Date(order.created_at).toLocaleDateString()
+   :"Unknown";
+
+  const orderCell=document.createElement("td");
+  orderCell.textContent="#"+(order.order_number||"Unknown");
+
+  const amountCell=document.createElement("td");
+  amountCell.textContent=storeMoney(order.total_amount);
+
+  const paymentCell=document.createElement("td");
+  paymentCell.textContent=order.payment_status||"Unknown";
+
+  const statusCell=document.createElement("td");
+  statusCell.textContent=order.order_status||"Unknown";
+
+  row.append(
+   dateCell,
+   orderCell,
+   amountCell,
+   paymentCell,
+   statusCell
+  );
+
+  body.appendChild(row);
+ });
+}
+
+$("storeSalesPeriod").addEventListener("change",renderStoreSales);
+$("storeSalesRefresh").addEventListener("click",loadStoreSales);
+
 init();
 </script>
 
