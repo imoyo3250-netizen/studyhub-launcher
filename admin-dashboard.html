@@ -1772,6 +1772,65 @@ async function saveSubscriptionAreas() {
   }
 }
 
+async function loadTransactionLogs() {
+  const status = $("transactionLogsStatus");
+  const tbody = $("transactionLogsBody");
+
+  status.textContent = "Loading transaction records...";
+  tbody.replaceChildren();
+
+  try {
+    const data = await subscriptionAdminRequest("get_payments");
+    const payments = data.payments || [];
+
+    if (payments.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="7">No transactions found.</td></tr>';
+
+      status.textContent = "No payment records found.";
+      return;
+    }
+
+    payments.forEach(payment => {
+      const tr = document.createElement("tr");
+
+      const values = [
+        payment.email || payment.account_type || "Unknown",
+        payment.reference || "",
+        `${payment.currency || "USD"} ${payment.amount}`,
+        payment.status || "Unknown",
+        payment.paynow_reference || "—",
+        payment.created_at
+          ? new Date(payment.created_at).toLocaleString()
+          : "—",
+        payment.verified_at
+          ? new Date(payment.verified_at).toLocaleString()
+          : "—"
+      ];
+
+      values.forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "10px";
+        td.style.borderBottom = "1px solid #ccc";
+        tr.appendChild(td);
+      });
+
+      tbody.appendChild(tr);
+    });
+
+    status.textContent =
+      `Loaded ${payments.length} transaction records.`;
+
+  } catch (error) {
+    status.textContent =
+      "Could not load transactions: " + error.message;
+
+    tbody.innerHTML =
+      '<tr><td colspan="7">Unable to load transactions.</td></tr>';
+  }
+}
+
 async function init(){
  await verifyAdminAccess();
 }
