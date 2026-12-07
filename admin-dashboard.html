@@ -2375,6 +2375,179 @@ $("storeProductForm").addEventListener("submit",async function(e){
  this.reset();
  await loadStoreCategories();
 });
+ /* STORE CATEGORY MANAGEMENT */
+
+let storeManageCategoriesCache = [];
+
+function setStoreCategoriesStatus(message,type=""){
+ const status=$("storeCategoriesStatus");
+ status.className=type==="error"?"status error":type==="ok"?"status ok":"status";
+ status.textContent=message;
+}
+
+async function loadManageStoreCategories(){
+ const body=$("storeCategoriesTable");
+ body.replaceChildren();
+
+ const {data,error}=await db
+  .from("studyhub_store_categories")
+  .select("id,name")
+  .order("name");
+
+ if(error){
+  setStoreCategoriesStatus(error.message,"error");
+  return;
+ }
+
+ storeManageCategoriesCache=data||[];
+ renderManageStoreCategories();
+
+ setStoreCategoriesStatus(
+  "Loaded "+storeManageCategoriesCache.length+" categories.",
+  "ok"
+ );
+}
+
+function renderManageStoreCategories(){
+ const body=$("storeCategoriesTable");
+ body.replaceChildren();
+
+ if(!storeManageCategoriesCache.length){
+  body.innerHTML='<tr><td colspan="2">No categories yet.</td></tr>';
+  return;
+ }
+
+ storeManageCategoriesCache.forEach(category=>{
+  const row=document.createElement("tr");
+  const name=document.createElement("td");
+  name.textContent=category.name;
+
+  const actions=document.createElement("td");
+
+  const rename=document.createElement("button");
+  rename.textContent="Rename";
+  rename.className="store-publish";
+  rename.onclick=()=>renameStoreCategory(category);
+
+  const del=document.createElement("button");
+  del.textContent="Delete";
+  del.className="store-publish";
+  del.onclick=()=>deleteStoreCategory(category);
+
+  actions.append(rename,del);
+  row.append(name,actions);
+  body.appendChild(row);
+ });
+}
+
+$("storeAddCategory").addEventListener("click",async()=>{
+ const input=$("storeNewCategory");
+ const name=input.value.trim();
+
+ if(!name){
+  setStoreCategoriesStatus("Enter a category name.","error");
+  return;
+ }
+
+ if(storeManageCategoriesCache.some(
+  c=>c.name.toLowerCase()===name.toLowerCase()
+ )){
+  setStoreCategoriesStatus("Category already exists.","error");
+  return;
+ }
+
+ try{
+  const {error}=await db
+   .from("studyhub_store_categories")
+   .insert({name});
+
+  if(error)throw error;
+
+  input.value="";
+  await loadManageStoreCategories();
+  await loadStoreCategories();
+
+  setStoreCategoriesStatus("Category added successfully.","ok");
+
+ }catch(error){
+  setStoreCategoriesStatus(error.message,"error");
+ }
+});
+
+async function renameStoreCategory(category){
+ const name=prompt("Enter new category name:",category.name);
+
+ if(name===null)return;
+
+ const clean=name.trim();
+
+ if(!clean){
+  setStoreCategoriesStatus("Name cannot be empty.","error");
+  return;
+ }
+
+ if(storeManageCategoriesCache.some(
+  c=>c.id!==category.id &&
+  c.name.toLowerCase()===clean.toLowerCase()
+ )){
+  setStoreCategoriesStatus("Category already exists.","error");
+  return;
+ }
+
+ try{
+  const {error}=await db
+   .from("studyhub_store_categories")
+   .update({name:clean})
+   .eq("id",category.id);
+
+  if(error)throw error;
+
+  await loadManageStoreCategories();
+  await loadStoreCategories();
+
+  setStoreCategoriesStatus("Category renamed.","ok");
+
+ }catch(error){
+  setStoreCategoriesStatus(error.message,"error");
+ }
+}
+
+async function deleteStoreCategory(category){
+ if(!confirm("Delete "+category.name+"?"))return;
+
+ try{
+  const {data:products,error:checkError}=await db
+   .from("studyhub_store_products")
+   .select("id")
+   .eq("category_id",category.id)
+   .limit(1);
+
+  if(checkError)throw checkError;
+
+  if(products && products.length){
+   setStoreCategoriesStatus(
+    "Cannot delete: category still contains products.",
+    "error"
+   );
+   return;
+  }
+
+  const {error}=await db
+   .from("studyhub_store_categories")
+   .delete()
+   .eq("id",category.id);
+
+  if(error)throw error;
+
+  await loadManageStoreCategories();
+  await loadStoreCategories();
+
+  setStoreCategoriesStatus("Category deleted.","ok");
+
+ }catch(error){
+  setStoreCategoriesStatus(error.message,"error");
+ }
+  }
 /* STORE PRODUCT MANAGEMENT */
 
 let storeProductsCache = [];
