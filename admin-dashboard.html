@@ -2355,6 +2355,7 @@ $("storeProductForm").addEventListener("submit",async function(e){
  const town=$("storeProductTown").value.trim();
  const shopName=$("storeShopName").value.trim();
  const shopAddress=$("storeShopAddress").value.trim();
+ const googleMapsUrl=$("storeMapLink").value.trim();
  const sellerPhone=$("storeSellerPhone").value.trim();
  const latitude=$("storeLatitude").value;
  const longitude=$("storeLongitude").value;
@@ -2449,6 +2450,7 @@ $("storeProductForm").addEventListener("submit",async function(e){
   shop_name:shopName||null,
   seller_phone:sellerPhone,
   shop_address:shopAddress||null,
+  const googleMapsUrl=$("storeMapLink").value.trim();
   latitude:lat,
   longitude:lng,
   delivery_available:delivery,
