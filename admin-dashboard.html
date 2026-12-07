@@ -907,6 +907,77 @@ button{cursor:pointer}
 
  </div>
 </div>
+ 
+<!-- SUPPORT US ADMIN MANAGEMENT -->
+<div id="supportAdminPanel" class="store-panel" style="display:none">
+
+  <div class="store-form-header">
+    <div>
+      <span class="store-eyebrow">SUPPORT US MANAGEMENT</span>
+      <h2 id="supportAdminTitle">Support Management</h2>
+      <p>Manage community reviews, submitted materials and supporter recognition.</p>
+    </div>
+    <span class="store-step-count">ADMIN</span>
+  </div>
+
+  <div class="actions">
+    <button class="action" onclick="loadSupportMaterials()">📄 Submitted Materials</button>
+    <button class="action" onclick="loadSupportReviews()">⭐ Community Reviews</button>
+    <button class="action" onclick="loadSupportersAdmin()">❤️ Supporter Recognition</button>
+    <button class="action" onclick="loadSupportSettingsAdmin()">⚙️ Page Settings</button>
+  </div>
+
+  <div id="supportAdminStatus" class="status">Choose a management section.</div>
+
+  <!-- MATERIALS -->
+  <section id="supportMaterialsAdmin" style="display:none">
+    <h3>Submitted PDF Materials</h3>
+    <div id="supportMaterialsList">No materials loaded.</div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="supportReviewsAdmin" style="display:none">
+    <h3>Community Reviews</h3>
+    <div id="supportReviewsList">No reviews loaded.</div>
+  </section>
+
+  <!-- SUPPORTERS -->
+  <section id="supportersAdmin" style="display:none">
+    <h3>Manage Supporters</h3>
+
+    <input id="supporterId" type="hidden">
+
+    <label>Supporter name</label>
+    <input id="supporterNameInput" placeholder="Enter supporter name">
+
+    <label>Appreciation message</label>
+    <textarea id="supporterMessageInput" placeholder="Optional message"></textarea>
+
+    <button class="user-table-action" onclick="saveSupporterAdmin()">Save Supporter</button>
+    <button class="user-table-action" onclick="clearSupporterForm()">Clear</button>
+
+    <div id="supportersAdminList">No supporters loaded.</div>
+  </section>
+
+  <!-- PAGE SETTINGS -->
+  <section id="supportSettingsAdmin" style="display:none">
+    <h3>Support Page Messages</h3>
+
+    <label>Welcome title</label>
+    <input id="supportWelcomeTitle" placeholder="Welcome to Support Us">
+
+    <label>Welcome message</label>
+    <textarea id="supportWelcomeMessage"></textarea>
+
+    <label>Appreciation message</label>
+    <textarea id="supportAppreciationMessage"></textarea>
+
+    <button class="user-table-action" onclick="saveSupportSettingsAdmin()">Save Page Settings</button>
+  </section>
+
+</div>
+<!-- END SUPPORT US ADMIN MANAGEMENT -->
+
 
 <div id="workspaceStatus" class="status">Choose an action.</div>
 
