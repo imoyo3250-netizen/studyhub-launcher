@@ -224,6 +224,49 @@ async function loadProfile(user){
   return;
  }
 
+  // Check subscription before showing student platform access.
+  if (role === "student" && selectedLevel) {
+    const areaKeys = {
+      "University": "university",
+      "A-Level": "alevel",
+      "O-Level": "olevel"
+    };
+
+    message("Checking your subscription...");
+
+    const { data: access, error: accessError } =
+      await db.functions.invoke("subscription-access", {
+        body: {
+          area_key: areaKeys[selectedLevel]
+        }
+      });
+
+    if (accessError || !access) {
+      message(
+        "We could not verify your subscription. Please try again.",
+        "error"
+      );
+      return;
+    }
+
+    if (!access.allowed) {
+      if (access.paymentRequired) {
+        message(
+          "Subscription required. Please pay " +
+          access.currency + " " + access.amount +
+          " to access this section.",
+          "error"
+        );
+      } else {
+        message(
+          access.reason || "Access to this section is restricted.",
+          "error"
+        );
+      }
+      return;
+    }
+  }
+
  showDashboard(user.email,profile);
 }
 
