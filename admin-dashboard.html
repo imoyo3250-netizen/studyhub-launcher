@@ -2751,7 +2751,19 @@ function renderStoreProducts(){
   statusCell.textContent=p.listing_status||"Unknown";
 
   const actionCell=document.createElement("td");
-  actionCell.textContent="Coming next";
+
+const deleteBtn=document.createElement("button");
+deleteBtn.textContent="Delete";
+deleteBtn.style.background="#dc2626";
+deleteBtn.style.color="#ffffff";
+deleteBtn.style.border="none";
+deleteBtn.style.padding="7px 12px";
+deleteBtn.style.borderRadius="6px";
+deleteBtn.style.cursor="pointer";
+
+deleteBtn.onclick=()=>deleteStoreProduct(p.id,p.name);
+
+actionCell.appendChild(deleteBtn);
 
   row.append(productCell,categoryCell,priceCell,
    stockCell,statusCell,actionCell);
