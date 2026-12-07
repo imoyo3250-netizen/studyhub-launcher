@@ -295,6 +295,19 @@ function renderProducts(){
 
   const description = document.createElement("p");
   description.textContent = p.description || "";
+  const sellerPhone = document.createElement("p");
+sellerPhone.style.padding = "0 12px";
+
+if(p.seller_phone){
+ const phoneLink = document.createElement("a");
+ phoneLink.href = "tel:" + p.seller_phone;
+ phoneLink.textContent = "📞 Contact seller: " + p.seller_phone;
+ phoneLink.style.color = "#55caff";
+ phoneLink.style.textDecoration = "none";
+ sellerPhone.appendChild(phoneLink);
+}else{
+ sellerPhone.textContent = "Seller contact unavailable";
+}
 
   const add = document.createElement("button");
   add.textContent = "Add to Cart";
