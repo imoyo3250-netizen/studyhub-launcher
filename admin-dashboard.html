@@ -1040,6 +1040,41 @@ button{cursor:pointer}
 </div>
 <!-- END SUBSCRIPTION ADMIN PANEL -->
 
+<!-- PAYNOW / ECOCASH INTEGRATION PANEL -->
+<div id="ecocashAdminPanel" class="store-panel" style="display:none">
+
+  <div class="store-form-header">
+    <div>
+      <span class="store-eyebrow">PAYMENT GATEWAY</span>
+      <h2>EcoCash Integration</h2>
+      <p>Study Hub Zim subscription payment configuration.</p>
+    </div>
+    <span class="store-step-count">PAYNOW</span>
+  </div>
+
+  <h3>Integration Details</h3>
+
+  <p><strong>Provider:</strong> Paynow Zimbabwe</p>
+  <p><strong>Integration ID:</strong> 28676</p>
+  <p><strong>Environment:</strong> Testing mode</p>
+  <p><strong>Payment method:</strong> EcoCash USD</p>
+
+  <hr>
+
+  <h3>Security</h3>
+  <p>Your Integration Key is stored in Supabase Edge Function secrets. It must never be displayed or stored in this dashboard.</p>
+
+  <div class="status">
+    Payment functions deployed: paynow-create and paynow-result.
+  </div>
+
+  <div id="ecocashAdminStatus" class="status">
+    Testing mode is enabled. No live payment has been initiated from this panel.
+  </div>
+
+</div>
+<!-- END PAYNOW / ECOCASH PANEL -->
+
 <div id="workspaceStatus" class="status">Choose an action.</div>
 
 </section>
@@ -1860,6 +1895,7 @@ function openWorkspace(k){
  "storeSalesPanel",
  "supportAdminPanel",
  "subscriptionAdminPanel",
+ "ecocashAdminPanel",
  "supportMaterialsAdmin",
  "supportReviewsAdmin",
  "supportersAdmin",
@@ -1915,6 +1951,7 @@ function actionNotice(k,i){
  "storeSalesPanel",
  "supportAdminPanel",
  "subscriptionAdminPanel",
+  "ecocashAdminPanel",
  "supportMaterialsAdmin",
  "supportReviewsAdmin",
  "supportersAdmin",
@@ -1923,9 +1960,14 @@ function actionNotice(k,i){
  const panel=$(id);
  if(panel) panel.style.display="none";
 });
-if(k==="payments"){
+if(k==="payments" && action==="Enable Paid Subscriptions"){
   $("subscriptionAdminPanel").style.display="block";
   loadSubscriptionSettings();
+  return;
+}
+
+if(k==="payments" && action==="EcoCash Integration"){
+  $("ecocashAdminPanel").style.display="block";
   return;
 }
  if(k==="support"){
