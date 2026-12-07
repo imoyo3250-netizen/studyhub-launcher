@@ -2450,7 +2450,9 @@ $("storeProductForm").addEventListener("submit",async function(e){
   shop_name:shopName||null,
   seller_phone:sellerPhone,
   shop_address:shopAddress||null,
-  const googleMapsUrl=$("storeMapLink").value.trim();
+  
+google_maps_url:googleMapsUrl||null,
+
   latitude:lat,
   longitude:lng,
   delivery_available:delivery,
