@@ -2424,6 +2424,133 @@ function renderStoreProducts(){
 
 $("storeManageSearch").addEventListener("input",renderStoreProducts);
 $("storeManageStatusFilter").addEventListener("change",renderStoreProducts);
+ /* STORE ORDERS MANAGEMENT */
+
+let storeOrdersCache = [];
+
+async function loadStoreOrders(){
+
+ const status=$("storeOrdersStatus");
+ status.className="status";
+ status.textContent="Loading customer orders...";
+
+ try{
+
+  const {data,error}=await db
+   .from("studyhub_store_orders")
+   .select("id,customer_id,order_number,total_amount,order_status,payment_status,created_at,payment_method")
+   .order("created_at",{ascending:false});
+
+  if(error) throw error;
+
+  storeOrdersCache=data||[];
+
+  const filter=$("storeOrderFilter");
+  const current=filter.value;
+  const statuses=[...new Set(
+   storeOrdersCache.map(o=>o.order_status).filter(Boolean)
+  )];
+
+  filter.replaceChildren();
+
+  const all=document.createElement("option");
+  all.value="";
+  all.textContent="All orders";
+  filter.appendChild(all);
+
+  statuses.forEach(value=>{
+   const option=document.createElement("option");
+   option.value=value;
+   option.textContent=value;
+   filter.appendChild(option);
+  });
+
+  filter.value=statuses.includes(current)?current:"";
+
+  renderStoreOrders();
+
+  status.className="status ok";
+  status.textContent="Loaded "+storeOrdersCache.length+" orders.";
+
+ }catch(error){
+
+  console.error(error);
+  status.className="status error";
+  status.textContent="Could not load orders: "+error.message;
+
+ }
+}
+
+function renderStoreOrders(){
+
+ const search=$("storeOrderSearch").value.trim().toLowerCase();
+ const filter=$("storeOrderFilter").value;
+
+ const filtered=storeOrdersCache.filter(order=>{
+
+  const matchesSearch=
+   String(order.order_number||"").toLowerCase().includes(search)||
+   String(order.customer_id||"").toLowerCase().includes(search);
+
+  const matchesStatus=!filter||order.order_status===filter;
+
+  return matchesSearch&&matchesStatus;
+ });
+
+ const body=$("storeOrdersTable");
+ body.replaceChildren();
+
+ if(!filtered.length){
+  const row=document.createElement("tr");
+  const cell=document.createElement("td");
+  cell.colSpan=6;
+  cell.textContent="No matching orders found.";
+  row.appendChild(cell);
+  body.appendChild(row);
+  return;
+ }
+
+ filtered.forEach(order=>{
+
+  const row=document.createElement("tr");
+
+  const orderCell=document.createElement("td");
+  orderCell.textContent="#"+order.order_number;
+
+  const customerCell=document.createElement("td");
+  customerCell.textContent=order.customer_id||"Unknown";
+
+  const amountCell=document.createElement("td");
+  amountCell.textContent="$"+Number(order.total_amount||0).toFixed(2);
+
+  const paymentCell=document.createElement("td");
+  paymentCell.textContent=
+   (order.payment_method||"Not specified")+" — "+
+   (order.payment_status||"Unknown");
+
+  const statusCell=document.createElement("td");
+  statusCell.textContent=order.order_status||"Unknown";
+
+  const dateCell=document.createElement("td");
+  dateCell.textContent=order.created_at
+   ?new Date(order.created_at).toLocaleString()
+   :"Unknown";
+
+  row.append(
+   orderCell,
+   customerCell,
+   amountCell,
+   paymentCell,
+   statusCell,
+   dateCell
+  );
+
+  body.appendChild(row);
+ });
+}
+
+$("storeOrderSearch").addEventListener("input",renderStoreOrders);
+$("storeOrderFilter").addEventListener("change",renderStoreOrders);
 init();
 </script>
 
