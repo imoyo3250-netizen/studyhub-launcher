@@ -4,100 +4,275 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study Hub Zim Store</title>
+<meta name="theme-color" content="#03070d">
+<title>MedStudy Hub Store</title>
 
 <style>
+:root{
+ --bg:#03070d;
+ --panel:#0a1726;
+ --line:#1d3853;
+ --blue:#087dff;
+ --cyan:#55caff;
+}
 *{box-sizing:border-box}
 body{
  margin:0;
- background:#020812;
- color:white;
+ background:var(--bg);
+ color:#f7fbff;
  font-family:Arial,sans-serif;
 }
 header{
- background:#071727;
- padding:16px;
+ position:sticky;
+ top:0;
+ z-index:20;
+ background:rgba(3,10,19,.97);
+ padding:13px 16px;
  display:flex;
  justify-content:space-between;
  align-items:center;
- border-bottom:1px solid #23435e;
+ gap:10px;
+ border-bottom:1px solid var(--line);
 }
-header a{color:#42caff;text-decoration:none}
+header a{
+ color:var(--cyan);
+ text-decoration:none;
+ font-weight:bold;
+ white-space:nowrap;
+}
+header h3{
+ margin:0;
+ font-size:18px;
+ text-align:center;
+}
 button{
- background:#087dff;
+ background:var(--blue);
  color:white;
  border:0;
- padding:11px;
- border-radius:8px;
+ padding:12px 15px;
+ border-radius:10px;
  font-weight:bold;
  cursor:pointer;
 }
-main{max-width:1100px;margin:auto;padding:20px}
+main{
+ max-width:1180px;
+ margin:auto;
+ padding:18px;
+}
+.hero{
+ padding:24px 18px;
+ margin-bottom:18px;
+ border:1px solid var(--line);
+ border-radius:18px;
+ background:linear-gradient(135deg,#0d2742,#071321 70%);
+}
+.hero h1{
+ margin:0 0 8px;
+ font-size:clamp(25px,5vw,36px);
+}
+.hero p{
+ margin:0;
+ color:#c2d5e6;
+}
+.search-wrap{
+ display:grid;
+ gap:10px;
+ margin:16px 0;
+}
 input,select,textarea{
  width:100%;
- padding:12px;
- margin:8px 0;
- background:#102333;
+ padding:13px;
+ margin:0;
+ background:#081827;
  color:white;
- border:1px solid #34536c;
- border-radius:8px;
+ border:1px solid #294965;
+ border-radius:10px;
+ font:inherit;
+}
+input::placeholder,textarea::placeholder{
+ color:#9bb0c2;
+}
+select option{
+ background:#081827;
+ color:white;
+}
+#status{
+ padding:14px;
+ background:#0a1a2a;
+ border:1px solid var(--line);
+ border-radius:10px;
+ margin:12px 0;
+ color:#c4d9ea;
+}
+.section-title{
+ margin:20px 0 12px;
+}
+.section-title h2{
+ font-size:21px;
+ margin:0;
 }
 #products{
  display:grid;
- grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
  gap:16px;
 }
 .product{
- background:#102333;
- border:1px solid #29445b;
- border-radius:12px;
+ background:linear-gradient(180deg,#0d1d2e,#081421);
+ border:1px solid #1e3a55;
+ border-radius:16px;
  overflow:hidden;
- padding-bottom:14px;
+ display:flex;
+ flex-direction:column;
+ min-width:0;
+ box-shadow:0 8px 24px rgba(0,0,0,.18);
 }
+
+/* Show the complete product image without cropping */
 .product img{
  width:100%;
  height:auto;
- max-height:300px;
+ max-height:none;
  object-fit:contain;
  display:block;
- margin:auto;
+ background:#fff;
 }
-.product h3,.product p{padding:0 12px}
-.price{
- color:#55caff;
- font-weight:bold;
+.product-body{
+ padding:14px;
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+ flex:1;
+}
+.product h3{
+ margin:0;
  font-size:18px;
+ line-height:1.3;
 }
-.product button{
- margin:0 12px;
- width:calc(100% - 24px);
+.product-description{
+ margin:0;
+ color:#c1d1df;
+ line-height:1.45;
+ overflow-wrap:anywhere;
+}
+.price{
+ color:var(--cyan);
+ font-weight:800;
+ font-size:21px;
+}
+.product-meta{
+ display:grid;
+ gap:8px;
+ padding-top:10px;
+ border-top:1px solid #1b354c;
+}
+.meta-line{
+ display:flex;
+ gap:8px;
+ align-items:flex-start;
+ color:#d8e6f2;
+ font-size:13px;
+ line-height:1.45;
+ overflow-wrap:anywhere;
+}
+.meta-icon{
+ flex:0 0 18px;
+}
+.product-meta a{
+ color:#75caff;
+ text-decoration:none;
+ overflow-wrap:anywhere;
+}
+.product-actions{
+ margin-top:auto;
+ padding-top:6px;
+}
+.product-actions button{
+ width:100%;
+ font-size:15px;
 }
 #cart,#checkout{
- margin-top:25px;
- background:#102333;
+ margin-top:24px;
+ background:var(--panel);
+ border:1px solid var(--line);
  padding:18px;
- border-radius:12px;
+ border-radius:16px;
+}
+#cart h2,#checkout h2{
+ margin-top:0;
 }
 .cart-item{
  display:flex;
  justify-content:space-between;
+ align-items:center;
  gap:10px;
  padding:12px 0;
- border-bottom:1px solid #34536c;
+ border-bottom:1px solid #29445b;
 }
-.cart-item button{padding:6px 12px}
+.cart-item-name{
+ min-width:0;
+ overflow-wrap:anywhere;
+}
+.cart-controls{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ flex-shrink:0;
+}
+.cart-controls button{
+ padding:7px 12px;
+}
 .total{
  font-size:20px;
  font-weight:bold;
  margin:18px 0;
+ color:#fff;
 }
-.hidden{display:none}
-.status{
+.hidden{
+ display:none!important;
+}
+#checkout>p{
+ color:#b9ccdc;
+ line-height:1.45;
+}
+#checkout input,#checkout select,#checkout textarea{
+ margin:7px 0;
+}
+#checkout button{
+ width:100%;
+ background:#168b50;
+ font-size:16px;
+ padding:15px;
+}
+#message{
+ overflow-wrap:anywhere;
+ line-height:1.5;
+}
+#message a{
+ display:block;
+ background:#168b50;
+ color:white;
  padding:14px;
- background:#102333;
- border-radius:8px;
  margin:12px 0;
- color:#b8d7ed;
+ border-radius:10px;
+ text-align:center;
+ text-decoration:none;
+ font-weight:bold;
+}
+.small-note{
+ font-size:12px;
+ color:#9fb4c7;
+}
+@media(min-width:700px){
+ .search-wrap{
+  grid-template-columns:1fr 230px;
+ }
+}
+@media(max-width:420px){
+ main{padding:12px}
+ .product-body{padding:11px}
+ .product h3{font-size:16px}
+ .price{font-size:19px}
+ header h3{font-size:15px}
 }
 </style>
 </head>
@@ -105,80 +280,117 @@ input,select,textarea{
 <body>
 
 <header>
-<a href="./index.html">← Home</a>
-<h3>Study Hub Zim Store</h3>
-<button onclick="showCart()">
-Cart (<span id="count">0</span>)
-</button>
+ <a href="./index.html">← Home</a>
+ <h3>MedStudy Hub Store</h3>
+ <button type="button" onclick="showCart()">
+  Cart (<span id="count">0</span>)
+ </button>
 </header>
 
 <main>
 
-<h1>Welcome to Our Store</h1>
-<p>Browse products available at Study Hub Zim.</p>
+<section class="hero">
+ <h1>MedStudy Hub Store</h1>
+ <p>Buy • Sell • Exchange • Campus Deals</p>
+</section>
 
-<input
- id="search"
- placeholder="Search products..."
- oninput="renderProducts()"
->
+<div class="search-wrap">
+ <input
+  id="search"
+  placeholder="Search products, books, electronics..."
+  oninput="renderProducts()"
+ >
 
-<select id="category" onchange="renderProducts()">
-<option value="">All Categories</option>
-</select>
+ <select id="category" onchange="renderProducts()">
+  <option value="">All Categories</option>
+ </select>
+</div>
 
-<div id="status" class="status">
-Loading products...
+<div id="status">Loading products...</div>
+
+<div class="section-title">
+ <h2>Explore Products</h2>
 </div>
 
 <div id="products"></div>
 
 <section id="cart" class="hidden">
 
-<h2>My Shopping Cart</h2>
+ <h2>My Shopping Cart</h2>
 
-<div id="cartItems"></div>
+ <div id="cartItems"></div>
 
-<div class="total">
-Total: <span id="total">US$0.00</span>
-</div>
+ <div class="total">
+  Total: <span id="total">US$0.00</span>
+ </div>
 
-<button onclick="checkout()">
-Proceed to Checkout
-</button>
+ <button type="button" onclick="checkout()">
+  Proceed to Checkout
+ </button>
 
 </section>
 
 <section id="checkout" class="hidden">
 
-<h2>Customer Details</h2>
+ <h2>Checkout</h2>
 
-<input id="name" placeholder="Full name" required>
+ <p>
+  Enter your details, then contact each seller through WhatsApp.
+ </p>
 
-<input id="phone" placeholder="Phone number" required>
+ <input id="name" placeholder="Full name" required>
 
-<input id="email" placeholder="Email (optional)">
+ <input
+  id="phone"
+  placeholder="Your phone number"
+  type="tel"
+  required
+ >
 
-<select id="fulfilment" onchange="toggleDelivery()">
-<option value="collection">Collection</option>
-<option value="delivery">Delivery</option>
-</select>
+ <input
+  id="email"
+  placeholder="Email (optional)"
+  type="email"
+ >
 
-<input id="town" class="hidden" placeholder="Town">
+ <select id="fulfilment" onchange="toggleDelivery()">
+  <option value="collection">Collection from seller</option>
+  <option value="delivery">Delivery to my address</option>
+ </select>
 
-<input id="address" class="hidden" placeholder="Delivery address">
+ <input
+  id="town"
+  class="hidden"
+  placeholder="Town / City"
+ >
 
-<textarea id="note" placeholder="Additional notes"></textarea>
+ <input
+  id="address"
+  class="hidden"
+  placeholder="Full delivery address"
+ >
 
-<div class="total">
-Order total: <span id="checkoutTotal">US$0.00</span>
-</div>
+ <textarea
+  id="note"
+  placeholder="Additional notes (optional)"
+  rows="3"
+ ></textarea>
 
-<button onclick="submitOrder()">
- Continue to WhatsApp
-</button>
+ <div class="total">
+  Order total:
+  <span id="checkoutTotal">US$0.00</span>
+ </div>
 
-<p id="message"></p>
+ <button type="button" onclick="submitOrder()">
+  Continue to WhatsApp
+ </button>
+
+ <p id="message"></p>
+
+ <p class="small-note">
+  WhatsApp opens with your order prepared.
+  Press Send in WhatsApp to place the order.
+ </p>
 
 </section>
 
@@ -197,81 +409,112 @@ let products = [];
 let categories = [];
 let cart = [];
 
-try {
+try{
  cart = JSON.parse(
   localStorage.getItem("studyhub_cart") || "[]"
  );
-} catch(e) {
- cart = [];
+ if(!Array.isArray(cart)) cart=[];
+}catch(e){
+ cart=[];
 }
 
 function money(n){
  return "US$" + Number(n || 0).toFixed(2);
 }
 
+/* LOAD PRODUCTS AND CATEGORIES */
+
 async function loadStore(){
 
- const p = await db
-  .from("studyhub_store_products")
-  .select("*")
-  .eq("listing_status","active");
+ const status = document.getElementById("status");
 
- const c = await db
-  .from("studyhub_store_categories")
-  .select("*");
+ try{
 
- if(p.error){
-  document.getElementById("status").textContent =
-   "Product error: " + p.error.message;
-  return;
+  const [p,c] = await Promise.all([
+
+   db
+    .from("studyhub_store_products")
+    .select("*")
+    .eq("listing_status","active"),
+
+   db
+    .from("studyhub_store_categories")
+    .select("*")
+
+  ]);
+
+  if(p.error){
+   throw new Error("Product error: " + p.error.message);
+  }
+
+  if(c.error){
+   throw new Error("Category error: " + c.error.message);
+  }
+
+  products = p.data || [];
+  categories = c.data || [];
+
+  const select = document.getElementById("category");
+
+  categories.forEach(x=>{
+
+   const option = document.createElement("option");
+
+   option.value = x.id;
+
+   option.textContent =
+    x.name || x.category_name || "Category";
+
+   select.appendChild(option);
+
+  });
+
+  status.textContent =
+   products.length + " products available.";
+
+  renderProducts();
+
+ }catch(error){
+
+  status.textContent =
+   error.message || "Could not load products. Please refresh.";
+
  }
 
- if(c.error){
-  document.getElementById("status").textContent =
-   "Category error: " + c.error.message;
-  return;
- }
-
- products = p.data || [];
- categories = c.data || [];
-
- const select = document.getElementById("category");
-
- categories.forEach(x => {
-  let option = document.createElement("option");
-  option.value = x.id;
-  option.textContent = x.name || x.category_name || "Category";
-  select.appendChild(option);
- });
-
- document.getElementById("status").textContent =
-  products.length + " products available.";
-
- renderProducts();
 }
+
+/* DISPLAY PRODUCTS */
 
 function renderProducts(){
 
  const search = document
-  .getElementById("search").value.toLowerCase();
+  .getElementById("search")
+  .value.toLowerCase().trim();
 
  const category = document
   .getElementById("category").value;
 
- const filtered = products.filter(p => {
+ const filtered = products.filter(p=>{
 
   const matchesCategory =
    !category || p.category_id === category;
 
-  const matchesSearch =
-   !search ||
-   (p.name || "").toLowerCase().includes(search) ||
-   (p.description || "").toLowerCase().includes(search);
+  const searchable = [
+   p.name,
+   p.description,
+   p.shop_name,
+   p.shop_address,
+   p.location,
+   p.town
+  ].join(" ").toLowerCase();
 
-  return matchesCategory && matchesSearch;
+  return matchesCategory &&
+   (!search || searchable.includes(search));
+
  });
 
  const container = document.getElementById("products");
+
  container.innerHTML = "";
 
  if(!filtered.length){
@@ -279,133 +522,230 @@ function renderProducts(){
   return;
  }
 
- filtered.forEach(p => {
+ filtered.forEach(p=>{
 
-  const card = document.createElement("div");
+  const card = document.createElement("article");
   card.className = "product";
 
-  const img = document.createElement("img");
-  img.src = p.image_url || "";
-  img.alt = p.name || "Product";
-  img.onerror = () => img.style.display = "none";
+  if(p.image_url){
+
+   const img = document.createElement("img");
+
+   img.src = p.image_url;
+   img.alt = p.name || "Product";
+   img.loading = "lazy";
+
+   img.onerror = ()=>img.style.display="none";
+
+   card.appendChild(img);
+
+  }
+
+  const body = document.createElement("div");
+  body.className = "product-body";
 
   const title = document.createElement("h3");
   title.textContent = p.name || "Unnamed product";
 
-  const price = document.createElement("p");
+  const price = document.createElement("div");
   price.className = "price";
   price.textContent = money(p.price);
 
   const description = document.createElement("p");
-description.textContent = p.description || "";
+  description.className = "product-description";
+  description.textContent = p.description || "";
 
-const shopAddress = document.createElement("p");
-shopAddress.style.padding = "0 12px";
-shopAddress.textContent = p.shop_address
- ? "📍 Shop address: " + p.shop_address
- : "";
+  const meta = document.createElement("div");
+  meta.className = "product-meta";
 
-const mapLocation = document.createElement("p");
-mapLocation.style.padding = "0 12px";
+  function addLine(iconText,label,value,href){
 
-if(p.google_maps_url){
- const mapLink = document.createElement("a");
- mapLink.href = p.google_maps_url;
- mapLink.textContent = "🗺️ View shop on Google Maps";
- mapLink.target = "_blank";
- mapLink.rel = "noopener noreferrer";
- mapLink.style.color = "#55caff";
- mapLocation.appendChild(mapLink);
-}
+   if(!value) return;
 
-const sellerPhone = document.createElement("p");
-sellerPhone.style.padding = "0 12px";
+   const line = document.createElement("div");
+   line.className = "meta-line";
 
-if(p.seller_phone){
- const phoneLink = document.createElement("a");
- phoneLink.href = "tel:" + p.seller_phone;
- phoneLink.textContent = "📞 Contact seller: " + p.seller_phone;
- phoneLink.style.color = "#55caff";
- phoneLink.style.textDecoration = "none";
- sellerPhone.appendChild(phoneLink);
-}else{
- sellerPhone.textContent = "Seller contact unavailable";
-}
+   const icon = document.createElement("span");
+   icon.className = "meta-icon";
+   icon.textContent = iconText;
+
+   const content = document.createElement("span");
+
+   if(href){
+
+    const link = document.createElement("a");
+
+    link.href = href;
+    link.textContent = label + value;
+
+    if(href.startsWith("http")){
+     link.target = "_blank";
+     link.rel = "noopener noreferrer";
+    }
+
+    content.appendChild(link);
+
+   }else{
+
+    content.textContent = label + value;
+
+   }
+
+   line.append(icon,content);
+   meta.appendChild(line);
+
+  }
+
+  addLine("🏪","Seller / Shop: ",p.shop_name || "");
+
+  addLine(
+   "☎️",
+   "Phone: ",
+   p.seller_phone || "",
+   p.seller_phone ? "tel:" + p.seller_phone : null
+  );
+
+  addLine("📍","Physical address: ",p.shop_address || "");
+
+  addLine("🌍","Town / Location: ",p.town || p.location || "");
+
+  if(p.google_maps_url){
+
+   const line = document.createElement("div");
+   line.className = "meta-line";
+
+   const icon = document.createElement("span");
+   icon.className = "meta-icon";
+   icon.textContent = "🗺️";
+
+   const content = document.createElement("span");
+
+   const link = document.createElement("a");
+
+   link.href = p.google_maps_url;
+   link.target = "_blank";
+   link.rel = "noopener noreferrer";
+   link.textContent = "View shop on Google Maps";
+
+   content.appendChild(link);
+   line.append(icon,content);
+   meta.appendChild(line);
+
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "product-actions";
 
   const add = document.createElement("button");
-  add.textContent = "Add to Cart";
-  add.onclick = () => addToCart(p.id);
+  add.type = "button";
+  add.textContent = "＋ Add to Cart";
+  add.onclick = ()=>addToCart(p.id);
 
-  card.append(img,title,price,description,shopAddress,mapLocation,sellerPhone,add);
+  actions.appendChild(add);
+
+  body.append(title,price,description,meta,actions);
+
+  card.appendChild(body);
   container.appendChild(card);
 
  });
+
 }
 
+/* ADD TO CART */
 
 function addToCart(id){
 
- const product = products.find(p => p.id === id);
+ const product = products.find(p=>p.id===id);
+
  if(!product) return;
 
- const item = cart.find(x => x.id === id);
+ const item = cart.find(x=>x.id===id);
 
  if(item){
+
   item.qty++;
+
   item.sellerPhone = product.seller_phone || "";
- } else {
+
+ }else{
+
   cart.push({
+
    id:product.id,
    name:product.name,
    price:Number(product.price),
    qty:1,
-   sellerPhone:product.seller_phone || ""
+
+   sellerPhone:product.seller_phone || "",
+   shopName:product.shop_name || "",
+   shopAddress:product.shop_address || "",
+   location:product.town || product.location || "",
+   mapsUrl:product.google_maps_url || ""
+
   });
+
  }
 
  updateCart();
+
 }
 
+/* UPDATE CART */
 
 function updateCart(){
 
- localStorage.setItem(
-  "studyhub_cart",
-  JSON.stringify(cart)
- );
+ try{
+
+  localStorage.setItem(
+   "studyhub_cart",
+   JSON.stringify(cart)
+  );
+
+ }catch(e){}
 
  document.getElementById("count").textContent =
-  cart.reduce((s,x) => s + x.qty,0);
+  cart.reduce((sum,item)=>sum+Number(item.qty||0),0);
 
  const container = document.getElementById("cartItems");
+
  container.innerHTML = "";
 
- cart.forEach(x => {
+ cart.forEach(item=>{
 
   const row = document.createElement("div");
   row.className = "cart-item";
 
   const name = document.createElement("span");
-  name.textContent = x.name + " × " + x.qty;
+  name.className = "cart-item-name";
+
+  name.textContent =
+   item.name + " × " + item.qty +
+   " — " + money(item.price*item.qty);
 
   const controls = document.createElement("span");
+  controls.className = "cart-controls";
 
   const minus = document.createElement("button");
+  minus.type = "button";
   minus.textContent = "−";
-  minus.onclick = () => changeQty(x.id,-1);
+  minus.onclick = ()=>changeQty(item.id,-1);
 
   const plus = document.createElement("button");
+  plus.type = "button";
   plus.textContent = "+";
-  plus.onclick = () => changeQty(x.id,1);
+  plus.onclick = ()=>changeQty(item.id,1);
 
   controls.append(minus,plus);
+
   row.append(name,controls);
+
   container.appendChild(row);
 
  });
 
  const total = cart.reduce(
-  (s,x) => s + x.price*x.qty,0
+  (sum,item)=>sum+Number(item.price)*Number(item.qty),0
  );
 
  document.getElementById("total").textContent =
@@ -413,28 +753,42 @@ function updateCart(){
 
  document.getElementById("checkoutTotal").textContent =
   money(total);
+
 }
 
 function changeQty(id,amount){
 
- const item = cart.find(x => x.id === id);
+ const item = cart.find(x=>x.id===id);
+
  if(!item) return;
 
- item.qty += amount;
+ item.qty = Number(item.qty)+amount;
 
- if(item.qty <= 0){
-  cart = cart.filter(x => x.id !== id);
+ if(item.qty<=0){
+  cart = cart.filter(x=>x.id!==id);
  }
 
  updateCart();
+
 }
 
 function showCart(){
 
- document.getElementById("cart")
-  .classList.toggle("hidden");
+ const section = document.getElementById("cart");
+
+ section.classList.toggle("hidden");
 
  updateCart();
+
+ if(!section.classList.contains("hidden")){
+
+  section.scrollIntoView({
+   behavior:"smooth",
+   block:"start"
+  });
+
+ }
+
 }
 
 function checkout(){
@@ -444,11 +798,17 @@ function checkout(){
   return;
  }
 
- document.getElementById("checkout")
-  .classList.remove("hidden");
+ document.getElementById("cart").classList.remove("hidden");
 
- document.getElementById("checkoutTotal").textContent =
-  money(cart.reduce((s,x)=>s+x.price*x.qty,0));
+ document.getElementById("checkout").classList.remove("hidden");
+
+ updateCart();
+
+ document.getElementById("checkout").scrollIntoView({
+  behavior:"smooth",
+  block:"start"
+ });
+
 }
 
 function toggleDelivery(){
@@ -463,49 +823,98 @@ function toggleDelivery(){
  document.getElementById("address").classList.toggle(
   "hidden",!delivery
  );
+
 }
 
+/* ZIMBABWE WHATSAPP NUMBER FORMAT */
+
+function normaliseZimbabweNumber(value){
+
+ let digits = String(value || "").replace(/\D/g,"");
+
+ if(digits.startsWith("00")){
+  digits = digits.substring(2);
+ }
+
+ if(digits.startsWith("0")){
+  digits = "263" + digits.substring(1);
+ }
+
+ return digits;
+
+}
+
+/* WHATSAPP CHECKOUT */
 
 function submitOrder(){
 
- const name = document.getElementById("name").value.trim();
- const customerPhone = document.getElementById("phone").value.trim();
- const fulfilment = document.getElementById("fulfilment").value;
- const town = document.getElementById("town").value.trim();
- const address = document.getElementById("address").value.trim();
- const note = document.getElementById("note").value.trim();
- const messageBox = document.getElementById("message");
+ const name =
+  document.getElementById("name").value.trim();
+
+ const customerPhone =
+  document.getElementById("phone").value.trim();
+
+ const fulfilment =
+  document.getElementById("fulfilment").value;
+
+ const town =
+  document.getElementById("town").value.trim();
+
+ const address =
+  document.getElementById("address").value.trim();
+
+ const note =
+  document.getElementById("note").value.trim();
+
+ const messageBox =
+  document.getElementById("message");
 
  if(!name || !customerPhone){
-  messageBox.textContent = "Please enter your name and phone number.";
+
+  messageBox.textContent =
+   "Please enter your name and phone number.";
+
   return;
+
  }
 
- if(fulfilment === "delivery" && (!town || !address)){
-  messageBox.textContent = "Please enter your town and delivery address.";
+ if(fulfilment==="delivery" && (!town || !address)){
+
+  messageBox.textContent =
+   "Please enter your town and delivery address.";
+
   return;
+
  }
+
+ /* Group products by each seller's own phone number */
 
  const sellers = {};
 
- cart.forEach(item => {
-  const phone = (item.sellerPhone || "").replace(/\D/g,"");
+ cart.forEach(item=>{
 
-  if(!phone) return;
+  const number =
+   normaliseZimbabweNumber(item.sellerPhone);
 
-  let whatsapp = phone;
+  if(!number) return;
 
-  if(whatsapp.startsWith("0")){
-   whatsapp = "263" + whatsapp.substring(1);
-  }else if(whatsapp.startsWith("00")){
-   whatsapp = whatsapp.substring(2);
+  if(!sellers[number]){
+
+   sellers[number] = {
+
+    items:[],
+    shopName:item.shopName || "",
+    phone:item.sellerPhone || "",
+    shopAddress:item.shopAddress || "",
+    location:item.location || "",
+    mapsUrl:item.mapsUrl || ""
+
+   };
+
   }
 
-  if(!sellers[whatsapp]){
-   sellers[whatsapp] = [];
-  }
+  sellers[number].items.push(item);
 
-  sellers[whatsapp].push(item);
  });
 
  messageBox.innerHTML = "";
@@ -513,80 +922,104 @@ function submitOrder(){
  const sellerNumbers = Object.keys(sellers);
 
  if(!sellerNumbers.length){
+
   messageBox.textContent =
-   "No seller WhatsApp numbers were found. Please contact the sellers.";
+   "No seller phone numbers were found in your cart. Please contact the sellers.";
+
   return;
+
  }
 
  const heading = document.createElement("p");
+
  heading.textContent =
-  "Your order is ready! Choose a seller to open WhatsApp:";
+  "Your order is ready. Choose the seller you want to contact:";
+
  messageBox.appendChild(heading);
 
- sellerNumbers.forEach((number,index) => {
+ sellerNumbers.forEach((number,index)=>{
 
-  const items = sellers[number];
+  const seller = sellers[number];
 
-  const total = items.reduce(
-   (sum,item) => sum + item.price * item.qty,0
+  const subtotal = seller.items.reduce(
+   (sum,item)=>sum+Number(item.price)*Number(item.qty),0
   );
 
   let message =
-   "HELLO! I would like to place an order from Study Hub Zim Store.\n\n";
+   "HELLO! I would like to place an order from MedStudy Hub Store.\n\n";
 
   message += "CUSTOMER DETAILS\n";
   message += "Name: " + name + "\n";
   message += "Phone: " + customerPhone + "\n";
-  message += "Fulfilment: " + fulfilment + "\n";
 
-  if(fulfilment === "delivery"){
-   message += "Town: " + town + "\n";
-   message += "Address: " + address + "\n";
+  message += "Fulfilment: " +
+   (fulfilment==="delivery" ? "Delivery" : "Collection") + "\n";
+
+  if(fulfilment==="delivery"){
+
+   message += "Delivery town: " + town + "\n";
+   message += "Delivery address: " + address + "\n";
+
+  }else{
+
+   if(seller.shopName)
+    message += "Collection shop: " + seller.shopName + "\n";
+
+   if(seller.phone)
+    message += "Seller phone: " + seller.phone + "\n";
+
+   if(seller.shopAddress)
+    message += "Physical address: " + seller.shopAddress + "\n";
+
+   if(seller.location)
+    message += "Town / Location: " + seller.location + "\n";
+
+   if(seller.mapsUrl)
+    message += "Google Maps: " + seller.mapsUrl + "\n";
+
   }
 
   message += "\nORDER DETAILS\n";
 
-  items.forEach(item => {
+  seller.items.forEach(item=>{
+
    message += item.name + " x " + item.qty +
-    " = " + money(item.price * item.qty) + "\n";
+    " = " + money(item.price*item.qty) + "\n";
+
   });
 
-  message += "\nSeller subtotal: " + money(total);
+  message += "\nSeller subtotal: " + money(subtotal);
 
   if(note){
    message += "\nAdditional notes: " + note;
   }
 
-  message += "\n\nPlease contact me to arrange payment and collection/delivery.";
+  message +=
+   "\n\nPlease contact me to confirm availability and arrange payment and collection/delivery.";
 
   const link = document.createElement("a");
+
   link.href =
-   "https://wa.me/" + number + "?text=" +
-   encodeURIComponent(message);
+   "https://wa.me/" + number +
+   "?text=" + encodeURIComponent(message);
 
   link.target = "_blank";
   link.rel = "noopener noreferrer";
-  link.textContent = "Contact Seller " + (index + 1) + " on WhatsApp";
 
-  link.style.display = "block";
-  link.style.background = "#168b50";
-  link.style.color = "white";
-  link.style.padding = "14px";
-  link.style.margin = "12px 0";
-  link.style.borderRadius = "8px";
-  link.style.textAlign = "center";
-  link.style.textDecoration = "none";
-  link.style.fontWeight = "bold";
+  link.textContent =
+   "Contact " +
+   (seller.shopName || ("Seller " + (index+1))) +
+   " on WhatsApp";
 
   messageBox.appendChild(link);
- });
-}
 
+ });
+
+}
 
 updateCart();
 loadStore();
 
 </script>
-
 </body>
 </html>
