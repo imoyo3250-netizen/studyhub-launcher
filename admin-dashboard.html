@@ -1574,7 +1574,7 @@ function openPage(n,btn){
 
  $("workspace").classList.remove("active");
  $("homeGrid").classList.add("hidden");
-
+$("pages").classList.remove("hidden");
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  $("pages").classList.add("active");
  $("page-"+n).classList.add("active");
