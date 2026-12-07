@@ -2387,12 +2387,11 @@ $("storeProductForm").addEventListener("submit",async function(e){
   return;
  }
 
- if((shopName||shopAddress||lat!==null||lng!==null)&&
-    (!shopName||!shopAddress||lat===null||lng===null)){
+ if((shopName||shopAddress)&&(!shopName||!shopAddress)){
   status.className="status error";
-  status.textContent="For a physical shop location, enter its name, address and both coordinates.";
+  status.textContent="Enter both the shop name and physical address.";
   return;
- }
+}
 
  if(stock!==""&&(!Number.isInteger(Number(stock))||Number(stock)<0)){
   status.className="status error";
