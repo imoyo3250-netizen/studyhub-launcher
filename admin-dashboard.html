@@ -1896,12 +1896,17 @@ function actionNotice(k,i){
   "storeOrdersPanel",
   "storeCategoriesPanel",
   "storeSalesPanel",
-  "supportAdminPanel"
+  "supportAdminPanel",
+"subscriptionAdminPanel"
  ].forEach(id=>{
   const panel=$(id);
   if(panel) panel.style.display="none";
  });
-
+if(k==="payments"){
+  $("subscriptionAdminPanel").style.display="block";
+  loadSubscriptionSettings();
+  return;
+}
  if(k==="support"){
   $("supportAdminPanel").style.display="block";
 
