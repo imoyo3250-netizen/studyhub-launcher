@@ -1074,7 +1074,45 @@ button{cursor:pointer}
 
 </div>
 <!-- END PAYNOW / ECOCASH PANEL -->
+<!-- TRANSACTION LOGS PANEL -->
+<div id="transactionLogsPanel" class="store-panel" style="display:none">
 
+  <div class="store-form-header">
+    <div>
+      <span class="store-eyebrow">PAYMENT MANAGEMENT</span>
+      <h2>Transaction Logs</h2>
+      <p>Monitor student and tutor subscription payments.</p>
+    </div>
+    <span class="store-step-count">PAYMENTS</span>
+  </div>
+
+  <div id="transactionLogsStatus" class="status">
+    Loading transaction records...
+  </div>
+
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;min-width:750px">
+      <thead>
+        <tr>
+          <th>Account</th>
+          <th>Reference</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Paynow Reference</th>
+          <th>Created</th>
+          <th>Verified</th>
+        </tr>
+      </thead>
+      <tbody id="transactionLogsBody">
+        <tr>
+          <td colspan="7">No transactions loaded.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+<!-- END TRANSACTION LOGS PANEL -->
 <div id="workspaceStatus" class="status">Choose an action.</div>
 
 </section>
@@ -1896,6 +1934,7 @@ function openWorkspace(k){
  "supportAdminPanel",
  "subscriptionAdminPanel",
  "ecocashAdminPanel",
+ "transactionLogsPanel",
  "supportMaterialsAdmin",
  "supportReviewsAdmin",
  "supportersAdmin",
@@ -1952,6 +1991,7 @@ function actionNotice(k,i){
  "supportAdminPanel",
  "subscriptionAdminPanel",
   "ecocashAdminPanel",
+  "transactionLogsPanel",
  "supportMaterialsAdmin",
  "supportReviewsAdmin",
  "supportersAdmin",
@@ -1970,6 +2010,7 @@ if(k==="payments" && action==="EcoCash Integration"){
   $("ecocashAdminPanel").style.display="block";
   return;
 }
+ 
  if(k==="support"){
   $("supportAdminPanel").style.display="block";
 
