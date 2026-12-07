@@ -979,6 +979,67 @@ button{cursor:pointer}
 <!-- END SUPPORT US ADMIN MANAGEMENT -->
 
 
+<!-- SUBSCRIPTION ADMIN PANEL -->
+<div id="subscriptionAdminPanel" class="store-panel" style="display:none">
+
+  <div class="store-form-header">
+    <div>
+      <span class="store-eyebrow">SUBSCRIPTION MANAGEMENT</span>
+      <h2>Subscriptions & Payments</h2>
+      <p>Control student and tutor payments, subscription duration and homepage access.</p>
+    </div>
+    <span class="store-step-count">ADMIN</span>
+  </div>
+
+  <h3>Payment Settings</h3>
+
+  <label>
+    <input type="checkbox" id="studentPaymentsEnabled">
+    Enable student subscriptions
+  </label>
+
+  <label>
+    Student subscription amount (USD)
+  </label>
+  <input type="number" id="studentSubscriptionAmount" min="0" step="0.01" value="1">
+
+  <label>
+    <input type="checkbox" id="tutorPaymentsEnabled">
+    Enable tutor subscriptions
+  </label>
+
+  <label>
+    Tutor subscription amount (USD)
+  </label>
+  <input type="number" id="tutorSubscriptionAmount" min="0" step="0.01" value="1">
+
+  <label>Subscription duration (days)</label>
+  <input type="number" id="subscriptionDuration" min="1" step="1" value="30">
+
+  <button class="user-table-action" onclick="saveSubscriptionSettings()">
+    Save Payment Settings
+  </button>
+
+  <hr>
+
+  <h3>Homepage Section Access</h3>
+  <p>Choose which sections students and tutors can access, and which require payment.</p>
+
+  <div id="subscriptionAreasList">
+    Loading homepage sections...
+  </div>
+
+  <button class="user-table-action" onclick="saveSubscriptionAreas()">
+    Save Homepage Access
+  </button>
+
+  <div id="subscriptionAdminStatus" class="status">
+    Subscription settings have not been loaded.
+  </div>
+
+</div>
+<!-- END SUBSCRIPTION ADMIN PANEL -->
+
 <div id="workspaceStatus" class="status">Choose an action.</div>
 
 </section>
