@@ -1891,17 +1891,21 @@ function actionNotice(k,i){
   const action=workspaces[k][2][i][1];
 
  [
-  "storePanel",
-  "storeManagePanel",
-  "storeOrdersPanel",
-  "storeCategoriesPanel",
-  "storeSalesPanel",
-  "supportAdminPanel",
-"subscriptionAdminPanel"
- ].forEach(id=>{
-  const panel=$(id);
-  if(panel) panel.style.display="none";
- });
+ "storePanel",
+ "storeManagePanel",
+ "storeOrdersPanel",
+ "storeCategoriesPanel",
+ "storeSalesPanel",
+ "supportAdminPanel",
+ "subscriptionAdminPanel",
+ "supportMaterialsAdmin",
+ "supportReviewsAdmin",
+ "supportersAdmin",
+ "supportSettingsAdmin"
+].forEach(id=>{
+ const panel=$(id);
+ if(panel) panel.style.display="none";
+});
 if(k==="payments"){
   $("subscriptionAdminPanel").style.display="block";
   loadSubscriptionSettings();
