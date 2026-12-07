@@ -313,7 +313,7 @@ if(p.seller_phone){
   add.textContent = "Add to Cart";
   add.onclick = () => addToCart(p.id);
 
-  card.append(img,title,price,description,add);
+  card.append(img,title,price,description,sellerPhone,add);
   container.appendChild(card);
 
  });
