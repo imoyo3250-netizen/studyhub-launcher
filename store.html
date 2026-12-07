@@ -294,8 +294,28 @@ function renderProducts(){
   price.textContent = money(p.price);
 
   const description = document.createElement("p");
-  description.textContent = p.description || "";
-  const sellerPhone = document.createElement("p");
+description.textContent = p.description || "";
+
+const shopAddress = document.createElement("p");
+shopAddress.style.padding = "0 12px";
+shopAddress.textContent = p.shop_address
+ ? "📍 Shop address: " + p.shop_address
+ : "";
+
+const mapLocation = document.createElement("p");
+mapLocation.style.padding = "0 12px";
+
+if(p.google_maps_url){
+ const mapLink = document.createElement("a");
+ mapLink.href = p.google_maps_url;
+ mapLink.textContent = "🗺️ View shop on Google Maps";
+ mapLink.target = "_blank";
+ mapLink.rel = "noopener noreferrer";
+ mapLink.style.color = "#55caff";
+ mapLocation.appendChild(mapLink);
+}
+
+const sellerPhone = document.createElement("p");
 sellerPhone.style.padding = "0 12px";
 
 if(p.seller_phone){
@@ -313,7 +333,7 @@ if(p.seller_phone){
   add.textContent = "Add to Cart";
   add.onclick = () => addToCart(p.id);
 
-  card.append(img,title,price,description,sellerPhone,add);
+  card.append(img,title,price,description,shopAddress,mapLocation,sellerPhone,add);
   container.appendChild(card);
 
  });
