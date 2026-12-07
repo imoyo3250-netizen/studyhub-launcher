@@ -11,8 +11,11 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:radial-gradient(ellipse at top,#09223b,#020812 55%,#000);
- color:#fff;font-family:Arial,sans-serif;min-height:100vh
+ margin:0;
+ background:radial-gradient(ellipse at top,#09223b,#020812 55%,#000);
+ color:#fff;
+ font-family:Arial,sans-serif;
+ min-height:100vh
 }
 .wrap{max-width:900px;margin:auto;padding:18px 14px 40px}
 header{text-align:center;padding:15px 0 25px}
@@ -20,45 +23,71 @@ header{text-align:center;padding:15px 0 25px}
 h1{font-size:clamp(28px,6vw,42px);margin:8px 0}
 header p{color:#c4d6e5;line-height:1.6}
 .panel{
- border:1px solid #167fba;border-radius:16px;
+ border:1px solid #167fba;
+ border-radius:16px;
  background:linear-gradient(145deg,#0a2033,#030b14);
- padding:17px;margin:14px 0;
+ padding:17px;
+ margin:14px 0;
  box-shadow:0 0 14px #008cff18
 }
 h2{font-size:21px;margin:0 0 9px}
 .muted{color:#a9bfd1;font-size:13px;line-height:1.55}
 .ways{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
 .way{
- border:1px solid #285a7a;border-radius:13px;
- background:#061522;padding:15px;color:white;
- text-align:left;min-height:130px;cursor:pointer
+ border:1px solid #285a7a;
+ border-radius:13px;
+ background:#061522;
+ padding:15px;
+ color:white;
+ text-align:left;
+ min-height:130px;
+ cursor:pointer
 }
 .way .ico{font-size:28px;color:#13baff}
 .way strong{display:block;font-size:17px;margin:9px 0 5px}
 .way small{color:#b9ccdc;line-height:1.5}
 .btn{
- border:0;border-radius:10px;padding:12px 16px;
+ border:0;
+ border-radius:10px;
+ padding:12px 16px;
  background:linear-gradient(90deg,#075bcb,#078cff);
- color:white;font-weight:bold;cursor:pointer
+ color:white;
+ font-weight:bold;
+ cursor:pointer
 }
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .field{
- width:100%;margin:7px 0 12px;padding:12px;
- border-radius:9px;border:1px solid #315a76;
- background:#020b14;color:white;font:inherit
+ width:100%;
+ margin:7px 0 12px;
+ padding:12px;
+ border-radius:9px;
+ border:1px solid #315a76;
+ background:#020b14;
+ color:white;
+ font:inherit
 }
 textarea.field{min-height:95px;resize:vertical}
 .status{font-size:13px;color:#9edcff;margin-top:9px;line-height:1.5}
 .error{color:#ffaaaa}
 .review,.supporter{
- border:1px solid #234b68;border-radius:11px;
- padding:12px;margin:9px 0;background:#04111d
+ border:1px solid #234b68;
+ border-radius:11px;
+ padding:12px;
+ margin:9px 0;
+ background:#04111d
 }
 .review-head{display:flex;justify-content:space-between;gap:8px}
 .review-stars{color:#ffd21e;letter-spacing:2px}
 .review p{color:#d9e7f1;line-height:1.5;overflow-wrap:anywhere}
 .stars{display:flex;gap:7px;margin:8px 0 12px}
-.star{font-size:30px;background:none;border:0;color:#65798b;padding:0;cursor:pointer}
+.star{
+ font-size:30px;
+ background:none;
+ border:0;
+ color:#65798b;
+ padding:0;
+ cursor:pointer
+}
 .star.active{color:#ffd21e}
 .empty{color:#8fa8bb;font-size:13px;padding:8px 0}
 footer{text-align:center;color:#718ba1;font-size:12px;margin-top:25px}
@@ -114,16 +143,43 @@ footer{text-align:center;color:#718ba1;font-size:12px;margin-top:25px}
  <div id="shareStatus" class="status"></div>
 </section>
 
+<!-- DONATIONS -->
 <section class="panel" id="donate">
  <h2>Make a donation ❤️</h2>
  <p class="muted">
- Every contribution helps us maintain and improve Study Hub Zim.
+ Your contribution helps us maintain and improve Study Hub Zim.
+ Every contribution is appreciated.
  </p>
- <div id="donationDetails" class="review">
- Donation instructions have not yet been configured.
+
+ <div class="review">
+  <h3 style="color:#12baff">EcoCash Donation</h3>
+  <p class="muted">Send your contribution to this EcoCash account:</p>
+
+  <p><strong>Account name:</strong> Israel Jacob Moyo</p>
+  <p><strong>EcoCash number:</strong></p>
+
+  <h2 style="color:#12baff;font-size:27px">078 134 8730</h2>
+
+  <button class="btn" type="button" onclick="copyEcoCash()">
+   Copy EcoCash Number
+  </button>
+
+  <p class="muted" style="margin-top:15px">
+   1. Open your EcoCash app or menu.<br>
+   2. Select Send Money.<br>
+   3. Enter the number above.<br>
+   4. Confirm the recipient name is Israel Jacob Moyo.<br>
+   5. Enter the amount and complete the transaction.
+  </p>
+
+  <p class="status">
+   Thank you for supporting Study Hub Zim! ❤️
+  </p>
+  <div id="ecoStatus" class="status"></div>
  </div>
 </section>
 
+<!-- MATERIAL SUBMISSIONS -->
 <section class="panel" id="materials">
  <h2>Contribute notes or past papers</h2>
  <p class="muted">
@@ -159,6 +215,7 @@ footer{text-align:center;color:#718ba1;font-size:12px;margin-top:25px}
  </form>
 </section>
 
+<!-- REVIEWS -->
 <section class="panel" id="reviews">
  <h2>Rate and review ⭐</h2>
  <p class="muted">
@@ -190,6 +247,7 @@ footer{text-align:center;color:#718ba1;font-size:12px;margin-top:25px}
  <div id="reviewsList"><p class="empty">Loading reviews...</p></div>
 </section>
 
+<!-- APPRECIATION AND SUPPORTERS -->
 <section class="panel">
  <h2>A message from Study Hub Zim</h2>
  <p id="appreciationMessage" class="muted">
@@ -223,8 +281,18 @@ function setStatus(id,message,error=false){
  $(id).className=error?"status error":"status";
 }
 
+async function copyEcoCash(){
+ try{
+  await navigator.clipboard.writeText("0781348730");
+  setStatus("ecoStatus","EcoCash number copied successfully!");
+ }catch(error){
+  setStatus("ecoStatus","Please copy manually: 0781348730");
+ }
+}
+
 async function shareSite(){
  const url=location.href;
+
  try{
   if(navigator.share){
    await navigator.share({
@@ -242,14 +310,14 @@ async function shareSite(){
   if(e.name!=="AbortError"){
    setStatus("shareStatus","You can share this link: "+url);
   }
+ }
 }
 
-}
-
+/* LOAD ADMIN-CONFIGURED PAGE MESSAGES */
 async function loadSupportSettings(){
  const {data,error}=await db
   .from("studyhub_support_settings")
-  .select("welcome_title,welcome_message,appreciation_message,donation_details")
+  .select("welcome_title,welcome_message,appreciation_message")
   .eq("id",1)
   .maybeSingle();
 
@@ -261,14 +329,14 @@ async function loadSupportSettings(){
  if(!data)return;
 
  $("welcomeTitle").textContent=data.welcome_title||"";
- $("welcomeMessage").textContent=data.welcome_message||"";
- $("appreciationMessage").textContent=data.appreciation_message||"";
+ $("welcomeMessage").textContent=data.welcome_message||
+  "Help us keep learning resources accessible and improve examinations for students.";
 
- if(data.donation_details && data.donation_details.trim()){
-  $("donationDetails").textContent=data.donation_details;
- }
+ $("appreciationMessage").textContent=data.appreciation_message||
+  "Thank you to everyone helping Study Hub Zim grow.";
 }
 
+/* LOAD PUBLIC REVIEWS */
 async function loadReviews(){
  const box=$("reviewsList");
  box.textContent="Loading reviews...";
@@ -327,6 +395,7 @@ async function loadReviews(){
  });
 }
 
+/* LOAD PUBLIC SUPPORTERS */
 async function loadSupporters(){
  const box=$("supportersList");
 
@@ -373,7 +442,7 @@ async function loadSupporters(){
  });
 }
 
-/* Star rating */
+/* STAR RATING */
 document.querySelectorAll(".star").forEach(button=>{
  button.addEventListener("click",()=>{
   selectedRating=Number(button.dataset.rating);
@@ -387,7 +456,7 @@ document.querySelectorAll(".star").forEach(button=>{
  });
 });
 
-/* Submit public review */
+/* SUBMIT REVIEW */
 $("reviewForm").addEventListener("submit",async event=>{
  event.preventDefault();
 
@@ -421,14 +490,17 @@ $("reviewForm").addEventListener("submit",async event=>{
  selectedRating=1;
 
  document.querySelectorAll(".star").forEach(star=>{
-  star.classList.toggle(Number(star.dataset.rating)===1);
+  star.classList.toggle(
+   "active",
+   Number(star.dataset.rating)===1
+  );
  });
 
  setStatus("reviewStatus","Thank you! Your review has been published.");
  await loadReviews();
 });
 
-/* Submit PDF material */
+/* SUBMIT PDF MATERIAL */
 $("materialForm").addEventListener("submit",async event=>{
  event.preventDefault();
 
@@ -489,19 +561,35 @@ $("materialForm").addEventListener("submit",async event=>{
    review_status:"pending"
   });
 
- $("materialSubmit").disabled=false;
-
  if(recordError){
   console.error(recordError);
-  setStatus(
-   "materialStatus",
-   "The PDF uploaded but its record could not be saved. Contact the administrator with this reference: "+path,
-   true
-  );
+
+  /* Remove uploaded file if its database record could not be saved */
+  const {error:cleanupError}=await db.storage
+   .from("studyhub-support-materials")
+   .remove([path]);
+
+  $("materialSubmit").disabled=false;
+
+  if(cleanupError){
+   console.error("Storage cleanup failed:",cleanupError);
+   setStatus(
+    "materialStatus",
+    "The PDF uploaded but its record could not be saved. Contact the administrator. Reference: "+path,
+    true
+   );
+  }else{
+   setStatus(
+    "materialStatus",
+    "Could not save your submission: "+recordError.message+". Please try again.",
+    true
+   );
+  }
   return;
  }
 
  $("materialForm").reset();
+ $("materialSubmit").disabled=false;
 
  setStatus(
   "materialStatus",
@@ -509,7 +597,7 @@ $("materialForm").addEventListener("submit",async event=>{
  );
 });
 
-/* Load public content */
+/* LOAD PUBLIC CONTENT */
 Promise.all([
  loadSupportSettings(),
  loadReviews(),
