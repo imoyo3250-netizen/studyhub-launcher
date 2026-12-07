@@ -2355,6 +2355,7 @@ $("storeProductForm").addEventListener("submit",async function(e){
  const town=$("storeProductTown").value.trim();
  const shopName=$("storeShopName").value.trim();
  const shopAddress=$("storeShopAddress").value.trim();
+ const sellerPhone=$("storeSellerPhone").value.trim();
  const latitude=$("storeLatitude").value;
  const longitude=$("storeLongitude").value;
  const delivery=$("storeDelivery").value==="true";
@@ -2446,6 +2447,7 @@ $("storeProductForm").addEventListener("submit",async function(e){
   location:town,
   town:town,
   shop_name:shopName||null,
+  seller_phone:sellerPhone,
   shop_address:shopAddress||null,
   latitude:lat,
   longitude:lng,
