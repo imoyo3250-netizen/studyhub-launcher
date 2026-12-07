@@ -1489,6 +1489,15 @@ function actionNotice(k,i){
    loadStoreProducts();
    return;
   }
+  if(k==="store" && action==="Orders & Payments"){
+   $("storePanel").style.display="none";
+   $("storeManagePanel").style.display="none";
+   $("storeOrdersPanel").style.display="block";
+   $("workspaceStatus").className="status";
+   $("workspaceStatus").textContent="Loading customer orders...";
+   loadStoreOrders();
+   return;
+  } 
  if(k==="university"){
   const routes={
    "Study Rooms":UNIVERSITY_BASE+"discussion-rooms-manager.html",
