@@ -2771,7 +2771,38 @@ actionCell.appendChild(deleteBtn);
   body.appendChild(row);
  });
 }
+async function deleteStoreProduct(id,name){
 
+ if(!confirm('Delete "'+name+'"? This cannot be undone.')) return;
+
+ const status=$("storeManageStatus");
+ status.className="status";
+ status.textContent="Deleting product...";
+
+ try{
+
+  const {error}=await db
+   .from("studyhub_store_products")
+   .delete()
+   .eq("id",id);
+
+  if(error) throw error;
+
+  storeProductsCache=storeProductsCache.filter(p=>p.id!==id);
+
+  renderStoreProducts();
+
+  status.className="status ok";
+  status.textContent="Product deleted successfully.";
+
+ }catch(error){
+
+  console.error(error);
+  status.className="status error";
+  status.textContent="Delete failed: "+error.message;
+
+ }
+}
 $("storeManageSearch").addEventListener("input",renderStoreProducts);
 $("storeManageStatusFilter").addEventListener("change",renderStoreProducts);
  /* STORE ORDERS MANAGEMENT */
