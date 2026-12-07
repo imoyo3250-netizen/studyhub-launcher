@@ -306,32 +306,6 @@ async function checkSubscription(role,profile){
   };
  }
 }
- if(!access.allowed){
-
- if(access.paymentRequired){
-
-  message(
-   "Subscription required: "+
-   access.currency+" "+access.amount+
-   ". Subscribe to continue.",
-   "error"
-  );
-
-  $("subscribeButton").classList.remove("hidden");
-
- }else{
-
-  $("subscribeButton").classList.add("hidden");
-
-  message(
-   access.reason||
-   "Access to this section is restricted.",
-   "error"
-  );
- }
- return;
-}
-
 async function loadProfile(user){
 
  const {data:profile,error}=await db.from("profiles")
@@ -394,50 +368,44 @@ async function loadProfile(user){
   );
   return;
  }
+  /* Check subscription for every student login. */
 
- /* Check subscription for every student login,
-    including login without a selected homepage level. */
+  if(role==="student"){
 
- if(role==="student"){
+   const access=await checkSubscription(role,profile);
 
-  const access=await checkSubscription(role,profile);
+   if(!access.allowed){
 
-  if(!access.allowed){
+    if(access.paymentRequired){
 
- if(access.paymentRequired){
+     message(
+      "Subscription required: "+
+      access.currency+" "+access.amount+
+      ". Subscribe to continue.",
+      "error"
+     );
 
-  message(
-   "Subscription required: "+
-   access.currency+" "+access.amount+
-   ". Subscribe to continue.",
-   "error"
-  );
+     $("subscribeButton").classList.remove("hidden");
 
-  $("subscribeButton").classList.remove("hidden");
+    }else{
 
- }else{
+     $("subscribeButton").classList.add("hidden");
 
-  $("subscribeButton").classList.add("hidden");
+     message(
+      access.reason||
+      "Access to this section is restricted.",
+      "error"
+     );
+    }
 
-  message(
-   access.reason||
-   "Access to this section is restricted.",
-   "error"
-  );
- }
- return;
-}
-    message(
-     access.reason||
-     "Access to this section is restricted.",
-     "error"
-    );
+    return;
    }
 
-   return;
+   $("subscribeButton").classList.add("hidden");
   }
- }
 
+  showDashboard(user.email,profile);
+}
  showDashboard(user.email,profile);
 }
 
