@@ -1851,6 +1851,23 @@ async function loadAnalytics(){
 function openWorkspace(k){
  const w=workspaces[k];
  if(!w)return;
+ // HIDE ALL PREVIOUS WORKSPACE PANELS
+[
+ "storePanel",
+ "storeManagePanel",
+ "storeOrdersPanel",
+ "storeCategoriesPanel",
+ "storeSalesPanel",
+ "supportAdminPanel",
+ "subscriptionAdminPanel",
+ "supportMaterialsAdmin",
+ "supportReviewsAdmin",
+ "supportersAdmin",
+ "supportSettingsAdmin"
+].forEach(id=>{
+ const panel=$(id);
+ if(panel) panel.style.display="none";
+});
 
  $("homeGrid").classList.add("hidden");
  $("pages").classList.add("hidden");
