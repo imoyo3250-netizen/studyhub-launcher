@@ -2203,6 +2203,11 @@ if(k==="payments" && action==="EcoCash Integration"){
   loadTransactionLogs();
   return;
 }
+ if(k==="payments" && action==="Subscriber Reports"){
+  $("subscriberReportsPanel").style.display="block";
+  loadSubscriberReports();
+  return;
+ }
  if(k==="support"){
   $("supportAdminPanel").style.display="block";
 
