@@ -1623,6 +1623,7 @@ function actionNotice(k,i){
  $("storeManagePanel").style.display="none";
  $("storeOrdersPanel").style.display="none";
  $("storeCategoriesPanel").style.display="none";
+    $("storeSalesPanel").style.display="none";
 }
 
 if(k==="store" && action==="Product Categories"){
@@ -1630,6 +1631,12 @@ if(k==="store" && action==="Product Categories"){
  setStoreCategoriesStatus("Loading categories...");
  loadManageStoreCategories();
  return;
+ if(k==="store" && action==="Sales & Revenue"){
+  $("storeSalesPanel").style.display="block";
+  loadStoreSales();
+  return;
+ }
+ 
 }
  if(k==="store" && action==="Add New Product"){
  $("storePanel").style.display="block";
