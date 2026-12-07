@@ -1888,7 +1888,76 @@ async function loadTransactionLogs() {
       '<tr><td colspan="7">Unable to load transactions.</td></tr>';
   }
 }
+async function loadSubscriberReports() {
+  const status = $("subscriberReportsStatus");
+  const tbody = $("subscriberReportsBody");
 
+  status.textContent = "Loading subscriber reports...";
+  tbody.replaceChildren();
+
+  try {
+    const data = await subscriptionAdminRequest("get_subscribers");
+    const subscribers = data.subscribers || [];
+    const revenue = data.revenue || [];
+
+    $("reportTotalSubscribers").textContent =
+      data.total_subscribers ?? subscribers.length;
+
+    $("reportActiveSubscribers").textContent =
+      data.active_subscribers ?? 0;
+
+    $("reportExpiredSubscribers").textContent =
+      data.expired_subscribers ?? 0;
+
+    $("reportTotalRevenue").textContent =
+      revenue.map(item =>
+        `${item.currency} ${Number(item.total).toFixed(2)}`
+      ).join(" | ") || "USD 0.00";
+
+    if (subscribers.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="5">No subscribers found.</td></tr>';
+      status.textContent = "No subscriber records found.";
+      return;
+    }
+
+    subscribers.forEach(subscriber => {
+      const tr = document.createElement("tr");
+
+      const values = [
+        subscriber.email || subscriber.user_id || "Unknown",
+        subscriber.account_type || "—",
+        subscriber.status || "—",
+        subscriber.starts_at
+          ? new Date(subscriber.starts_at).toLocaleDateString()
+          : "—",
+        subscriber.expires_at
+          ? new Date(subscriber.expires_at).toLocaleDateString()
+          : "—"
+      ];
+
+      values.forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "10px";
+        td.style.borderBottom = "1px solid #ccc";
+        tr.appendChild(td);
+      });
+
+      tbody.appendChild(tr);
+    });
+
+    status.textContent =
+      `Loaded ${subscribers.length} subscriber records.`;
+
+  } catch (error) {
+    status.textContent =
+      "Could not load subscribers: " + error.message;
+
+    tbody.innerHTML =
+      '<tr><td colspan="5">Unable to load subscribers.</td></tr>';
+  }
+}
 async function init(){
  await verifyAdminAccess();
 }
