@@ -10,36 +10,139 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#09223b,#020812 55%,#000);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
-.wrap{max-width:900px;margin:auto;padding:18px 14px 40px}
-header{text-align:center;padding:15px 0 25px}
-.logo{font-size:38px;color:#12baff}
-h1{font-size:clamp(28px,6vw,42px);margin:8px 0}
-header p{color:#c4d6e5;line-height:1.6}
-.panel{border:1px solid #167fba;border-radius:16px;background:linear-gradient(145deg,#0a2033,#030b14);padding:17px;margin:14px 0;box-shadow:0 0 14px #008cff18}
-h2{font-size:21px;margin:0 0 9px}
-.muted{color:#a9bfd1;font-size:13px;line-height:1.55}
-.ways{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
-.way{border:1px solid #285a7a;border-radius:13px;background:#061522;padding:15px;color:white;text-align:left;min-height:130px;cursor:pointer}
-.way .ico{font-size:28px;color:#13baff}
-.way strong{display:block;font-size:17px;margin:9px 0 5px}
-.way small{color:#b9ccdc;line-height:1.5}
-.btn{display:inline-block;border:0;border-radius:10px;padding:12px 16px;background:linear-gradient(90deg,#075bcb,#078cff);color:white;font-weight:bold;cursor:pointer;text-decoration:none}
+body{
+ margin:0;
+ min-height:100vh;
+ background:radial-gradient(ellipse at top,#09223b,#020812 55%,#000);
+ color:white;
+ font-family:Arial,sans-serif
+}
+.wrap{max-width:850px;margin:auto;padding:18px 14px 40px}
+header{text-align:center;padding:20px 0}
+.logo{font-size:40px;color:#12baff}
+h1{font-size:clamp(27px,6vw,40px);margin:8px 0}
+h2{font-size:22px;margin:0 0 12px}
+h3{margin:8px 0}
+p{line-height:1.6}
+.muted{color:#a9bfd1;font-size:13px;line-height:1.6}
+.panel{
+ border:1px solid #167fba;
+ border-radius:16px;
+ background:linear-gradient(145deg,#0a2033,#030b14);
+ padding:19px;
+ margin:14px 0;
+ box-shadow:0 0 14px #008cff18
+}
+.screen{display:none}
+.screen.active{display:block}
+.menu-grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:13px;
+ margin-top:20px
+}
+.menu-button{
+ border:1px solid #285a7a;
+ border-radius:14px;
+ background:#061522;
+ color:white;
+ padding:22px 14px;
+ min-height:145px;
+ text-align:center;
+ cursor:pointer;
+ transition:.2s
+}
+.menu-button:active{transform:scale(.97)}
+.menu-icon{font-size:35px;color:#12baff}
+.menu-button strong{display:block;font-size:17px;margin:12px 0 6px}
+.menu-button small{color:#a9bfd1;line-height:1.5}
+.btn{
+ display:inline-block;
+ border:0;
+ border-radius:10px;
+ padding:13px 18px;
+ background:linear-gradient(90deg,#075bcb,#078cff);
+ color:white;
+ font-weight:bold;
+ text-decoration:none;
+ cursor:pointer;
+ font-size:14px
+}
+.btn.secondary{background:#102b40;border:1px solid #24638d}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.field{width:100%;margin:7px 0 12px;padding:12px;border-radius:9px;border:1px solid #315a76;background:#020b14;color:white;font:inherit}
-textarea.field{min-height:95px;resize:vertical}
-.status{font-size:13px;color:#9edcff;margin-top:9px;line-height:1.5}
+.back{
+ background:#102b40;
+ border:1px solid #285a7a;
+ color:#cdeaff;
+ border-radius:9px;
+ padding:10px 15px;
+ margin-bottom:18px;
+ cursor:pointer
+}
+.field{
+ display:block;
+ width:100%;
+ margin:7px 0 14px;
+ padding:13px;
+ border-radius:9px;
+ border:1px solid #315a76;
+ background:#020b14;
+ color:white;
+ font:inherit
+}
+textarea.field{min-height:100px;resize:vertical}
+label{font-size:13px;color:#b9ccdc}
+.status{font-size:13px;color:#9edcff;margin-top:10px;line-height:1.5}
 .error{color:#ffaaaa}
-.review,.supporter{border:1px solid #234b68;border-radius:11px;padding:12px;margin:9px 0;background:#04111d}
-.review-head{display:flex;justify-content:space-between;gap:8px}
+.review,.supporter{
+ border:1px solid #234b68;
+ border-radius:11px;
+ padding:13px;
+ margin:10px 0;
+ background:#04111d
+}
+.review-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .review-stars{color:#ffd21e;letter-spacing:2px}
-.review p{color:#d9e7f1;line-height:1.5;overflow-wrap:anywhere}
-.stars{display:flex;gap:7px;margin:8px 0 12px}
-.star{font-size:30px;background:none;border:0;color:#65798b;padding:0;cursor:pointer}
+.review p{color:#d9e7f1;overflow-wrap:anywhere}
+.stars{display:flex;gap:8px;margin:10px 0 16px}
+.star{
+ font-size:34px;
+ background:none;
+ border:0;
+ color:#65798b;
+ padding:0;
+ cursor:pointer
+}
 .star.active{color:#ffd21e}
-.empty{color:#8fa8bb;font-size:13px;padding:8px 0}
-footer{text-align:center;color:#718ba1;font-size:12px;margin-top:25px}
-@media(max-width:560px){.ways{grid-template-columns:1fr}.way{min-height:unset}.panel{padding:14px}}
+.rating-summary{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ padding:17px;
+ border:1px solid #285a7a;
+ border-radius:12px;
+ background:#061522;
+ margin:15px 0
+}
+.rating-number{font-size:35px;font-weight:bold;color:#ffd21e}
+.rating-stars{color:#ffd21e;font-size:21px}
+.empty{color:#8fa8bb;font-size:13px;padding:10px 0}
+.thanks{
+ margin-top:24px;
+ padding:17px;
+ border-radius:13px;
+ border:1px solid #17689b;
+ background:linear-gradient(135deg,#09243a,#04111d)
+}
+.thanks h3{color:#45c4ff}
+.supporter{padding:10px}
+footer{text-align:center;color:#718ba1;font-size:12px;margin-top:28px}
+@media(max-width:560px){
+ .menu-grid{grid-template-columns:1fr}
+ .menu-button{min-height:110px}
+ .panel{padding:15px}
+}
 </style>
 </head>
 
@@ -50,109 +153,234 @@ footer{text-align:center;color:#718ba1;font-size:12px;margin-top:25px}
  <div class="logo">⚕</div>
  <h1>Support <span style="color:#12aaff">Study Hub Zim</span> ❤️</h1>
  <h3 id="welcomeTitle" style="color:#62caff"></h3>
- <p id="welcomeMessage">Help us keep learning resources accessible and improve examinations for students.</p>
+ <p id="welcomeMessage" class="muted">
+ Together, we can make learning resources more accessible.
+ </p>
 </header>
 
-<section class="panel">
- <h2>Ways to support us</h2>
- <p class="muted">You can make a difference in several ways. Choose whichever works for you.</p>
- <div class="ways">
-  <button class="way" onclick="goTo('donate')"><span class="ico">♡</span><strong>Donate</strong><small>Contribute financially towards improving our platform.</small></button>
-  <button class="way" onclick="shareSite()"><span class="ico">↗</span><strong>Share Study Hub Zim</strong><small>Help other students discover our learning platform.</small></button>
-  <button class="way" onclick="goTo('materials')"><span class="ico">▤</span><strong>Provide exam materials</strong><small>Submit past papers, lecture notes and revision materials.</small></button>
-  <button class="way" onclick="goTo('reviews')"><span class="ico">★</span><strong>Rate and review</strong><small>Tell us what you think and how we can improve.</small></button>
+<!-- MAIN MENU -->
+<section class="screen active" id="homeScreen">
+ <div class="panel">
+  <h2 style="text-align:center">How would you like to support us?</h2>
+  <p class="muted" style="text-align:center">
+   Every contribution, shared link and review helps Study Hub Zim grow.
+  </p>
+
+  <div class="menu-grid">
+
+   <button class="menu-button" onclick="showScreen('donateScreen')">
+    <div class="menu-icon">♡</div>
+    <strong>Donate</strong>
+    <small>Support our platform financially</small>
+   </button>
+
+   <button class="menu-button" onclick="showScreen('shareScreen')">
+    <div class="menu-icon">↗</div>
+    <strong>Share Study Hub Zim</strong>
+    <small>Help other students discover us</small>
+   </button>
+
+   <button class="menu-button" onclick="showScreen('materialsScreen')">
+    <div class="menu-icon">▤</div>
+    <strong>Provide Materials</strong>
+    <small>Submit past papers and lecture notes</small>
+   </button>
+
+   <button class="menu-button" onclick="showScreen('reviewsScreen')">
+    <div class="menu-icon">★</div>
+    <strong>Rate & Review</strong>
+    <small>Rate us and see community feedback</small>
+   </button>
+
+  </div>
  </div>
- <div id="shareStatus" class="status"></div>
 </section>
 
-<!-- PAYNOW DONATIONS -->
-<section class="panel" id="donate">
- <h2>Support Study Hub Zim ❤️</h2>
- <p class="muted">Your donation helps us maintain the platform and provide accessible learning resources. Every contribution is appreciated.</p>
+<!-- DONATION SCREEN -->
+<section class="screen" id="donateScreen">
+ <div class="panel">
+  <button class="back" onclick="showScreen('homeScreen')">← Back to Support Us</button>
 
- <div class="review">
-  <h3 style="color:#12baff">Donate securely through Paynow</h3>
-  <p class="muted">Choose the amount you wish to contribute on the Paynow payment page. Available payment methods will be displayed there.</p>
+  <h2>Support Study Hub Zim ❤️</h2>
+  <p class="muted">
+   Your donation helps us maintain the platform, improve our services
+   and provide accessible learning resources.
+  </p>
 
-  <a
-   href="https://www.paynow.co.zw/Payment/Link/?q=c2VhcmNoPWltb3lvMzI1MCU0MGdtYWlsLmNvbSZhbW91bnQ9MC4wMCZyZWZlcmVuY2U9Jmw9MA%3d%3d"
-   target="_blank"
-   rel="noopener noreferrer"
-   class="btn">
-   ❤️ Donate Now
-  </a>
+  <div class="review">
+   <h3 style="color:#12baff">Donate securely through Paynow</h3>
+   <p class="muted">
+    Choose the amount you wish to contribute on the Paynow payment page.
+    Available payment methods will be displayed there.
+   </p>
 
-  <p class="muted" style="margin-top:14px">You will be redirected to Paynow to choose your donation amount and complete payment.</p>
-  <p class="status">Thank you for supporting Study Hub Zim!</p>
- </div>
-</section>
+   <a
+    href="https://www.paynow.co.zw/Payment/Link/?q=c2VhcmNoPWltb3lvMzI1MCU0MGdtYWlsLmNvbSZhbW91bnQ9MC4wMCZyZWZlcmVuY2U9Jmw9MA%3d%3d"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="btn">
+    ❤️ Donate Now
+   </a>
 
-<section class="panel" id="materials">
- <h2>Contribute notes or past papers</h2>
- <p class="muted">Upload a PDF you have permission to share. Your submission will be private and reviewed by an administrator before possible conversion into an online exam.</p>
-
- <form id="materialForm">
-  <label class="muted">Your name (optional)</label>
-  <input class="field" id="contributorName" maxlength="100" placeholder="Your name">
-
-  <label class="muted">Material title</label>
-  <input class="field" id="materialTitle" maxlength="180" required placeholder="e.g. Anatomy Past Examination">
-
-  <label class="muted">Material type</label>
-  <select class="field" id="materialType" required>
-   <option value="">Choose material type</option>
-   <option>Past examination paper</option>
-   <option>Lecture notes</option>
-   <option>Revision notes</option>
-   <option>Question bank</option>
-   <option>Other study material</option>
-  </select>
-
-  <label class="muted">Additional information (optional)</label>
-  <textarea class="field" id="materialDescription" maxlength="1000" placeholder="Subject, level, year or other details"></textarea>
-
-  <label class="muted">PDF file (maximum 15 MB)</label>
-  <input class="field" id="materialFile" type="file" accept=".pdf,application/pdf" required>
-
-  <button class="btn" id="materialSubmit" type="submit">Submit study material</button>
-  <div id="materialStatus" class="status"></div>
- </form>
-</section>
-
-<section class="panel" id="reviews">
- <h2>Rate and review ⭐</h2>
- <p class="muted">Your feedback helps us improve. Reviews are visible to everyone. Please do not include private information.</p>
-
- <form id="reviewForm">
-  <label class="muted">Your name (optional)</label>
-  <input class="field" id="reviewName" maxlength="100" placeholder="Your name">
-
-  <div class="muted">Your rating</div>
-  <div class="stars">
-   <button type="button" class="star active" data-rating="1">★</button>
-   <button type="button" class="star" data-rating="2">★</button>
-   <button type="button" class="star" data-rating="3">★</button>
-   <button type="button" class="star" data-rating="4">★</button>
-   <button type="button" class="star" data-rating="5">★</button>
+   <p class="muted" style="margin-top:15px">
+    You will be redirected to Paynow to select your donation amount
+    and complete your payment.
+   </p>
   </div>
 
-  <label class="muted">Your comment</label>
-  <textarea class="field" id="reviewComment" maxlength="500" required placeholder="Share your experience or suggestions..."></textarea>
+  <!-- THANK YOU MESSAGE AND SUPPORTER NAMES -->
+  <div class="thanks">
+   <h3>A message from Study Hub Zim ❤️</h3>
+   <p id="donationThanks" class="muted">
+    Thank you to everyone who supports our mission.
+   </p>
 
-  <button class="btn" id="reviewSubmit" type="submit">Submit review</button>
-  <div id="reviewStatus" class="status"></div>
- </form>
-
- <h2 style="margin-top:22px">Community reviews</h2>
- <div id="reviewsList"><p class="empty">Loading reviews...</p></div>
+   <h3>Our supporters</h3>
+   <div id="donationSupporters">
+    <p class="empty">Loading supporters...</p>
+   </div>
+  </div>
+ </div>
 </section>
 
-<section class="panel">
- <h2>A message from Study Hub Zim</h2>
- <p id="appreciationMessage" class="muted">Thank you to everyone helping Study Hub Zim grow.</p>
+<!-- SHARE SCREEN -->
+<section class="screen" id="shareScreen">
+ <div class="panel">
+  <button class="back" onclick="showScreen('homeScreen')">← Back to Support Us</button>
 
- <h2 style="margin-top:20px">Our supporters ❤️</h2>
- <div id="supportersList"><p class="empty">Loading supporters...</p></div>
+  <h2>Share Study Hub Zim ↗</h2>
+  <p class="muted">
+   Help another student discover Study Hub Zim.
+   Sharing our platform helps us reach more learners.
+  </p>
+
+  <div class="review">
+   <h3 style="color:#12baff">Spread the word!</h3>
+   <p class="muted">Share our website with your friends, classmates and fellow students.</p>
+
+   <button class="btn" onclick="shareSite()">↗ Share Website</button>
+
+   <button class="btn secondary" style="margin-left:5px" onclick="copySiteLink()">
+    Copy Website Link
+   </button>
+
+   <div id="shareStatus" class="status"></div>
+  </div>
+
+  <div class="thanks">
+   <h3>Thank you for spreading the word!</h3>
+   <p class="muted">
+    Every person who shares Study Hub Zim helps another student find useful learning resources.
+   </p>
+  </div>
+ </div>
+</section>
+
+<!-- MATERIALS SCREEN -->
+<section class="screen" id="materialsScreen">
+ <div class="panel">
+  <button class="back" onclick="showScreen('homeScreen')">← Back to Support Us</button>
+
+  <h2>Contribute Study Materials 📚</h2>
+  <p class="muted">
+   Help other students by submitting past examination papers,
+   lecture notes, revision materials and question banks.
+  </p>
+
+  <form id="materialForm">
+   <label>Your name (optional)</label>
+   <input class="field" id="contributorName" maxlength="100" placeholder="Your name">
+
+   <label>Material title</label>
+   <input class="field" id="materialTitle" maxlength="180" required placeholder="e.g. Anatomy Past Examination">
+
+   <label>Material type</label>
+   <select class="field" id="materialType" required>
+    <option value="">Choose material type</option>
+    <option>Past examination paper</option>
+    <option>Lecture notes</option>
+    <option>Revision notes</option>
+    <option>Question bank</option>
+    <option>Other study material</option>
+   </select>
+
+   <label>Additional information (optional)</label>
+   <textarea class="field" id="materialDescription" maxlength="1000" placeholder="Subject, level, year or other details"></textarea>
+
+   <label>PDF file (maximum 15 MB)</label>
+   <input class="field" id="materialFile" type="file" accept=".pdf,application/pdf" required>
+
+   <button class="btn" id="materialSubmit" type="submit">Submit Study Material</button>
+   <div id="materialStatus" class="status"></div>
+  </form>
+
+  <!-- THANK YOU MESSAGE AND SUPPORTER NAMES -->
+  <div class="thanks">
+   <h3>A message from Study Hub Zim ❤️</h3>
+   <p id="materialsThanks" class="muted">
+    Thank you to everyone contributing educational materials.
+   </p>
+
+   <h3>People helping us grow</h3>
+   <div id="materialsSupporters">
+    <p class="empty">Loading supporters...</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- REVIEWS SCREEN -->
+<section class="screen" id="reviewsScreen">
+ <div class="panel">
+  <button class="back" onclick="showScreen('homeScreen')">← Back to Support Us</button>
+
+  <h2>Community Ratings & Reviews ⭐</h2>
+  <p class="muted">
+   See what other students think about Study Hub Zim.
+   You can also leave your own rating and feedback.
+  </p>
+
+  <div class="rating-summary">
+   <div>
+    <div class="rating-number" id="averageRating">0.0</div>
+    <div class="rating-stars" id="averageStars">☆☆☆☆☆</div>
+    <div class="muted">Average community rating</div>
+   </div>
+   <div style="text-align:right">
+    <div class="rating-number" id="totalReviews">0</div>
+    <div class="muted">Total reviews</div>
+   </div>
+  </div>
+
+  <div class="review">
+   <h3>Leave your review</h3>
+
+   <form id="reviewForm">
+    <label>Your name (optional)</label>
+    <input class="field" id="reviewName" maxlength="100" placeholder="Your name">
+
+    <label>Select your rating</label>
+    <div class="stars">
+     <button type="button" class="star active" data-rating="1">★</button>
+     <button type="button" class="star" data-rating="2">★</button>
+     <button type="button" class="star" data-rating="3">★</button>
+     <button type="button" class="star" data-rating="4">★</button>
+     <button type="button" class="star" data-rating="5">★</button>
+    </div>
+
+    <label>Your comment</label>
+    <textarea class="field" id="reviewComment" maxlength="500" required placeholder="Tell us about your experience..."></textarea>
+
+    <button class="btn" id="reviewSubmit" type="submit">Submit Review</button>
+    <div id="reviewStatus" class="status"></div>
+   </form>
+  </div>
+
+  <h3 style="margin-top:25px">What our community says</h3>
+  <div id="reviewsList">
+   <p class="empty">Loading community reviews...</p>
+  </div>
+ </div>
 </section>
 
 <footer>STUDY HUB ZIM · Learning today. Leading tomorrow.</footer>
@@ -161,13 +389,22 @@ footer{text-align:center;color:#718ba1;font-size:12px;margin-top:25px}
 <script>
 const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
 const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
 let selectedRating=1;
+let reviewData=[];
 
-function goTo(id){
- $(id).scrollIntoView({behavior:"smooth"});
+function showScreen(id){
+ document.querySelectorAll(".screen").forEach(screen=>{
+  screen.classList.remove("active");
+ });
+ $(id).classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+
+ if(id==="reviewsScreen")loadReviews();
+ if(id==="donateScreen"||id==="materialsScreen")loadSupporters();
 }
 
 function setStatus(id,message,error=false){
@@ -175,22 +412,39 @@ function setStatus(id,message,error=false){
  $(id).className=error?"status error":"status";
 }
 
+/* SHARE WEBSITE */
 async function shareSite(){
- const url=location.href;
+ const url=location.origin+location.pathname.replace(/[^/]*$/,"index.html");
+
  try{
   if(navigator.share){
-   await navigator.share({title:"Study Hub Zim",text:"Explore Study Hub Zim and share it with other learners.",url});
-  }else if(navigator.clipboard){
-   await navigator.clipboard.writeText(url);
-   setStatus("shareStatus","Website link copied. Share it with your friends!");
+   await navigator.share({
+    title:"Study Hub Zim",
+    text:"Explore Study Hub Zim and share it with other learners.",
+    url:url
+   });
   }else{
-   setStatus("shareStatus","Copy this link: "+url);
+   await navigator.clipboard.writeText(url);
+   setStatus("shareStatus","Website link copied successfully!");
   }
- }catch(e){
-  if(e.name!=="AbortError")setStatus("shareStatus","You can share this link: "+url);
+ }catch(error){
+  if(error.name!=="AbortError"){
+   setStatus("shareStatus","You can copy the website link using the button below.");
+  }
  }
 }
 
+async function copySiteLink(){
+ const url=location.origin+location.pathname.replace(/[^/]*$/,"index.html");
+ try{
+  await navigator.clipboard.writeText(url);
+  setStatus("shareStatus","Website link copied successfully!");
+ }catch(error){
+  setStatus("shareStatus","Please copy this link: "+url);
+ }
+}
+
+/* LOAD PAGE MESSAGES */
 async function loadSupportSettings(){
  const {data,error}=await db
   .from("studyhub_support_settings")
@@ -198,38 +452,130 @@ async function loadSupportSettings(){
   .eq("id",1)
   .maybeSingle();
 
- if(error){console.error(error);return;}
+ if(error){
+  console.error(error);
+  return;
+ }
+
  if(!data)return;
 
  $("welcomeTitle").textContent=data.welcome_title||"";
- $("welcomeMessage").textContent=data.welcome_message||"Help us keep learning resources accessible and improve examinations for students.";
- $("appreciationMessage").textContent=data.appreciation_message||"Thank you to everyone helping Study Hub Zim grow.";
+ $("welcomeMessage").textContent=data.welcome_message||
+  "Together, we can make learning resources more accessible.";
+
+ const appreciation=data.appreciation_message||
+  "Thank you to everyone helping Study Hub Zim grow.";
+
+ $("donationThanks").textContent=appreciation;
+ $("materialsThanks").textContent=appreciation;
 }
 
+/* LOAD SUPPORTER NAMES */
+async function loadSupporters(){
+ const {data,error}=await db
+  .from("studyhub_supporters")
+  .select("supporter_name,message")
+  .eq("is_visible",true)
+  .order("created_at",{ascending:false})
+  .limit(50);
+
+ const boxes=[$("donationSupporters"),$("materialsSupporters")];
+
+ boxes.forEach(box=>box.replaceChildren());
+
+ if(error){
+  console.error(error);
+  boxes.forEach(box=>box.textContent="Supporter list is temporarily unavailable.");
+  return;
+ }
+
+ if(!data||!data.length){
+  boxes.forEach(box=>{
+   const p=document.createElement("p");
+   p.className="empty";
+   p.textContent="Our supporters will be recognised here.";
+   box.appendChild(p);
+  });
+  return;
+ }
+
+ boxes.forEach(box=>{
+  data.forEach(person=>{
+   const item=document.createElement("div");
+   item.className="supporter";
+
+   const name=document.createElement("strong");
+   name.textContent="❤️ "+person.supporter_name;
+   item.appendChild(name);
+
+   if(person.message){
+    const msg=document.createElement("p");
+    msg.className="muted";
+    msg.textContent=person.message;
+    item.appendChild(msg);
+   }
+
+   box.appendChild(item);
+  });
+ });
+}
+
+/* STAR SELECTION */
+document.querySelectorAll(".star").forEach(button=>{
+ button.addEventListener("click",()=>{
+  selectedRating=Number(button.dataset.rating);
+
+  document.querySelectorAll(".star").forEach(star=>{
+   star.classList.toggle(
+    "active",
+    Number(star.dataset.rating)<=selectedRating
+   );
+  });
+ });
+});
+
+/* LOAD COMMUNITY REVIEWS AND AGGREGATE RATING */
 async function loadReviews(){
  const box=$("reviewsList");
- box.textContent="Loading reviews...";
+ box.textContent="Loading community reviews...";
 
  const {data,error}=await db
   .from("studyhub_support_reviews")
   .select("id,supporter_name,rating,comment,created_at")
   .eq("is_visible",true)
   .order("created_at",{ascending:false})
-  .limit(50);
+  .limit(200);
 
- if(error){console.error(error);box.textContent="Reviews are temporarily unavailable.";return;}
+ if(error){
+  console.error(error);
+  box.textContent="Community reviews are temporarily unavailable.";
+  return;
+ }
+
+ reviewData=data||[];
+
+ const count=reviewData.length;
+ const average=count
+  ?reviewData.reduce((sum,r)=>sum+Number(r.rating),0)/count
+  :0;
+
+ $("averageRating").textContent=average.toFixed(1);
+ $("totalReviews").textContent=count;
+ $("averageStars").textContent=
+  "★".repeat(Math.round(average))+
+  "☆".repeat(5-Math.round(average));
 
  box.replaceChildren();
 
- if(!data||!data.length){
+ if(!count){
   const p=document.createElement("p");
   p.className="empty";
-  p.textContent="Be the first to leave a review.";
+  p.textContent="No reviews yet. Be the first to rate Study Hub Zim!";
   box.appendChild(p);
   return;
  }
 
- data.forEach(review=>{
+ reviewData.forEach(review=>{
   const card=document.createElement("article");
   card.className="review";
 
@@ -241,7 +587,9 @@ async function loadReviews(){
 
   const stars=document.createElement("span");
   stars.className="review-stars";
-  stars.textContent="★".repeat(review.rating)+"☆".repeat(5-review.rating);
+  stars.textContent=
+   "★".repeat(Number(review.rating))+
+   "☆".repeat(5-Number(review.rating));
 
   head.append(name,stars);
 
@@ -250,79 +598,36 @@ async function loadReviews(){
 
   const date=document.createElement("div");
   date.className="muted";
-  date.style.marginTop="8px";
-  date.textContent=review.created_at?new Date(review.created_at).toLocaleDateString():"";
+  date.textContent=review.created_at
+   ?new Date(review.created_at).toLocaleDateString()
+   :"";
 
   card.append(head,comment,date);
   box.appendChild(card);
  });
 }
 
-async function loadSupporters(){
- const box=$("supportersList");
-
- const {data,error}=await db
-  .from("studyhub_supporters")
-  .select("supporter_name,message")
-  .eq("is_visible",true)
-  .order("created_at",{ascending:false})
-  .limit(50);
-
- if(error){console.error(error);box.textContent="Supporter list is temporarily unavailable.";return;}
-
- box.replaceChildren();
-
- if(!data||!data.length){
-  const p=document.createElement("p");
-  p.className="empty";
-  p.textContent="Our supporters will be recognised here.";
-  box.appendChild(p);
-  return;
- }
-
- data.forEach(person=>{
-  const item=document.createElement("div");
-  item.className="supporter";
-
-  const name=document.createElement("strong");
-  name.textContent=person.supporter_name;
-  item.appendChild(name);
-
-  if(person.message){
-   const msg=document.createElement("p");
-   msg.className="muted";
-   msg.textContent=person.message;
-   item.appendChild(msg);
-  }
-  box.appendChild(item);
- });
-}
-
-/* STAR RATING */
-document.querySelectorAll(".star").forEach(button=>{
- button.addEventListener("click",()=>{
-  selectedRating=Number(button.dataset.rating);
-  document.querySelectorAll(".star").forEach(star=>{
-   star.classList.toggle("active",Number(star.dataset.rating)<=selectedRating);
-  });
- });
-});
-
 /* SUBMIT REVIEW */
 $("reviewForm").addEventListener("submit",async event=>{
  event.preventDefault();
+
  const comment=$("reviewComment").value.trim();
 
- if(!comment){setStatus("reviewStatus","Please enter a comment.",true);return;}
+ if(!comment){
+  setStatus("reviewStatus","Please enter a comment.",true);
+  return;
+ }
 
  $("reviewSubmit").disabled=true;
  setStatus("reviewStatus","Submitting your review...");
 
- const {error}=await db.from("studyhub_support_reviews").insert({
-  supporter_name:$("reviewName").value.trim()||null,
-  rating:selectedRating,
-  comment
- });
+ const {error}=await db
+  .from("studyhub_support_reviews")
+  .insert({
+   supporter_name:$("reviewName").value.trim()||null,
+   rating:selectedRating,
+   comment:comment
+  });
 
  $("reviewSubmit").disabled=false;
 
@@ -334,8 +639,12 @@ $("reviewForm").addEventListener("submit",async event=>{
 
  $("reviewForm").reset();
  selectedRating=1;
+
  document.querySelectorAll(".star").forEach(star=>{
-  star.classList.toggle("active",Number(star.dataset.rating)===1);
+  star.classList.toggle(
+   "active",
+   Number(star.dataset.rating)===1
+  );
  });
 
  setStatus("reviewStatus","Thank you! Your review has been published.");
@@ -348,16 +657,28 @@ $("materialForm").addEventListener("submit",async event=>{
 
  const file=$("materialFile").files[0];
 
- if(!file){setStatus("materialStatus","Please select a PDF file.",true);return;}
- if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){
-  setStatus("materialStatus","Only PDF files are accepted.",true);return;
+ if(!file){
+  setStatus("materialStatus","Please select a PDF file.",true);
+  return;
  }
+
+ if(file.type!=="application/pdf"&&
+    !file.name.toLowerCase().endsWith(".pdf")){
+  setStatus("materialStatus","Only PDF files are accepted.",true);
+  return;
+ }
+
  if(file.size>15*1024*1024){
-  setStatus("materialStatus","The PDF must be 15 MB or smaller.",true);return;
+  setStatus("materialStatus","The PDF must be 15 MB or smaller.",true);
+  return;
  }
 
  const title=$("materialTitle").value.trim();
- if(!title){setStatus("materialStatus","Please enter a material title.",true);return;}
+
+ if(!title){
+  setStatus("materialStatus","Please enter a material title.",true);
+  return;
+ }
 
  $("materialSubmit").disabled=true;
  setStatus("materialStatus","Uploading your PDF...");
@@ -366,7 +687,10 @@ $("materialForm").addEventListener("submit",async event=>{
 
  const {error:uploadError}=await db.storage
   .from("studyhub-support-materials")
-  .upload(path,file,{contentType:"application/pdf",upsert:false});
+  .upload(path,file,{
+   contentType:"application/pdf",
+   upsert:false
+  });
 
  if(uploadError){
   $("materialSubmit").disabled=false;
@@ -390,6 +714,7 @@ $("materialForm").addEventListener("submit",async event=>{
 
  if(recordError){
   console.error(recordError);
+
   const {error:cleanupError}=await db.storage
    .from("studyhub-support-materials")
    .remove([path]);
@@ -407,11 +732,18 @@ $("materialForm").addEventListener("submit",async event=>{
 
  $("materialForm").reset();
  $("materialSubmit").disabled=false;
- setStatus("materialStatus","Thank you! Your material was submitted for administrator review.");
+
+ setStatus(
+  "materialStatus",
+  "Thank you! Your material was submitted for administrator review."
+ );
 });
 
-/* LOAD PUBLIC CONTENT */
-Promise.all([loadSupportSettings(),loadReviews(),loadSupporters()]);
+/* LOAD INITIAL CONTENT */
+Promise.all([
+ loadSupportSettings(),
+ loadSupporters()
+]);
 </script>
 </body>
 </html>
