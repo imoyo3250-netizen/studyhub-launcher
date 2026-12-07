@@ -80,6 +80,13 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
   </form>
   <div id="status" class="status" role="status" aria-live="polite"></div>
  </div>
+ <button
+ id="subscribeButton"
+ class="primary hidden"
+ type="button"
+>
+ SUBSCRIBE NOW
+</button>
 </section>
 
 <section id="dashboard" class="hidden">
@@ -299,6 +306,31 @@ async function checkSubscription(role,profile){
   };
  }
 }
+ if(!access.allowed){
+
+ if(access.paymentRequired){
+
+  message(
+   "Subscription required: "+
+   access.currency+" "+access.amount+
+   ". Subscribe to continue.",
+   "error"
+  );
+
+  $("subscribeButton").classList.remove("hidden");
+
+ }else{
+
+  $("subscribeButton").classList.add("hidden");
+
+  message(
+   access.reason||
+   "Access to this section is restricted.",
+   "error"
+  );
+ }
+ return;
+}
 
 async function loadProfile(user){
 
@@ -372,14 +404,29 @@ async function loadProfile(user){
 
   if(!access.allowed){
 
-   if(access.paymentRequired){
-    message(
-     "Subscription required. Please pay "+
-     access.currency+" "+access.amount+
-     " to access this section.",
-     "error"
-    );
-   }else{
+ if(access.paymentRequired){
+
+  message(
+   "Subscription required: "+
+   access.currency+" "+access.amount+
+   ". Subscribe to continue.",
+   "error"
+  );
+
+  $("subscribeButton").classList.remove("hidden");
+
+ }else{
+
+  $("subscribeButton").classList.add("hidden");
+
+  message(
+   access.reason||
+   "Access to this section is restricted.",
+   "error"
+  );
+ }
+ return;
+}
     message(
      access.reason||
      "Access to this section is restricted.",
