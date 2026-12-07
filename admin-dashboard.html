@@ -1576,6 +1576,129 @@ async function verifyAdminAccess(){
  }
 }
 
+async function subscriptionAdminRequest(action, extra = {}) {
+  const { data, error } = await db.functions.invoke(
+    "subscription-admin",
+    { body: { action, ...extra } }
+  );
+
+  if (error) throw new Error(error.message);
+  if (data?.error) throw new Error(data.error);
+
+  return data;
+}
+
+function subscriptionStatus(message, isError = false) {
+  const el = $("subscriptionAdminStatus");
+  el.className = isError ? "status error" : "status";
+  el.textContent = message;
+}
+
+async function loadSubscriptionSettings() {
+  subscriptionStatus("Loading subscription settings...");
+
+  try {
+    const data = await subscriptionAdminRequest("get_settings");
+    const s = data.settings;
+
+    $("studentPaymentsEnabled").checked = s.student_payments_enabled;
+    $("tutorPaymentsEnabled").checked = s.tutor_payments_enabled;
+    $("studentSubscriptionAmount").value = s.student_amount;
+    $("tutorSubscriptionAmount").value = s.tutor_amount;
+    $("subscriptionDuration").value = s.subscription_days;
+
+    const container = $("subscriptionAreasList");
+    container.replaceChildren();
+
+    data.areas.forEach(area => {
+      const section = document.createElement("section");
+      section.style.padding = "12px";
+      section.style.marginBottom = "10px";
+      section.style.border = "1px solid #ccc";
+      section.style.borderRadius = "8px";
+
+      const heading = document.createElement("h4");
+      heading.textContent = area.area_name;
+      section.appendChild(heading);
+
+      const fields = [
+        ["student_enabled", "Students can access"],
+        ["student_requires_payment", "Students must pay"],
+        ["tutor_enabled", "Tutors can access"],
+        ["tutor_requires_payment", "Tutors must pay"]
+      ];
+
+      fields.forEach(([field, label]) => {
+        const wrapper = document.createElement("label");
+        wrapper.style.display = "block";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = !!area[field];
+        checkbox.dataset.area = area.area_key;
+        checkbox.dataset.field = field;
+
+        wrapper.append(checkbox, document.createTextNode(" " + label));
+        section.appendChild(wrapper);
+      });
+
+      container.appendChild(section);
+    });
+
+    subscriptionStatus("Settings loaded successfully.");
+  } catch (error) {
+    subscriptionStatus("Could not load settings: " + error.message, true);
+  }
+}
+
+async function saveSubscriptionSettings() {
+  subscriptionStatus("Saving payment settings...");
+
+  try {
+    const settings = {
+      student_payments_enabled: $("studentPaymentsEnabled").checked,
+      tutor_payments_enabled: $("tutorPaymentsEnabled").checked,
+      student_amount: Number($("studentSubscriptionAmount").value),
+      tutor_amount: Number($("tutorSubscriptionAmount").value),
+      subscription_days: Number($("subscriptionDuration").value)
+    };
+
+    await subscriptionAdminRequest("save_settings", { settings });
+    subscriptionStatus("Payment settings saved successfully.");
+  } catch (error) {
+    subscriptionStatus("Could not save: " + error.message, true);
+  }
+}
+
+async function saveSubscriptionAreas() {
+  subscriptionStatus("Saving homepage access settings...");
+
+  try {
+    const areas = {};
+
+    document.querySelectorAll(
+      "#subscriptionAreasList input[data-area]"
+    ).forEach(input => {
+      const key = input.dataset.area;
+
+      if (!areas[key]) {
+        areas[key] = { area_key: key };
+      }
+
+      areas[key][input.dataset.field] = input.checked;
+    });
+
+    await subscriptionAdminRequest(
+      "save_areas",
+      { areas: Object.values(areas) }
+    );
+
+    subscriptionStatus("Homepage access settings saved.");
+  } catch (error) {
+    subscriptionStatus("Could not save: " + error.message, true);
+  }
+}
+
 async function init(){
  await verifyAdminAccess();
 }
