@@ -306,6 +306,57 @@ async function checkSubscription(role,profile){
   };
  }
 }
+ /* START PAYNOW SUBSCRIPTION */
+async function startSubscription(){
+
+ const button=$("subscribeButton");
+
+ button.disabled=true;
+ button.textContent="CONNECTING TO PAYNOW...";
+
+ message("Preparing your payment...");
+
+ try{
+
+  const {data,error}=await db.functions.invoke(
+   "paynow-create",
+   {
+    body:{}
+   }
+  );
+
+  if(error){
+   throw error;
+  }
+
+  if(!data||data.success!==true||!data.payment_url){
+   throw new Error(
+    data?.error||
+    data?.message||
+    "Paynow did not return a payment link."
+   );
+  }
+
+  message(
+   "Payment created. Reference: "+data.reference,
+   "ok"
+  );
+
+  window.location.href=data.payment_url;
+
+ }catch(error){
+
+  console.error("Paynow error:",error);
+
+  message(
+   error.message||"Unable to start payment. Please try again.",
+   "error"
+  );
+
+  button.disabled=false;
+  button.textContent="SUBSCRIBE NOW";
+ }
+}
 async function loadProfile(user){
 
  const {data:profile,error}=await db.from("profiles")
@@ -556,7 +607,10 @@ $("toggleButton").addEventListener("click",()=>{
 });
 
 $("accountType").addEventListener("change",updateForm);
-
+$("subscribeButton").addEventListener(
+ "click",
+ startSubscription
+);
 $("signOutButton").addEventListener("click",async()=>{
 
  $("signOutButton").disabled=true;
