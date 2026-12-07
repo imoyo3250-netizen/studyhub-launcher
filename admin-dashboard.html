@@ -1767,7 +1767,9 @@ async function loadSubscriptionSettings() {
         checkbox.type = "checkbox";
         checkbox.checked = !!area[field];
         checkbox.dataset.area = area.area_key;
+       checkbox.dataset.areaName = area.area_name;
         checkbox.dataset.field = field;
+       
 
         wrapper.append(checkbox, document.createTextNode(" " + label));
         section.appendChild(wrapper);
@@ -1813,7 +1815,10 @@ async function saveSubscriptionAreas() {
       const key = input.dataset.area;
 
       if (!areas[key]) {
-        areas[key] = { area_key: key };
+        areas[key] = {
+  area_key: key,
+  area_name: input.dataset.areaName
+};
       }
 
       areas[key][input.dataset.field] = input.checked;
