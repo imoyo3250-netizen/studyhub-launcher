@@ -759,6 +759,67 @@ button{cursor:pointer}
 
  </div>
  </div>
+ <!-- PRODUCT CATEGORIES MANAGEMENT -->
+<div id="storeCategoriesPanel" class="store-panel" style="display:none">
+
+ <div class="store-form-header">
+  <div>
+   <span class="store-eyebrow">STORE MANAGEMENT</span>
+   <h2>Product Categories</h2>
+   <p>Organise products into categories for the Study Hub Zim Store.</p>
+  </div>
+  <span class="store-step-count">CATEGORIES</span>
+ </div>
+
+ <div class="store-section">
+
+  <div class="store-section-title">
+   <span>＋</span>
+   <div>
+    <h3>Add a category</h3>
+    <p>Create a new product category.</p>
+   </div>
+  </div>
+
+  <label for="storeNewCategory">Category name</label>
+  <input id="storeNewCategory" type="text"
+   placeholder="e.g. Anatomy Models">
+
+  <button type="button" id="storeAddCategory"
+   class="store-publish" style="margin-top:15px">
+   Add Category
+  </button>
+
+  <div id="storeCategoriesStatus" class="status">
+   Your existing categories will appear below.
+  </div>
+
+  <div class="store-section-title" style="margin-top:28px">
+   <span>▤</span>
+   <div>
+    <h3>Existing categories</h3>
+    <p>Review and manage your store categories.</p>
+   </div>
+  </div>
+
+  <div class="user-table-wrap">
+   <table class="user-table">
+    <thead>
+     <tr>
+      <th>Category name</th>
+      <th>Actions</th>
+     </tr>
+    </thead>
+    <tbody id="storeCategoriesTable">
+     <tr>
+      <td colspan="2">Categories have not been loaded.</td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+
+ </div>
+</div>
 <div id="workspaceStatus" class="status">Choose an action.</div>
 
 </section>
