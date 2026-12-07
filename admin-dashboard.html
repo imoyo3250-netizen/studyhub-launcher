@@ -2010,7 +2010,10 @@ if(k==="payments" && action==="EcoCash Integration"){
   $("ecocashAdminPanel").style.display="block";
   return;
 }
- 
+ if(k==="payments" && action==="Transaction Logs"){
+  $("transactionLogsPanel").style.display="block";
+  return;
+}
  if(k==="support"){
   $("supportAdminPanel").style.display="block";
 
