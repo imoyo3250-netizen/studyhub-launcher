@@ -1713,8 +1713,25 @@ async function subscriptionAdminRequest(action, extra = {}) {
     { body: { action, ...extra } }
   );
 
-  if (error) throw new Error(error.message);
-  if (data?.error) throw new Error(data.error);
+  
+if (error) {
+  let message = error.message || "Request failed.";
+
+  try {
+    const response = error.context;
+    if (response && typeof response.clone === "function") {
+      const payload = await response.clone().json();
+      message = payload.details || payload.error || message;
+    }
+  } catch (_) {}
+
+  throw new Error(message);
+}
+
+if (data?.error) {
+  throw new Error(data.details || data.error);
+}
+
 
   return data;
 }
@@ -1796,7 +1813,9 @@ async function saveSubscriptionSettings() {
       subscription_days: Number($("subscriptionDuration").value)
     };
 
-    await subscriptionAdminRequest("save_settings", { settings });
+    
+await subscriptionAdminRequest("save_settings", settings);
+
     subscriptionStatus("Payment settings saved successfully.");
   } catch (error) {
     subscriptionStatus("Could not save: " + error.message, true);
