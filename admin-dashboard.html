@@ -2253,6 +2253,124 @@ function competitionAdminEscape(value){
     "'":"&#039;"
   }[char]));
 }
+ 
+async function openCompetitionManagement(){
+
+  let panel = $("competitionManagementPanel");
+
+  if(!panel){
+    panel = document.createElement("div");
+    panel.id = "competitionManagementPanel";
+    panel.className = "mini-panel";
+    panel.style.marginTop = "15px";
+    $("workspaceActions").after(panel);
+  }
+
+  panel.style.display = "block";
+
+  panel.innerHTML = `
+    <h2>⚙️ Manage Competitions</h2>
+    <p>View and manage competitions created by all lecturers.</p>
+
+    <button onclick="loadCompetitionManagement()">
+      ↻ Refresh Competitions
+    </button>
+
+    <div id="competitionManagementStatus" class="status">
+      Loading competitions...
+    </div>
+
+    <div id="competitionManagementRows"
+         style="overflow-x:auto"></div>
+  `;
+
+  await loadCompetitionManagement();
+}
+
+async function loadCompetitionManagement(){
+
+  const status = $("competitionManagementStatus");
+  const rows = $("competitionManagementRows");
+
+  if(!status || !rows) return;
+
+  status.className = "status";
+  status.textContent = "Loading all competitions...";
+  rows.innerHTML = "";
+
+  try{
+
+    const {data:exams,error:examError} = await db
+      .from("exams")
+      .select("id,title,subject,is_published,created_by,created_at")
+      .ilike("title","Online Competition %")
+      .order("created_at",{ascending:false});
+
+    if(examError) throw examError;
+
+    if(!exams || exams.length === 0){
+      status.textContent = "No competitions found.";
+      return;
+    }
+
+    const examIds = exams.map(exam => exam.id);
+
+    const {data:details,error:detailsError} = await db
+      .from("competition_details")
+      .select("*")
+      .in("exam_id",examIds);
+
+    if(detailsError) throw detailsError;
+
+    const detailMap = new Map(
+      (details || []).map(item => [item.exam_id,item])
+    );
+
+    rows.innerHTML = `
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead>
+          <tr>
+            <th>Competition</th>
+            <th>Subject</th>
+            <th>Level</th>
+            <th>Registration closes</th>
+            <th>Starts</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${exams.map(exam => {
+            const d = detailMap.get(exam.id) || {};
+
+            return `
+              <tr style="border-bottom:1px solid #28506b">
+                <td>${competitionAdminEscape(exam.title)}</td>
+                <td>${competitionAdminEscape(d.subject || exam.subject || "—")}</td>
+                <td>${competitionAdminEscape(d.education_level || "—")}</td>
+                <td>${competitionAdminEscape(d.registration_closes_at || "—")}</td>
+                <td>${competitionAdminEscape(d.competition_starts_at || "—")}</td>
+                <td>${exam.is_published ? "Published" : "Draft"}</td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+
+    status.className = "status ok";
+    status.textContent =
+      exams.length + " competition(s) loaded successfully.";
+
+  }catch(error){
+
+    console.error("Competition management error:",error);
+
+    status.className = "status error";
+    status.textContent =
+      "Could not load competitions: " + error.message;
+  }
+}
+
 
 let competitionAdminData = [];
 
