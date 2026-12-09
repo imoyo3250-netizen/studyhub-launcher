@@ -570,9 +570,12 @@ function renderCompetitions(){
     return;
   }
 
-  const matching = competitions.filter(item =>
-    item.education_level === currentLevel
-  );
+  const now = new Date();
+
+const matching = competitions.filter(item =>
+  item.education_level === currentLevel &&
+  new Date(item.registration_closes_at) > now
+);
 
   if(!matching.length){
     list.textContent =
