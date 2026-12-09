@@ -2632,6 +2632,49 @@ async function closeCompetition(examId){
   }
 }
 
+async function deleteCompetition(examId){
+
+  const confirmed=confirm(
+    "PERMANENTLY DELETE this competition?\n\n"+
+    "This will remove its exam, questions, answers, registrations, attempts, results and schedule.\n\n"+
+    "This action CANNOT be undone."
+  );
+
+  if(!confirmed) return;
+
+  const finalCheck=prompt(
+    "Type DELETE to confirm permanent deletion:"
+  );
+
+  if(finalCheck!=="DELETE"){
+    alert("Deletion cancelled.");
+    return;
+  }
+
+  try{
+
+    const {error}=await db.rpc(
+      "delete_competition",
+      {p_exam_id:examId}
+    );
+
+    if(error) throw error;
+
+    alert("Competition permanently deleted from Supabase.");
+
+    await loadCompetitionManagement();
+
+  }catch(error){
+
+    console.error("Delete competition error:",error);
+
+    alert(
+      "Competition could not be deleted: "+error.message
+    );
+
+  }
+}
+
 
 let competitionAdminData = [];
 
