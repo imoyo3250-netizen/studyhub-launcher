@@ -703,13 +703,17 @@ async function loadRegisteredCompetitions(){
 
     if(error) throw error;
 
-    if(!data || !data.length){
-      content.textContent =
-        "You have not registered for any competitions yet.";
-      return;
-    }
+    const activeRegistrations = (data || []).filter(item =>
+  new Date(item.ends_at) > new Date()
+);
 
-    content.innerHTML = data.map(item=>{
+if(!activeRegistrations.length){
+  content.textContent =
+    "You have no active registered competitions.";
+  return;
+}
+
+    content.innerHTML = activeRegistrations.map(item=>{
       const now = new Date();
       const starts = new Date(item.starts_at);
       const ends = new Date(item.ends_at);
