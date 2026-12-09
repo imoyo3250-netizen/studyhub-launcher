@@ -6,33 +6,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#02040a">
 <title>Study Hub Zim — Shared Login</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#071727,#02060c 55%,#000);color:white;font-family:Arial,sans-serif}
-main{width:100%;max-width:560px;padding:22px;border:1px solid #25394d;border-radius:16px;background:linear-gradient(145deg,#142333,#07101a);box-shadow:0 8px 25px #0009}
+body{
+ margin:0;padding:16px;min-height:100vh;display:grid;place-items:center;
+ background:radial-gradient(ellipse at top,#071727,#02060c 55%,#000);
+ color:white;font-family:Arial,sans-serif
+}
+main{
+ width:100%;max-width:560px;padding:22px;border:1px solid #25394d;
+ border-radius:16px;background:linear-gradient(145deg,#142333,#07101a);
+ box-shadow:0 8px 25px #0009
+}
 header{text-align:center;margin-bottom:22px}
 .logo{font-size:44px}
 h1{margin:5px 0;font-size:30px}
 h2,h3{color:#f3f8ff}
 p{line-height:1.5;color:#b8c9d8}
-.panel{border:1px solid #25394d;border-radius:14px;padding:16px;margin:12px 0;background:#0b1723}
-button,.button{display:block;width:100%;padding:13px;margin-top:10px;border:1px solid #087fff;border-radius:10px;font:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer}
+.panel{
+ border:1px solid #25394d;border-radius:14px;padding:16px;
+ margin:12px 0;background:#0b1723
+}
+button,.button{
+ display:block;width:100%;padding:13px;margin-top:10px;
+ border:1px solid #087fff;border-radius:10px;font:inherit;
+ font-weight:800;text-align:center;text-decoration:none;cursor:pointer
+}
 button:disabled{opacity:.6;cursor:not-allowed}
 .primary{background:linear-gradient(145deg,#073d82,#06172d);color:white}
 .secondary{background:#092d40;border-color:#287e9e;color:#00d9ed}
 .light{background:#142333;border-color:#344e63;color:white}
-input,select{display:block;width:100%;padding:12px;margin:7px 0 14px;border:1px solid #34516a;border-radius:9px;background:#020b14;color:white;font:inherit}
+input,select{
+ display:block;width:100%;padding:12px;margin:7px 0 14px;
+ border:1px solid #34516a;border-radius:9px;
+ background:#020b14;color:white;font:inherit
+}
 label{font-size:13px;font-weight:800;color:#dceaf7}
 .hidden{display:none!important}
-.status{padding:10px;margin-top:12px;border:1px solid #16415d;border-radius:8px;background:#071a2a;color:#bfeaff;overflow-wrap:anywhere}
+.status{
+ padding:10px;margin-top:12px;border:1px solid #16415d;
+ border-radius:8px;background:#071a2a;color:#bfeaff;overflow-wrap:anywhere
+}
 .error{background:#301016;border-color:#8b2637;color:#ffc5c5}
 .ok{background:#092c22;border-color:#167b59;color:#b7ffdb}
 footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
-.level-tag{display:inline-block;padding:7px 12px;margin:5px 0 12px;border:1px solid #287e9e;border-radius:20px;color:#00d9ed;font-size:13px;font-weight:bold}
+.level-tag{
+ display:inline-block;padding:7px 12px;margin:5px 0 12px;
+ border:1px solid #287e9e;border-radius:20px;
+ color:#00d9ed;font-size:13px;font-weight:bold
+}
 </style>
 </head>
+
 <body>
 <main>
+
 <header>
  <div class="logo">🎓</div>
  <h1>Study Hub Zim</h1>
@@ -44,7 +73,9 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
  <div class="panel">
   <h2 id="heading">User Login</h2>
   <p id="description">Sign in or create your Study Hub Zim account.</p>
+
   <form id="authForm">
+
    <div id="registrationFields" class="hidden">
     <label for="fullName">Full Name</label>
     <input id="fullName" autocomplete="name" placeholder="Your full name">
@@ -67,26 +98,33 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
    </div>
 
    <label for="email">Email Address</label>
-   <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+   <input id="email" type="email" autocomplete="email"
+          required placeholder="you@example.com">
 
    <label for="username">Username</label>
-   <input id="username" autocomplete="username" required placeholder="Your username">
+   <input id="username" autocomplete="username"
+          required placeholder="Your username">
 
    <label for="password">Password</label>
-   <input id="password" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters">
+   <input id="password" type="password" minlength="6"
+          autocomplete="current-password" required
+          placeholder="At least 6 characters">
 
-   <button class="primary" id="submitButton" type="submit">USER LOGIN</button>
-   <button class="secondary" id="toggleButton" type="button">CREATE NEW ACCOUNT</button>
+   <button class="primary" id="submitButton" type="submit">
+    USER LOGIN
+   </button>
+
+   <button class="secondary" id="toggleButton" type="button">
+    CREATE NEW ACCOUNT
+   </button>
   </form>
+
   <div id="status" class="status" role="status" aria-live="polite"></div>
  </div>
- <button
- id="subscribeButton"
- class="primary hidden"
- type="button"
->
- SUBSCRIBE NOW
-</button>
+
+ <button id="subscribeButton" class="primary hidden" type="button">
+  SUBSCRIBE NOW
+ </button>
 </section>
 
 <section id="dashboard" class="hidden">
@@ -106,15 +144,23 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
    <p>Your tutor application is awaiting administrator approval.</p>
   </div>
 
-  <button class="light" id="signOutButton" type="button">SIGN OUT</button>
+  <button class="light" id="signOutButton" type="button">
+   SIGN OUT
+  </button>
  </div>
 </section>
 
 <footer>STUDY HUB ZIM · Learning today. Leading tomorrow.</footer>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+/* ======================================
+   SUPABASE CONNECTION
+====================================== */
+
 const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
 const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
 
@@ -131,13 +177,26 @@ const db=window.supabase.createClient(
  }
 );
 
+/* ======================================
+   PAGE SETTINGS
+====================================== */
+
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
+
 const requestedLevel=params.get("level");
 const adminMode=params.get("mode")==="admin";
 
+/* Only accept the intended competition return destination. */
+const returnTo=
+ params.get("return")==="online-competition.html"
+  ? "./online-competition.html"
+  : null;
+
 const validLevels=["O-Level","A-Level","University"];
-const selectedLevel=validLevels.includes(requestedLevel)?requestedLevel:null;
+
+const selectedLevel=
+ validLevels.includes(requestedLevel)?requestedLevel:null;
 
 const adminRoles=[
  "admin",
@@ -161,13 +220,24 @@ const areaKeys={
  "O-Level":"olevel"
 };
 
+/* ======================================
+   MESSAGES
+====================================== */
+
 function message(text,type=""){
  $("status").textContent=text;
  $("status").className="status "+type;
 }
 
+/* ======================================
+   FORM DISPLAY
+====================================== */
+
 function updateForm(){
- $("registrationFields").classList.toggle("hidden",!registrationMode);
+
+ $("registrationFields").classList.toggle(
+  "hidden",!registrationMode
+ );
 
  $("heading").textContent=
   adminMode?"Administrator Login":
@@ -177,7 +247,9 @@ function updateForm(){
   adminMode?"Restricted administrator access.":
   registrationMode?"Register your Study Hub Zim account.":
   selectedLevel?"Sign in to your "+selectedLevel+" account.":
-  "Sign in or create your Study Hub Zim account.";
+  returnTo?
+   "Sign in to access Study Hub Online Competition.":
+   "Sign in or create your Study Hub Zim account.";
 
  $("submitButton").textContent=
   registrationMode?"CREATE ACCOUNT":"USER LOGIN";
@@ -193,7 +265,9 @@ function updateForm(){
 
  const isStudent=$("accountType").value==="student";
 
- $("educationLevel").required=registrationMode&&isStudent;
+ $("educationLevel").required=
+  registrationMode&&isStudent;
+
  $("educationField").classList.toggle("hidden",!isStudent);
 
  if(registrationMode&&isStudent&&selectedLevel){
@@ -206,7 +280,12 @@ if(selectedLevel){
  $("selectedLevel").classList.remove("hidden");
 }
 
+/* ======================================
+   STUDENT / TUTOR DASHBOARD
+====================================== */
+
 function showDashboard(email,profile){
+
  $("auth").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
 
@@ -220,6 +299,7 @@ function showDashboard(email,profile){
  $("tutorArea").classList.add("hidden");
 
  if(role==="tutor"){
+
   $("accountInfo").textContent=
    "Tutor account · "+profile.account_status;
 
@@ -247,17 +327,23 @@ function showDashboard(email,profile){
    [level];
 
  levels.filter(Boolean).forEach(item=>{
+
   const a=document.createElement("a");
+
   a.className="button primary";
   a.href=platformUrls[item];
   a.textContent="OPEN "+item.toUpperCase()+" →";
+
   links.appendChild(a);
  });
 
  $("studentArea").classList.remove("hidden");
 }
 
-/* SUBSCRIPTION ACCESS CHECK */
+/* ======================================
+   SUBSCRIPTION ACCESS CHECK
+====================================== */
+
 async function checkSubscription(role,profile){
 
  if(role!=="student"){
@@ -277,6 +363,7 @@ async function checkSubscription(role,profile){
  message("Checking your subscription...");
 
  try{
+
   const {data:access,error}=await db.functions.invoke(
    "subscription-access",
    {
@@ -287,6 +374,7 @@ async function checkSubscription(role,profile){
   );
 
   if(error||!access){
+
    console.error("Subscription check error:",error);
 
    return {
@@ -298,6 +386,7 @@ async function checkSubscription(role,profile){
   return access;
 
  }catch(error){
+
   console.error("Subscription check failed:",error);
 
   return {
@@ -306,7 +395,11 @@ async function checkSubscription(role,profile){
   };
  }
 }
- /* START PAYNOW SUBSCRIPTION */
+
+/* ======================================
+   PAYNOW SUBSCRIPTION
+====================================== */
+
 async function startSubscription(){
 
  const button=$("subscribeButton");
@@ -325,11 +418,10 @@ async function startSubscription(){
    }
   );
 
-  if(error){
-   throw error;
-  }
+  if(error) throw error;
 
   if(!data||data.success!==true||!data.payment_url){
+
    throw new Error(
     data?.error||
     data?.message||
@@ -357,6 +449,11 @@ async function startSubscription(){
   button.textContent="SUBSCRIBE NOW";
  }
 }
+
+/* ======================================
+   LOAD AND VERIFY USER PROFILE
+====================================== */
+
 async function loadProfile(user){
 
  const {data:profile,error}=await db.from("profiles")
@@ -365,10 +462,12 @@ async function loadProfile(user){
   .maybeSingle();
 
  if(error||!profile){
+
   message(
    "Could not load your account profile. Contact the administrator.",
    "error"
   );
+
   return;
  }
 
@@ -378,37 +477,56 @@ async function loadProfile(user){
   profile.account_status||"active"
  ).toLowerCase();
 
+ /* Administrator login remains separate. */
+
  if(adminRoles.includes(role)&&adminMode){
   location.assign("./admin-dashboard.html");
   return;
  }
 
  if(adminMode){
+
   await db.auth.signOut();
-  message("This account does not have administrator access.","error");
+
+  message(
+   "This account does not have administrator access.",
+   "error"
+  );
+
   return;
  }
 
+ /* Account status verification. */
+
  if(status==="suspended"||status==="rejected"){
+
   await db.auth.signOut();
+
   message(
    "Your account is not currently permitted to access the platform.",
    "error"
   );
+
   return;
  }
 
  if(status==="pending"&&role!=="tutor"){
+
   await db.auth.signOut();
+
   message("Your account is awaiting approval.","error");
+
   return;
  }
+
+ /* Verify the selected education level. */
 
  if(
   role==="student"&&
   selectedLevel&&
   profile.education_level!==selectedLevel
  ){
+
   await db.auth.signOut();
 
   message(
@@ -417,46 +535,64 @@ async function loadProfile(user){
    ". Please select the correct section on the homepage.",
    "error"
   );
+
   return;
  }
-  /* Check subscription for every student login. */
 
-  if(role==="student"){
+ /* Subscription verification for students. */
 
-   const access=await checkSubscription(role,profile);
+ if(role==="student"){
 
-   if(!access.allowed){
+  const access=await checkSubscription(role,profile);
 
-    if(access.paymentRequired){
+  if(!access.allowed){
 
-     message(
-      "Subscription required: "+
-      access.currency+" "+access.amount+
-      ". Subscribe to continue.",
-      "error"
-     );
+   if(access.paymentRequired){
 
-     $("subscribeButton").classList.remove("hidden");
+    message(
+     "Subscription required: "+
+     access.currency+" "+access.amount+
+     ". Subscribe to continue.",
+     "error"
+    );
 
-    }else{
+    $("subscribeButton").classList.remove("hidden");
 
-     $("subscribeButton").classList.add("hidden");
+   }else{
 
-     message(
-      access.reason||
-      "Access to this section is restricted.",
-      "error"
-     );
-    }
+    $("subscribeButton").classList.add("hidden");
 
-    return;
+    message(
+     access.reason||
+     "Access to this section is restricted.",
+     "error"
+    );
    }
 
-   $("subscribeButton").classList.add("hidden");
+   return;
   }
 
-  showDashboard(user.email,profile);
+  $("subscribeButton").classList.add("hidden");
+ }
+
+ /* ======================================
+    ONLINE COMPETITION REDIRECT
+ ====================================== */
+
+ if(returnTo&&role==="student"){
+
+  window.location.replace(returnTo);
+  return;
+ }
+
+ /* All ordinary login routes remain unchanged. */
+
+ showDashboard(user.email,profile);
 }
+
+/* ======================================
+   SIGN IN
+====================================== */
 
 async function signIn(){
 
@@ -465,7 +601,12 @@ async function signIn(){
  const password=$("password").value;
 
  if(!email||!username||!password){
-  message("Enter your email, username and password.","error");
+
+  message(
+   "Enter your email, username and password.",
+   "error"
+  );
+
   return;
  }
 
@@ -477,6 +618,7 @@ async function signIn(){
  });
 
  if(error){
+
   message(error.message,"error");
   return;
  }
@@ -491,22 +633,37 @@ async function signIn(){
   !profile||
   String(profile.username||"").toLowerCase()!==username.toLowerCase()
  ){
+
   await db.auth.signOut();
 
-  message("Username verification failed. Check your details.","error");
+  message(
+   "Username verification failed. Check your details.",
+   "error"
+  );
+
   return;
  }
 
  const role=String(profile.role||"").toLowerCase();
 
  if(adminMode&&!adminRoles.includes(role)){
+
   await db.auth.signOut();
-  message("This account does not have administrator access.","error");
+
+  message(
+   "This account does not have administrator access.",
+   "error"
+  );
+
   return;
  }
 
  await loadProfile(data.user);
 }
+
+/* ======================================
+   CREATE ACCOUNT
+====================================== */
 
 async function register(){
 
@@ -518,14 +675,17 @@ async function register(){
  const educationLevel=$("educationLevel").value;
 
  if(!email||!username||password.length<6||!fullName){
+
   message(
    "Complete all fields. Password must have at least 6 characters.",
    "error"
   );
+
   return;
  }
 
  if(accountType==="student"&&!educationLevel){
+
   message("Select your education level.","error");
   return;
  }
@@ -535,18 +695,22 @@ async function register(){
   selectedLevel&&
   educationLevel!==selectedLevel
  ){
+
   message(
    "Your registration level must match the section selected on the homepage.",
    "error"
   );
+
   return;
  }
 
  message("Creating your account...");
 
  const {data,error}=await db.auth.signUp({
+
   email,
   password,
+
   options:{
    data:{
     username,
@@ -559,22 +723,32 @@ async function register(){
  });
 
  if(error){
+
   message(error.message,"error");
   return;
  }
 
  if(!data.session){
+
   message(
    "Registration submitted. Check your email to verify your account if requested.",
    "ok"
   );
+
   return;
  }
 
- message("Account created successfully. Loading your account...","ok");
+ message(
+  "Account created successfully. Loading your account...",
+  "ok"
+ );
 
  await loadProfile(data.user);
 }
+
+/* ======================================
+   FORM EVENTS
+====================================== */
 
 $("authForm").addEventListener("submit",async event=>{
 
@@ -583,12 +757,15 @@ $("authForm").addEventListener("submit",async event=>{
  $("submitButton").disabled=true;
 
  try{
+
   if(registrationMode){
    await register();
   }else{
    await signIn();
   }
+
  }finally{
+
   $("submitButton").disabled=false;
  }
 });
@@ -606,10 +783,16 @@ $("toggleButton").addEventListener("click",()=>{
 });
 
 $("accountType").addEventListener("change",updateForm);
+
 $("subscribeButton").addEventListener(
  "click",
  startSubscription
 );
+
+/* ======================================
+   SIGN OUT
+====================================== */
+
 $("signOutButton").addEventListener("click",async()=>{
 
  $("signOutButton").disabled=true;
@@ -617,7 +800,9 @@ $("signOutButton").addEventListener("click",async()=>{
  const {error}=await db.auth.signOut({scope:"global"});
 
  if(error){
+
   message("Sign out failed: "+error.message,"error");
+
   $("signOutButton").disabled=false;
   return;
  }
@@ -627,7 +812,10 @@ $("signOutButton").addEventListener("click",async()=>{
  location.replace("./index.html");
 });
 
-/* Do not automatically redirect an admin returning via browser Back. */
+/* ======================================
+   EXISTING SESSION CHECK
+====================================== */
+
 async function checkSession(){
 
  if(adminMode)return;
@@ -639,7 +827,12 @@ async function checkSession(){
  await loadProfile(session.user);
 }
 
+/* ======================================
+   INITIALISE PAGE
+====================================== */
+
 if(adminMode){
+
  $("toggleButton").classList.add("hidden");
  $("toggleButton").disabled=true;
 }
