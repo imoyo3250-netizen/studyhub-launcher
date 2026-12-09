@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#02040a">
-<title>Study Hub Zim — Shared Login</title>
+<title>Study Hub Zim — Login</title>
 
 <style>
 *{box-sizing:border-box}
@@ -72,11 +72,12 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
 <section id="auth">
  <div class="panel">
   <h2 id="heading">User Login</h2>
-  <p id="description">Sign in or create your Study Hub Zim account.</p>
+  <p id="description">Sign in to your Study Hub Zim account.</p>
 
   <form id="authForm">
 
    <div id="registrationFields" class="hidden">
+
     <label for="fullName">Full Name</label>
     <input id="fullName" autocomplete="name" placeholder="Your full name">
 
@@ -95,6 +96,7 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
       <option value="University">University</option>
      </select>
     </div>
+
    </div>
 
    <label for="email">Email Address</label>
@@ -117,6 +119,7 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
    <button class="secondary" id="toggleButton" type="button">
     CREATE NEW ACCOUNT
    </button>
+
   </form>
 
   <div id="status" class="status" role="status" aria-live="polite"></div>
@@ -158,7 +161,7 @@ footer{text-align:center;color:#8298ad;font-size:11px;margin-top:20px}
 
 <script>
 /* ======================================
-   SUPABASE CONNECTION
+   1. SUPABASE CONNECTION
 ====================================== */
 
 const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
@@ -178,7 +181,7 @@ const db=window.supabase.createClient(
 );
 
 /* ======================================
-   PAGE SETTINGS
+   2. PAGE SETTINGS
 ====================================== */
 
 const $=id=>document.getElementById(id);
@@ -187,7 +190,6 @@ const params=new URLSearchParams(location.search);
 const requestedLevel=params.get("level");
 const adminMode=params.get("mode")==="admin";
 
-/* Only accept the intended competition return destination. */
 const returnTo=
  params.get("return")==="online-competition.html"
   ? "./online-competition.html"
@@ -208,11 +210,15 @@ const adminRoles=[
 
 let registrationMode=false;
 
+/* Existing section destinations */
+
 const platformUrls={
  "O-Level":"https://imoyo3250-netizen.github.io/O-Level-/",
  "A-Level":"https://imoyo3250-netizen.github.io/A-Level/",
  "University":"https://imoyo3250-netizen.github.io/medprep/"
 };
+
+/* Subscription area names */
 
 const areaKeys={
  "University":"university",
@@ -221,7 +227,7 @@ const areaKeys={
 };
 
 /* ======================================
-   MESSAGES
+   3. MESSAGES
 ====================================== */
 
 function message(text,type=""){
@@ -230,7 +236,7 @@ function message(text,type=""){
 }
 
 /* ======================================
-   FORM DISPLAY
+   4. LOGIN FORM DISPLAY
 ====================================== */
 
 function updateForm(){
@@ -249,7 +255,7 @@ function updateForm(){
   selectedLevel?"Sign in to your "+selectedLevel+" account.":
   returnTo?
    "Sign in to access Study Hub Online Competition.":
-   "Sign in or create your Study Hub Zim account.";
+   "Sign in to your Study Hub Zim account.";
 
  $("submitButton").textContent=
   registrationMode?"CREATE ACCOUNT":"USER LOGIN";
@@ -281,7 +287,7 @@ if(selectedLevel){
 }
 
 /* ======================================
-   STUDENT / TUTOR DASHBOARD
+   5. DASHBOARD
 ====================================== */
 
 function showDashboard(email,profile){
@@ -293,7 +299,6 @@ function showDashboard(email,profile){
  $("identity").textContent=profile.username+" · "+email;
 
  const role=String(profile.role||"").toLowerCase();
- const isAdmin=adminRoles.includes(role);
 
  $("studentArea").classList.add("hidden");
  $("tutorArea").classList.add("hidden");
@@ -307,41 +312,16 @@ function showDashboard(email,profile){
   return;
  }
 
- const level=selectedLevel||profile.education_level;
-
  $("accountInfo").textContent=
-  (isAdmin?"Administrator":"Student")+
-  " account · "+profile.account_status;
+  "Administrator account · "+profile.account_status;
 
- $("levelInfo").textContent=
-  isAdmin?
-   (level?"Selected platform: "+level:"Choose a platform to open:"):
-   "Education level: "+(profile.education_level||"Not specified");
-
- const links=$("platformLinks");
- links.innerHTML="";
-
- const levels=
-  isAdmin&&!selectedLevel?
-   ["O-Level","A-Level","University"]:
-   [level];
-
- levels.filter(Boolean).forEach(item=>{
-
-  const a=document.createElement("a");
-
-  a.className="button primary";
-  a.href=platformUrls[item];
-  a.textContent="OPEN "+item.toUpperCase()+" →";
-
-  links.appendChild(a);
- });
+ $("levelInfo").textContent="Administrator access";
 
  $("studentArea").classList.remove("hidden");
 }
 
 /* ======================================
-   SUBSCRIPTION ACCESS CHECK
+   6. SUBSCRIPTION ACCESS CHECK
 ====================================== */
 
 async function checkSubscription(role,profile){
@@ -351,7 +331,12 @@ async function checkSubscription(role,profile){
  }
 
  const level=selectedLevel||profile.education_level;
- const areaKey=areaKeys[level];
+
+/* Competition has its own subscription area. */
+
+ const areaKey=returnTo==="./online-competition.html"
+  ?"competition"
+  :areaKeys[level];
 
  if(!areaKey){
   return {
@@ -397,7 +382,7 @@ async function checkSubscription(role,profile){
 }
 
 /* ======================================
-   PAYNOW SUBSCRIPTION
+   7. PAYNOW SUBSCRIPTION
 ====================================== */
 
 async function startSubscription(){
@@ -451,7 +436,7 @@ async function startSubscription(){
 }
 
 /* ======================================
-   LOAD AND VERIFY USER PROFILE
+   8. LOAD AND VERIFY USER PROFILE
 ====================================== */
 
 async function loadProfile(user){
@@ -477,7 +462,7 @@ async function loadProfile(user){
   profile.account_status||"active"
  ).toLowerCase();
 
- /* Administrator login remains separate. */
+/* Administrator login */
 
  if(adminRoles.includes(role)&&adminMode){
   location.assign("./admin-dashboard.html");
@@ -496,7 +481,7 @@ async function loadProfile(user){
   return;
  }
 
- /* Account status verification. */
+/* Account status verification */
 
  if(status==="suspended"||status==="rejected"){
 
@@ -519,7 +504,8 @@ async function loadProfile(user){
   return;
  }
 
- /* Verify the selected education level. */
+/* Verify education level for school/university sections.
+   Competition is a separate area, not an education level. */
 
  if(
   role==="student"&&
@@ -539,7 +525,7 @@ async function loadProfile(user){
   return;
  }
 
- /* Subscription verification for students. */
+/* Subscription verification */
 
  if(role==="student"){
 
@@ -575,9 +561,11 @@ async function loadProfile(user){
   $("subscribeButton").classList.add("hidden");
  }
 
- /* ======================================
-    ONLINE COMPETITION REDIRECT
- ====================================== */
+/* ======================================
+   9. DIRECT SECTION REDIRECTION
+====================================== */
+
+/* Study Hub Online Competition */
 
  if(returnTo&&role==="student"){
 
@@ -585,13 +573,34 @@ async function loadProfile(user){
   return;
  }
 
- /* All ordinary login routes remain unchanged. */
+/* University, A-Level and O-Level */
+
+ if(role==="student"){
+
+  const level=selectedLevel||profile.education_level;
+  const destination=platformUrls[level];
+
+  if(!destination){
+
+   message(
+    "We could not identify your section. Please return to the homepage.",
+    "error"
+   );
+
+   return;
+  }
+
+  window.location.replace(destination);
+  return;
+ }
+
+/* Tutors retain their existing tutor dashboard. */
 
  showDashboard(user.email,profile);
 }
 
 /* ======================================
-   SIGN IN
+   10. SIGN IN
 ====================================== */
 
 async function signIn(){
@@ -662,7 +671,7 @@ async function signIn(){
 }
 
 /* ======================================
-   CREATE ACCOUNT
+   11. CREATE ACCOUNT
 ====================================== */
 
 async function register(){
@@ -747,7 +756,7 @@ async function register(){
 }
 
 /* ======================================
-   FORM EVENTS
+   12. FORM EVENTS
 ====================================== */
 
 $("authForm").addEventListener("submit",async event=>{
@@ -790,7 +799,7 @@ $("subscribeButton").addEventListener(
 );
 
 /* ======================================
-   SIGN OUT
+   13. SIGN OUT
 ====================================== */
 
 $("signOutButton").addEventListener("click",async()=>{
@@ -813,7 +822,7 @@ $("signOutButton").addEventListener("click",async()=>{
 });
 
 /* ======================================
-   EXISTING SESSION CHECK
+   14. EXISTING SESSION CHECK
 ====================================== */
 
 async function checkSession(){
@@ -828,7 +837,7 @@ async function checkSession(){
 }
 
 /* ======================================
-   INITIALISE PAGE
+   15. INITIALISE PAGE
 ====================================== */
 
 if(adminMode){
