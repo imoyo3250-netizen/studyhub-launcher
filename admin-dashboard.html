@@ -2189,6 +2189,167 @@ function openWorkspace(k){
  $("workspaceStatus").textContent=
   "You are inside the "+w[0]+" workspace. Choose a management action.";
 }
+ 
+/* =========================================
+   COMPETITION RESULTS & LEADERSHIP ADMIN
+========================================= */
+
+async function openCompetitionAdmin(){
+
+  const workspace = $("workspace");
+  let panel = $("competitionAdminPanel");
+
+  if(!panel){
+    panel = document.createElement("div");
+    panel.id = "competitionAdminPanel";
+    panel.className = "mini-panel";
+    panel.style.marginTop = "15px";
+
+    $("workspaceActions").after(panel);
+  }
+
+  panel.style.display = "block";
+
+  panel.innerHTML = `
+    <h2>🏆 Competition Results & Rankings</h2>
+
+    <p>Manage competition results, publish rankings and contact winners.</p>
+
+    <button onclick="loadCompetitionAdminResults()">↻ Refresh Results</button>
+
+    <div id="competitionAdminStatus" class="status">
+      Loading competition results...
+    </div>
+
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead>
+          <tr>
+            <th>Competition</th>
+            <th>Level</th>
+            <th>Subject</th>
+            <th>Participant</th>
+            <th>Phone</th>
+            <th>Score</th>
+            <th>Result</th>
+            <th>Publication</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="competitionAdminRows"></tbody>
+      </table>
+    </div>
+  `;
+
+  await loadCompetitionAdminResults();
+}
+
+function competitionAdminEscape(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  }[char]));
+}
+
+let competitionAdminData = [];
+
+async function loadCompetitionAdminResults(){
+
+  const status = $("competitionAdminStatus");
+  const rows = $("competitionAdminRows");
+
+  if(!status || !rows) return;
+
+  status.textContent = "Loading competition results...";
+  rows.innerHTML = "";
+
+  const {data,error} = await db.rpc(
+    "get_competition_admin_results"
+  );
+
+  if(error){
+    status.textContent = "Error: " + error.message;
+    status.className = "status error";
+    return;
+  }
+
+  competitionAdminData = data || [];
+
+  if(!competitionAdminData.length){
+    status.textContent = "No competition results found yet.";
+    return;
+  }
+
+  status.textContent =
+    competitionAdminData.length + " competition result(s) loaded.";
+
+  status.className = "status ok";
+
+  rows.innerHTML = competitionAdminData.map((item,index)=>`
+    <tr style="border-bottom:1px solid #28506b">
+      <td>${competitionAdminEscape(item.exam_title)}</td>
+      <td>${competitionAdminEscape(item.education_level)}</td>
+      <td>${competitionAdminEscape(item.subject)}</td>
+      <td>${competitionAdminEscape(item.full_name)}</td>
+      <td>${competitionAdminEscape(item.phone_number || "Not provided")}</td>
+      <td>${competitionAdminEscape(item.percentage)}%</td>
+      <td>${competitionAdminEscape(item.outcome)}</td>
+      <td>${item.is_published ? "Published" : "Not published"}</td>
+      <td>
+        <button onclick="changeCompetitionPublication(${index},true)">
+          Publish
+        </button>
+        <button onclick="changeCompetitionPublication(${index},false)">
+          Withdraw
+        </button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+async function changeCompetitionPublication(index,publish){
+
+  const item = competitionAdminData[index];
+
+  if(!item) return;
+
+  const action = publish ? "publish" : "withdraw";
+
+  if(!confirm(
+    "Are you sure you want to " + action +
+    " rankings for " + item.exam_title + "?"
+  )) return;
+
+  const status = $("competitionAdminStatus");
+
+  status.textContent = "Updating publication status...";
+
+  const {error} = await db.rpc(
+    "set_competition_leaderboard_publication",
+    {
+      p_exam_id:item.exam_id,
+      p_is_published:publish
+    }
+  );
+
+  if(error){
+    status.textContent = "Error: " + error.message;
+    status.className = "status error";
+    return;
+  }
+
+  status.textContent =
+    publish ? "Rankings published successfully." :
+    "Rankings withdrawn successfully.";
+
+  status.className = "status ok";
+
+  await loadCompetitionAdminResults();
+}
+
 
 function actionNotice(k,i){
   const action=workspaces[k][2][i][1];
@@ -2332,19 +2493,31 @@ if(k==="store" && action==="Sales & Revenue"){
   return;
  }
 
- if(k==="competition"){
+ 
+if(k==="competition"){
+
   if(action==="Create New Competition"){
-    $("workspaceStatus").className="status";
-    $("workspaceStatus").textContent="Opening Competition Exam Creator...";
-    window.location.href=
+    $("workspaceStatus").textContent =
+      "Opening Competition Exam Creator...";
+
+    window.location.href =
       "https://imoyo3250-netizen.github.io/medprep/professor-pdf-import.html?workspace=competition";
+
+    return;
+  }
+
+  if(action==="Results & Rankings"){
+    openCompetitionAdmin();
     return;
   }
 
   $("workspaceStatus").className="status";
-  $("workspaceStatus").textContent=
-    action+" will be connected to Competition Management.";
+  $("workspaceStatus").textContent =
+    action + " will be connected to Competition Management.";
+
   return;
+}
+
 }
 
  $("workspaceStatus").className="status";
