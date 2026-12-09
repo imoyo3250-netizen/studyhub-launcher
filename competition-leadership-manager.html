@@ -1,0 +1,873 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020712">
+<title>Competition Leadership Programmes</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --bg:#020712;--panel:#071827;--line:#168ac2;
+ --cyan:#13d9ee;--blue:#087cff;--muted:#a9bfd0;
+ --white:#f5fbff;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(ellipse at 50% -15%,#0a3153,#020712 55%,#000);
+ color:var(--white);font-family:Arial,sans-serif
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1450px;margin:auto;padding:12px}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;padding:15px;border:1px solid var(--line);
+ border-radius:14px;background:#061421;margin-bottom:12px
+}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{font-size:36px}
+.brand h1{font-size:clamp(18px,3vw,27px);margin:0}
+.brand p,.muted{color:var(--muted);font-size:12px}
+.brand p{margin:5px 0 0}
+.pill{
+ border:1px solid var(--cyan);border-radius:25px;
+ padding:9px 12px;color:#bafaff;font-size:12px
+}
+.layout{
+ display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr);
+ gap:12px
+}
+.panel{
+ background:linear-gradient(145deg,#071a2a,#020b14);
+ border:1px solid var(--line);border-radius:15px;
+ padding:14px;box-shadow:0 0 13px #008cff1a
+}
+.tabs,.tools,.actions{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{margin-bottom:10px}
+.tab,.tool,.btn{
+ border:1px solid #1689bb;background:#071d30;
+ color:#effaff;border-radius:9px;padding:10px 12px
+}
+.tab{flex:1;min-width:100px}
+.tab.active,.btn.primary{
+ background:linear-gradient(100deg,#075ed5,#0739bb)
+}
+.tool{flex:1;min-width:90px}
+h2{font-size:19px;margin:5px 0 10px}
+.head{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px
+}
+input,textarea,select{
+ width:100%;padding:11px;border:1px solid #286487;
+ border-radius:8px;background:#041321;color:white;outline:none
+}
+textarea{min-height:105px;resize:vertical}
+label{
+ display:block;color:#dcecf7;font-size:12px;
+ font-weight:bold;margin:11px 0 5px
+}
+.list{display:grid;gap:9px;margin-top:10px}
+.item{
+ display:grid;grid-template-columns:80px 1fr auto;
+ gap:9px;align-items:center;padding:10px;
+ border:1px solid #17618a;border-radius:10px;background:#061522
+}
+.thumb{
+ width:80px;height:66px;object-fit:cover;
+ border-radius:7px;background:#102c40
+}
+.item h3{font-size:14px;margin:0 0 5px}
+.meta{font-size:11px;color:#9eb6c9}
+.status{
+ display:inline-block;border-radius:20px;
+ padding:4px 8px;font-size:10px;background:#17364c
+}
+.active{background:#06482f;color:#a8ffd1}
+.scheduled{background:#073f70;color:#bde4ff}
+.inactive{background:#35404a;color:#d5dce3}
+.row-actions{display:flex;gap:5px;flex-wrap:wrap}
+.row-actions button{
+ padding:7px;border-radius:7px;border:1px solid #24759c;
+ background:#071b2b;color:white
+}
+.row-actions .danger{border-color:#a33;background:#35131b;color:#ffd6dc}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.upload{
+ border:1px dashed #20bce4;border-radius:9px;
+ padding:12px;text-align:center;background:#061b2b
+}
+.upload input{border:0}
+.preview{
+ max-width:100%;max-height:190px;
+ display:block;margin:8px auto;border-radius:8px
+}
+.check{
+ display:flex;align-items:center;gap:8px;
+ font-size:12px;color:#d9edf9;margin:9px 0
+}
+.check input{width:auto}
+.statusbox{
+ padding:10px;border-radius:8px;background:#102a40;
+ color:#c8eaff;font-size:12px;margin-top:10px;
+ white-space:pre-wrap;overflow-wrap:anywhere
+}
+.statusbox.error{background:#40151d;color:#ffd1d8}
+.statusbox.ok{background:#0d3829;color:#c3ffdf}
+.empty{
+ padding:20px;text-align:center;color:var(--muted);
+ border:1px dashed #24516b;border-radius:9px
+}
+.hidden{display:none!important}
+#gate{max-width:520px;margin:12vh auto}
+.hint{font-size:11px;color:#9eb6c9;line-height:1.5}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+@media(max-width:520px){
+ .wrap{padding:7px}
+ header{align-items:flex-start;flex-direction:column}
+ .item{grid-template-columns:65px 1fr}
+ .thumb{width:65px;height:60px}
+ .row-actions{grid-column:1/-1}
+ .formgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div id="gate" class="panel hidden">
+ <h2>Administrator access required</h2>
+ <p class="muted">Sign in with an authorised Study Hub Zim administrator account.</p>
+ <div id="gateStatus" class="statusbox">Checking access...</div>
+ <button class="btn primary"
+ onclick="location.href='https://imoyo3250-netizen.github.io/studyhub-launcher/login.html?mode=admin'">
+ Go to administrator login
+ </button>
+</div>
+
+<div id="app" class="wrap hidden">
+
+<header>
+ <div class="brand">
+  <div class="logo">⭐</div>
+  <div>
+   <h1>Leadership Programmes & Notice Board</h1>
+   <p>Manage Online Competition notices, leadership calls, events and advertisements.</p>
+  </div>
+ </div>
+ <div class="pill">🏆 Online Competition</div>
+</header>
+
+<div class="layout">
+
+<section class="panel">
+
+ <div class="tabs">
+  <button class="tab active" data-filter="all">▦ All</button>
+  <button class="tab" data-filter="notice">📣 Notice Board</button>
+  <button class="tab" data-filter="advertisement">AD Advertisements</button>
+ </div>
+
+ <div class="tools">
+  <button class="tool" id="newBtn">＋ Create New</button>
+  <button class="tool" id="refreshBtn">↻ Refresh</button>
+ </div>
+
+ <div class="head">
+  <h2>Saved Messages</h2>
+  <span id="count" class="muted">0 items</span>
+ </div>
+
+ <input id="search" placeholder="Search by title or message...">
+
+ <div id="messageList" class="list">
+  <div class="empty">Loading messages...</div>
+ </div>
+
+ <div id="listStatus" class="statusbox">
+  Loading saved messages from Supabase...
+ </div>
+
+</section>
+
+<section class="panel">
+
+ <div class="head">
+  <h2 id="formHeading">＋ Create New Message</h2>
+  <span class="pill">Competition only</span>
+ </div>
+
+ <label>Message type</label>
+
+ <div class="tabs">
+  <button class="tab active" data-type="notice">
+   📣 Notice / Call / Event
+  </button>
+  <button class="tab" data-type="advertisement">
+   AD Advertisement
+  </button>
+ </div>
+
+ <label for="title">Title *</label>
+ <input id="title" maxlength="110" placeholder="Enter a clear, short title">
+
+ <label for="message">Message / Description</label>
+ <textarea id="message" placeholder="Write the information competitors should see..."></textarea>
+
+ <label>Picture (optional)</label>
+
+ <div class="upload">
+  <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
+  <div class="muted">JPG, PNG or WEBP · maximum 5 MB</div>
+  <img id="imagePreview" class="preview hidden" alt="Image preview">
+ </div>
+
+ <div class="formgrid">
+  <div>
+   <label for="buttonText">Action button text</label>
+   <input id="buttonText" maxlength="40" placeholder="e.g. Read more">
+  </div>
+  <div>
+   <label for="buttonUrl">Action button link</label>
+   <input id="buttonUrl" type="url" placeholder="https://...">
+  </div>
+ </div>
+
+ <div class="formgrid">
+  <div>
+   <label for="startAt">Start date & time *</label>
+   <input id="startAt" type="datetime-local">
+  </div>
+  <div>
+   <label for="endAt">End date & time</label>
+   <input id="endAt" type="datetime-local">
+  </div>
+ </div>
+
+ <label class="check">
+  <input id="enabled" type="checkbox" checked>
+  Enable this message when its schedule is active
+ </label>
+
+ <p class="hint" id="typeHint">
+  Notice-board messages are separate from timed advertisements.
+ </p>
+
+ <div class="tools">
+  <button class="btn" id="clearBtn">Clear</button>
+  <button class="btn" id="previewBtn">Preview</button>
+  <button class="btn primary" id="saveBtn">Save Message</button>
+ </div>
+
+ <div id="formStatus" class="statusbox">
+  Complete the form, then save.
+ </div>
+
+</section>
+</div>
+</div>
+
+<script>
+'use strict';
+
+/* SUPABASE CONNECTION */
+const SUPABASE_URL =
+ 'https://igxmvgcqpcngkzrppqms.supabase.co';
+
+const SUPABASE_KEY =
+ 'sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b';
+
+const BUCKET = 'competition-leadership-media';
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   storage:window.sessionStorage,
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true
+  }
+ }
+);
+
+/* STATE */
+const $ = id => document.getElementById(id);
+
+let items = [];
+let filter = 'all';
+let type = 'notice';
+let editingId = null;
+let existingImage = null;
+
+/* HELPERS */
+function say(id,message,kind=''){
+ $(id).textContent = message;
+ $(id).className = 'statusbox ' + kind;
+}
+
+function esc(value){
+ return String(value || '').replace(/[&<>"']/g,char=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[char]));
+}
+
+function imagePathFromUrl(url){
+ try{
+  const u = new URL(url);
+  const marker = '/storage/v1/object/public/' + BUCKET + '/';
+  const i = u.pathname.indexOf(marker);
+  return i < 0 ? null :
+   decodeURIComponent(u.pathname.slice(i+marker.length));
+ }catch(error){
+  return null;
+ }
+}
+
+function localDateValue(date){
+ const d = new Date(date.getTime() -
+  date.getTimezoneOffset()*60000);
+ return d.toISOString().slice(0,16);
+}
+
+function messageStatus(item){
+ const now = Date.now();
+ const start = Date.parse(item.starts_at);
+ const end = item.ends_at ?
+  Date.parse(item.ends_at) : Infinity;
+
+ if(!item.is_enabled) return 'inactive';
+ if(start > now) return 'scheduled';
+ if(end <= now) return 'inactive';
+
+ return 'active';
+}
+
+/* LOAD MESSAGES */
+async function load(){
+ try{
+  say('listStatus','Loading messages from Supabase...');
+
+  const {data,error} = await db
+   .from('competition_leadership_messages')
+   .select('*')
+   .order('created_at',{ascending:false});
+
+  if(error) throw error;
+
+  items = data || [];
+
+  render();
+
+  say(
+   'listStatus',
+   'Loaded ' + items.length + ' saved message(s).',
+   'ok'
+  );
+
+ }catch(error){
+  say('listStatus',error.message || 'Could not load messages.','error');
+ }
+}
+
+/* DISPLAY MESSAGES */
+function render(){
+
+ const root = $('messageList');
+ root.replaceChildren();
+
+ const query = $('search').value.toLowerCase();
+
+ const rows = items.filter(item =>
+  (filter === 'all' || item.message_type === filter) &&
+  ((item.title || '') + ' ' + (item.message || ''))
+   .toLowerCase().includes(query)
+ );
+
+ $('count').textContent = rows.length + ' items';
+
+ if(!rows.length){
+  root.innerHTML =
+   '<div class="empty">No messages found. Create your first one.</div>';
+  return;
+ }
+
+ rows.forEach(item=>{
+
+  const row = document.createElement('article');
+  row.className = 'item';
+
+  const img = document.createElement('img');
+  img.className = 'thumb';
+  img.alt = '';
+  img.src = item.image_url || '';
+
+  if(!item.image_url){
+   img.style.visibility = 'hidden';
+  }
+
+  const info = document.createElement('div');
+
+  info.innerHTML =
+   '<h3>' + esc(item.title) + '</h3>' +
+   '<div class="meta">' +
+   esc(item.message_type) + ' · ' +
+   esc(item.starts_at) + ' → ' +
+   esc(item.ends_at || 'No expiry') +
+   '</div>' +
+   '<p class="meta">' +
+   esc(item.message || '').slice(0,120) +
+   '</p>' +
+   '<span class="status ' + messageStatus(item) + '">' +
+   messageStatus(item) +
+   '</span>';
+
+  const actions = document.createElement('div');
+  actions.className = 'row-actions';
+
+  const editButton = document.createElement('button');
+  editButton.textContent = 'Edit';
+  editButton.onclick = ()=>edit(item.id);
+
+  const deleteButton = document.createElement('button');
+  deleteButton.textContent = 'Delete permanently';
+  deleteButton.className = 'danger';
+  deleteButton.onclick = ()=>removeMessage(item.id);
+
+  actions.append(editButton,deleteButton);
+  row.append(img,info,actions);
+  root.append(row);
+ });
+}
+
+/* MESSAGE TYPE */
+function setType(value){
+
+ type = value;
+
+ document.querySelectorAll('[data-type]').forEach(button=>{
+  button.classList.toggle(
+   'active',
+   button.dataset.type === value
+  );
+ });
+
+ $('typeHint').textContent =
+  value === 'advertisement'
+   ? 'Advertisements are intended for all Online Competition visitors and will display for 10 seconds after sign-in.'
+   : 'Notice-board messages are separate from timed advertisements.';
+}
+
+/* CLEAR FORM */
+function clearForm(){
+
+ editingId = null;
+ existingImage = null;
+
+ $('formHeading').textContent = '＋ Create New Message';
+
+ ['title','message','buttonText','buttonUrl'].forEach(id=>{
+  $(id).value = '';
+ });
+
+ $('imageFile').value = '';
+ $('imagePreview').removeAttribute('src');
+ $('imagePreview').classList.add('hidden');
+
+ $('startAt').value = localDateValue(new Date());
+ $('endAt').value = '';
+ $('enabled').checked = true;
+
+ setType('notice');
+
+ say('formStatus','Complete the form, then save.');
+}
+
+/* EDIT MESSAGE */
+function edit(id){
+
+ const item = items.find(x=>x.id === id);
+ if(!item) return;
+
+ editingId = id;
+ existingImage = item.image_url || null;
+
+ $('formHeading').textContent = '✎ Edit Message';
+ $('title').value = item.title || '';
+ $('message').value = item.message || '';
+ $('buttonText').value = item.button_text || '';
+ $('buttonUrl').value = item.button_url || '';
+
+ $('startAt').value = item.starts_at ?
+  localDateValue(new Date(item.starts_at)) : '';
+
+ $('endAt').value = item.ends_at ?
+  localDateValue(new Date(item.ends_at)) : '';
+
+ $('enabled').checked = !!item.is_enabled;
+ $('imageFile').value = '';
+
+ if(existingImage){
+  $('imagePreview').src = existingImage;
+  $('imagePreview').classList.remove('hidden');
+ }else{
+  $('imagePreview').classList.add('hidden');
+ }
+
+ setType(item.message_type || 'notice');
+
+ say('formStatus','Editing selected message. Save to update it.');
+}
+
+/* COLLECT FORM */
+function collect(){
+
+ const title = $('title').value.trim();
+ const message = $('message').value.trim();
+ const start = $('startAt').value;
+ const end = $('endAt').value;
+ const buttonUrl = $('buttonUrl').value.trim();
+
+ if(!title || !start){
+  throw Error('Complete the title and start date.');
+ }
+
+ if(end && Date.parse(end) <= Date.parse(start)){
+  throw Error('End date must be after start date.');
+ }
+
+ if(buttonUrl && !/^https:\/\/.+/i.test(buttonUrl)){
+  throw Error('Action button link must start with https://');
+ }
+
+ return {
+  message_type:type,
+  title,
+  message,
+  image_url:existingImage,
+  button_text:$('buttonText').value.trim(),
+  button_url:buttonUrl || null,
+  starts_at:new Date(start).toISOString(),
+  ends_at:end ? new Date(end).toISOString() : null,
+  is_enabled:$('enabled').checked,
+  updated_at:new Date().toISOString()
+ };
+}
+
+/* UPLOAD IMAGE */
+async function uploadImage(file){
+
+ if(!file) return existingImage;
+
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)){
+  throw Error('Use JPG, PNG or WEBP.');
+ }
+
+ if(file.size > 5*1024*1024){
+  throw Error('Image must be 5 MB or smaller.');
+ }
+
+ const extension =
+  file.type === 'image/jpeg' ? 'jpg' :
+  file.type.split('/')[1];
+
+ const path =
+  Date.now() + '-' + crypto.randomUUID() + '.' + extension;
+
+ const {error} = await db
+  .storage
+  .from(BUCKET)
+  .upload(path,file,{
+   contentType:file.type,
+   upsert:false
+  });
+
+ if(error) throw error;
+
+ const {data} = db
+  .storage
+  .from(BUCKET)
+  .getPublicUrl(path);
+
+ return data.publicUrl;
+}
+
+/* DELETE IMAGE FROM STORAGE */
+async function deleteStoredImage(url){
+
+ const path = imagePathFromUrl(url);
+
+ if(!path) return;
+
+ const {error} = await db
+  .storage
+  .from(BUCKET)
+  .remove([path]);
+
+ if(error) throw error;
+}
+
+/* SAVE MESSAGE */
+async function save(){
+
+ const button = $('saveBtn');
+ button.disabled = true;
+
+ try{
+
+  const item = collect();
+  const file = $('imageFile').files[0];
+  const oldImage = existingImage;
+
+  say('formStatus','Uploading image and saving message...');
+
+  item.image_url = await uploadImage(file);
+
+  let result;
+
+  if(editingId){
+
+   result = await db
+    .from('competition_leadership_messages')
+    .update(item)
+    .eq('id',editingId);
+
+  }else{
+
+   const {data:{user}} = await db.auth.getUser();
+
+   result = await db
+    .from('competition_leadership_messages')
+    .insert({
+     ...item,
+     created_by:user ? user.id : null
+    });
+  }
+
+  if(result.error) throw result.error;
+
+  if(file && oldImage && oldImage !== item.image_url){
+   try{
+    await deleteStoredImage(oldImage);
+   }catch(imageError){
+    console.error('Old image cleanup failed:',imageError);
+   }
+  }
+
+  say('formStatus','Message saved successfully.','ok');
+
+  await load();
+  clearForm();
+
+ }catch(error){
+
+  say(
+   'formStatus',
+   error.message || 'Could not save message.',
+   'error'
+  );
+
+ }finally{
+  button.disabled = false;
+ }
+}
+
+/* PERMANENT DELETE */
+async function removeMessage(id){
+
+ const item = items.find(x=>x.id === id);
+ if(!item) return;
+
+ if(!confirm(
+  'Permanently delete "' + item.title +
+  '"? This removes the database record and its uploaded image.'
+ )) return;
+
+ try{
+
+  const {error} = await db
+   .from('competition_leadership_messages')
+   .delete()
+   .eq('id',id);
+
+  if(error) throw error;
+
+  if(item.image_url){
+   try{
+    await deleteStoredImage(item.image_url);
+   }catch(imageError){
+    console.error('Image cleanup failed:',imageError);
+    say(
+     'listStatus',
+     'Message deleted, but its image could not be removed: ' +
+     imageError.message,
+     'error'
+    );
+    await load();
+    return;
+   }
+  }
+
+  say('listStatus','Message permanently deleted.','ok');
+  await load();
+
+ }catch(error){
+
+  say(
+   'listStatus',
+   'Delete failed: ' + (error.message || error),
+   'error'
+  );
+ }
+}
+
+/* PREVIEW */
+function preview(){
+
+ const item = collect();
+ const file = $('imageFile').files[0];
+
+ const image = file ?
+  URL.createObjectURL(file) : existingImage;
+
+ const win = window.open(
+  '',
+  '_blank',
+  'width=520,height=720'
+ );
+
+ if(!win){
+  throw Error('Allow pop-ups to preview.');
+ }
+
+ win.document.write(
+  '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">' +
+  '<style>' +
+  'body{font-family:Arial;background:#020712;color:white;padding:18px}' +
+  '.box{max-width:450px;margin:20px auto;background:#071b2c;border:1px solid #16c8ed;border-radius:18px;padding:20px}' +
+  'img{width:100%;border-radius:10px}' +
+  'a{display:inline-block;background:#075ed5;color:white;padding:12px;border-radius:8px;text-decoration:none}' +
+  '</style>' +
+  '<div class="box">' +
+  '<h2>' + esc(item.title) + '</h2>' +
+  (image ? '<img src="' + image + '">' : '') +
+  '<p>' + esc(item.message).replace(/\n/g,'<br>') + '</p>' +
+  (item.button_url ?
+   '<a href="' + esc(item.button_url) + '">' +
+   esc(item.button_text || 'Read more') + '</a>' : '') +
+  (type === 'advertisement' ?
+   '<p>Advertisement display: 10-second countdown.</p>' : '') +
+  '</div>'
+ );
+
+ win.document.close();
+}
+
+/* ADMIN ACCESS CHECK */
+async function init(){
+
+ try{
+
+  const {data:{session},error} = await db.auth.getSession();
+
+  if(error || !session){
+   $('gate').classList.remove('hidden');
+   $('gateStatus').textContent = 'No active session. Sign in first.';
+   return;
+  }
+
+  const {data:profile,error:profileError} = await db
+   .from('profiles')
+   .select('role,account_status')
+   .eq('id',session.user.id)
+   .maybeSingle();
+
+  const allowedRoles = [
+   'admin',
+   'administrator',
+   'master_admin',
+   'professor',
+   'lecturer'
+  ];
+
+  if(
+   profileError ||
+   !profile ||
+   !allowedRoles.includes(String(profile.role || '').toLowerCase()) ||
+   profile.account_status !== 'active'
+  ){
+
+   $('gate').classList.remove('hidden');
+   $('gateStatus').textContent =
+    'Access denied. An active administrator account is required.';
+
+   return;
+  }
+
+  $('app').classList.remove('hidden');
+
+  await load();
+
+ }catch(error){
+
+  $('gate').classList.remove('hidden');
+  $('gateStatus').textContent =
+   'Could not verify access: ' + error.message;
+ }
+}
+
+/* EVENT LISTENERS */
+document.querySelectorAll('[data-filter]').forEach(button=>{
+ button.onclick = ()=>{
+  filter = button.dataset.filter;
+
+  document.querySelectorAll('[data-filter]').forEach(x=>{
+   x.classList.toggle('active',x === button);
+  });
+
+  render();
+ };
+});
+
+document.querySelectorAll('[data-type]').forEach(button=>{
+ button.onclick = ()=>setType(button.dataset.type);
+});
+
+$('newBtn').onclick = clearForm;
+$('refreshBtn').onclick = load;
+$('saveBtn').onclick = save;
+$('clearBtn').onclick = clearForm;
+
+$('previewBtn').onclick = ()=>{
+ try{
+  preview();
+ }catch(error){
+  say('formStatus',error.message,'error');
+ }
+};
+
+$('search').oninput = render;
+
+$('imageFile').onchange = ()=>{
+ const file = $('imageFile').files[0];
+
+ if(file){
+  $('imagePreview').src = URL.createObjectURL(file);
+  $('imagePreview').classList.remove('hidden');
+ }
+};
+
+/* START */
+init();
+
+</script>
+</body>
+</html>
