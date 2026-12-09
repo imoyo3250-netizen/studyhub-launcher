@@ -458,6 +458,7 @@ function showPage(page){
 
   if(page === "available") loadCompetitions();
   if(page === "registered") loadRegisteredCompetitions();
+  if(page === "leadership") loadLeaderboard();
 }
 
 async function signOutStudent(){
@@ -484,18 +485,56 @@ function setLevel(level){
   renderCompetitions();
 }
 
-function setLeaderLevel(level){
+async function setLeaderLevel(level){
   leaderLevel = level;
+
   $("leaderA").classList.toggle("active",level === "A-Level");
   $("leaderO").classList.toggle("active",level === "O-Level");
 
-  if(!currentSession){
-    showSignedOut();
+  await loadLeaderboard();
+}
+
+async function loadLeaderboard(){
+  const subject = $("leaderSubject").value;
+  const limit = Number($("leaderCount").value);
+  const output = $("leaderResults");
+
+  if(!currentSession) return showSignedOut();
+
+  if(!subject){
+    output.textContent = "Please select a subject.";
     return;
   }
 
-  $("leaderResults").textContent =
-    "The " + level + " leaderboard will display here when ranking data is connected.";
+  output.textContent = "Loading leadership rankings...";
+
+  const {data,error} = await db.rpc(
+    "get_competition_leaderboard",
+    {
+      p_education_level: leaderLevel,
+      p_subject: subject,
+      p_limit: limit
+    }
+  );
+
+  if(error){
+    output.textContent = "Could not load rankings: " + error.message;
+    return;
+  }
+
+  if(!data || !data.length){
+    output.textContent = "No published rankings are available yet.";
+    return;
+  }
+
+  output.innerHTML = data.map(item => `
+    <article class="card">
+      <h3>#${item.rank_position} ${escapeHTML(item.participant_name)}</h3>
+      <p><strong>Competition:</strong> ${escapeHTML(item.exam_title)}</p>
+      <p><strong>Score:</strong> ${escapeHTML(item.percentage)}%</p>
+      <p><strong>Result:</strong> ${escapeHTML(item.outcome)}</p>
+    </article>
+  `).join("");
 }
 
 /* LOAD COMPETITIONS */
