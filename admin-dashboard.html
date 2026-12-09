@@ -2326,8 +2326,9 @@ async function loadCompetitionManagement(){
       (details || []).map(item => [item.exam_id,item])
     );
 
+    
     rows.innerHTML = `
-      <table style="width:100%;border-collapse:collapse;font-size:12px">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:850px">
         <thead>
           <tr>
             <th>Competition</th>
@@ -2336,6 +2337,7 @@ async function loadCompetitionManagement(){
             <th>Registration closes</th>
             <th>Starts</th>
             <th>Status</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -2350,12 +2352,19 @@ async function loadCompetitionManagement(){
                 <td>${competitionAdminEscape(d.registration_closes_at || "—")}</td>
                 <td>${competitionAdminEscape(d.competition_starts_at || "—")}</td>
                 <td>${exam.is_published ? "Published" : "Draft"}</td>
+                <td>
+                  <button onclick="editCompetition('${exam.id}')">Edit</button>
+                  <button onclick="scheduleCompetition('${exam.id}')">Schedule</button>
+                  <button onclick="closeCompetition('${exam.id}')">Close</button>
+                  <button onclick="deleteCompetition('${exam.id}')" style="background:#991b1b;color:white">Delete</button>
+                </td>
               </tr>
             `;
           }).join("")}
         </tbody>
       </table>
     `;
+
 
     status.className = "status ok";
     status.textContent =
