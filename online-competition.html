@@ -634,10 +634,23 @@ const matching = competitions.filter(item =>
   }).join("");
 }
 
+
 /* REGISTER FOR COMPETITION */
 async function registerForCompetition(examId){
   if(!currentSession){
     showSignedOut();
+    return;
+  }
+
+  const fullName = prompt("Enter your full name (as it should appear on certificates and the Leadership Board):");
+  if(!fullName || !fullName.trim()){
+    alert("Full name is required.");
+    return;
+  }
+
+  const phoneNumber = prompt("Enter your phone number (for prize notifications):");
+  if(!phoneNumber || !phoneNumber.trim()){
+    alert("Phone number is required.");
     return;
   }
 
@@ -654,6 +667,8 @@ async function registerForCompetition(examId){
       return;
     }
 
+    const studentId = sessionData.session.user.id;
+
     const {data,error} = await db.rpc(
       "register_for_competition",
       {p_exam_id:examId}
@@ -661,16 +676,29 @@ async function registerForCompetition(examId){
 
     if(error) throw error;
 
+    const {error:updateError} = await db
+      .from("competition_registrations")
+      .update({
+        full_name:fullName.trim(),
+        phone_number:phoneNumber.trim()
+      })
+      .eq("exam_id",examId)
+      .eq("student_id",studentId);
+
+    if(updateError) throw updateError;
+
     const registration = Array.isArray(data) ? data[0] : data;
 
     result.innerHTML = `
       <h3>Registration completed successfully.</h3>
+      <p><strong>Registered name:</strong>
+        ${escapeHTML(fullName.trim())}</p>
       <p><strong>Competition:</strong>
         ${escapeHTML(registration?.title || "Registered competition")}</p>
       <p><strong>Access code:</strong>
         ${escapeHTML(registration?.access_code || "Contact the administrator")}</p>
       <p class="muted">
-        Keep your access code safe. Do not share it with other participants.
+        Your phone number has been saved for prize communication.
       </p>
     `;
 
@@ -683,7 +711,6 @@ async function registerForCompetition(examId){
     showPage("success");
   }
 }
-
 
 /* REGISTERED COMPETITIONS */
 async function loadRegisteredCompetitions(){
