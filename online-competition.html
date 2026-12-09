@@ -285,7 +285,7 @@ a.inline-link{color:#64eaff;font-weight:bold}
     </div>
 
     <label for="leaderSubject">Subject</label>
-    <select id="leaderSubject">
+    <select id="leaderSubject" onchange="loadLeaderboard()">
       <option value="">Select a subject</option>
       <option>Biology</option>
       <option>Chemistry</option>
@@ -302,7 +302,7 @@ a.inline-link{color:#64eaff;font-weight:bold}
     </select>
 
     <label for="leaderCount">Display positions</label>
-    <select id="leaderCount">
+    <select id="leaderCount" onchange="loadLeaderboard()">
       <option value="1">Top 1</option>
       <option value="2">Top 2</option>
       <option value="3" selected>Top 3</option>
