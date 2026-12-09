@@ -2333,11 +2333,19 @@ if(k==="store" && action==="Sales & Revenue"){
  }
 
  if(k==="competition"){
+  if(action==="Create New Competition"){
+    $("workspaceStatus").className="status";
+    $("workspaceStatus").textContent="Opening Competition Exam Creator...";
+    window.location.href=
+      "https://imoyo3250-netizen.github.io/medprep/professor-pdf-import.html?workspace=competition";
+    return;
+  }
+
   $("workspaceStatus").className="status";
   $("workspaceStatus").textContent=
-   action+" belongs to the Competition workspace. Its dedicated workflow is not connected yet.";
+    action+" will be connected to Competition Management.";
   return;
- }
+}
 
  $("workspaceStatus").className="status";
  $("workspaceStatus").textContent=
