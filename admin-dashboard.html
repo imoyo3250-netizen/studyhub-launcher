@@ -3042,11 +3042,17 @@ if(k==="competition"){
     return;
   }
 
-  $("workspaceStatus").className="status";
-  $("workspaceStatus").textContent =
-    action + " will be connected to Competition Management.";
-
+  if(action==="Leadership Programmes"){
+  window.location.href =
+    "https://imoyo3250-netizen.github.io/studyhub-launcher/competition-leadership-manager.html";
   return;
+}
+
+$("workspaceStatus").className="status";
+$("workspaceStatus").textContent =
+  action + " will be connected to Competition Management.";
+
+return;
 }
 
 
