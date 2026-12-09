@@ -2379,6 +2379,94 @@ async function loadCompetitionManagement(){
       "Could not load competitions: " + error.message;
   }
 }
+ 
+async function editCompetition(examId){
+
+  try{
+
+    const {data:exam,error:examError}=await db
+      .from("exams")
+      .select("id,title,subject")
+      .eq("id",examId)
+      .single();
+
+    if(examError) throw examError;
+
+    const {data:details,error:detailsError}=await db
+      .from("competition_details")
+      .select("*")
+      .eq("exam_id",examId)
+      .maybeSingle();
+
+    if(detailsError) throw detailsError;
+
+    const title=prompt("Competition title:",exam.title);
+    if(title===null) return;
+
+    const subject=prompt(
+      "Subject:",
+      details?.subject || exam.subject || ""
+    );
+    if(subject===null) return;
+
+    const level=prompt(
+      "Education level:",
+      details?.education_level || ""
+    );
+    if(level===null) return;
+
+    const prize=prompt(
+      "Competition prize:",
+      details?.prize || ""
+    );
+    if(prize===null) return;
+
+    const {error:updateExamError}=await db
+      .from("exams")
+      .update({
+        title:title.trim(),
+        subject:subject.trim()
+      })
+      .eq("id",examId);
+
+    if(updateExamError) throw updateExamError;
+
+    const detailUpdate={
+      subject:subject.trim(),
+      education_level:level.trim(),
+      prize:prize.trim() || null
+    };
+
+    if(details){
+      const {error}=await db
+        .from("competition_details")
+        .update(detailUpdate)
+        .eq("exam_id",examId);
+
+      if(error) throw error;
+
+    }else{
+      const {error}=await db
+        .from("competition_details")
+        .insert({
+          exam_id:examId,
+          ...detailUpdate
+        });
+
+      if(error) throw error;
+    }
+
+    alert("Competition details updated successfully.");
+    await loadCompetitionManagement();
+
+  }catch(error){
+
+    console.error("Edit competition error:",error);
+    alert("Could not edit competition: "+error.message);
+
+  }
+}
+
 
 
 let competitionAdminData = [];
