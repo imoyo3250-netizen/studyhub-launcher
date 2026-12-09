@@ -2585,6 +2585,53 @@ async function scheduleCompetition(examId){
 
   }
 }
+ 
+async function closeCompetition(examId){
+
+  if(!confirm(
+    "Close registration for this competition? Already-registered students will still be able to participate."
+  )) return;
+
+  try{
+
+    const {data:details,error:fetchError}=await db
+      .from("competition_details")
+      .select("exam_id,registration_opens_at")
+      .eq("exam_id",examId)
+      .maybeSingle();
+
+    if(fetchError) throw fetchError;
+
+    if(!details){
+      alert("Set up the competition schedule before closing registration.");
+      return;
+    }
+
+    const now=new Date().toISOString();
+
+    const {error:updateError}=await db
+      .from("competition_details")
+      .update({
+        registration_closes_at:now
+      })
+      .eq("exam_id",examId);
+
+    if(updateError) throw updateError;
+
+    alert(
+      "Registration is now closed. Existing registered students can still participate."
+    );
+
+    await loadCompetitionManagement();
+
+  }catch(error){
+
+    console.error("Close competition error:",error);
+    alert("Could not close registration: "+error.message);
+
+  }
+}
+
 
 let competitionAdminData = [];
 
