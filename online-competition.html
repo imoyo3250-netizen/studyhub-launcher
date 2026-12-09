@@ -6,24 +6,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#031027">
 <title>Study Hub Zim — Online Competition</title>
+
 <style>
 :root{
  --bg:#020918;--panel:#071a35;--blue:#087cff;
  --cyan:#20d9ff;--purple:#a52cff;--text:#f4f9ff;
- --muted:#a9bdd7;--green:#00d77b;--border:#1768bd;
+ --muted:#a9bdd7;--green:#00d77b;
 }
 *{box-sizing:border-box}
 body{
  margin:0;min-height:100vh;color:var(--text);
  font-family:Arial,Helvetica,sans-serif;
- background:
- radial-gradient(ellipse at 50% 0%,#103a70 0,transparent 50%),
+ background:radial-gradient(ellipse at 50% 0%,#103a70,transparent 50%),
  linear-gradient(145deg,#020918,#06152d 55%,#020713);
 }
 header{
  padding:18px 15px;text-align:center;
- border-bottom:1px solid #174c85;
- background:#020b1bdc;
+ border-bottom:1px solid #174c85;background:#020b1bdc;
 }
 header h1{font-size:clamp(21px,5vw,34px);margin:0}
 header p{color:var(--muted);margin:8px 0 0}
@@ -32,9 +31,9 @@ main{max-width:1050px;margin:auto;padding:20px 14px}
  text-align:center;padding:35px 15px;
  border:1px solid #168dff;border-radius:20px;
  background:linear-gradient(145deg,#0a2850,#06152e);
- box-shadow:0 0 24px #087cff55,inset 0 0 20px #087cff15;
+ box-shadow:0 0 24px #087cff55;
 }
-.trophy{font-size:75px;filter:drop-shadow(0 0 15px #ffd52f)}
+.trophy{font-size:75px}
 .hero h2{font-size:clamp(27px,6vw,43px);margin:12px 0}
 .hero p{color:#c5d9f5;font-size:17px}
 .tagline{color:#64eaff!important;font-weight:bold;letter-spacing:2px}
@@ -46,17 +45,13 @@ main{max-width:1050px;margin:auto;padding:20px 14px}
  min-height:135px;border:1px solid #159cff;
  border-radius:15px;background:linear-gradient(145deg,#092a55,#07152e);
  color:white;cursor:pointer;padding:18px 8px;
- box-shadow:0 0 13px #087cff44;
 }
-.action:nth-child(2){border-color:#b23cff;box-shadow:0 0 13px #a52cff44}
+.action:nth-child(2){border-color:#b23cff}
 .action .emoji{display:block;font-size:36px;margin-bottom:10px}
 .action strong{font-size:17px}
-.action:active{transform:scale(.98)}
 .panel{
- margin-top:20px;padding:20px;
- border:1px solid #145b9c;border-radius:15px;
- background:linear-gradient(145deg,#081b34,#041022);
- box-shadow:0 0 15px #087cff20;
+ margin-top:20px;padding:20px;border:1px solid #145b9c;
+ border-radius:15px;background:linear-gradient(145deg,#081b34,#041022);
 }
 .panel h2{margin-top:0}
 .muted{color:var(--muted);line-height:1.6}
@@ -66,20 +61,21 @@ button,.btn{
  font-weight:bold;cursor:pointer;text-decoration:none;
  display:inline-block;
 }
+button:disabled{opacity:.5;cursor:not-allowed}
 .secondary{background:#102a49;border-color:#46658c}
-.green{background:#087d4c;border-color:#00d77b}
 .tabs{display:flex;gap:9px;margin:15px 0}
 .tab{flex:1;background:#10233e;border-color:#315477}
-.tab.active{background:#087cff;border-color:#48d9ff;box-shadow:0 0 12px #087cff88}
+.tab.active{background:#087cff;border-color:#48d9ff}
 .competition-card{
  border:1px solid #205c91;border-radius:12px;
- background:#0a203b;padding:15px;margin:12px 0;
+ background:#0a203b;padding:16px;margin:13px 0;
 }
 .competition-card h3{margin:0 0 10px}
+.competition-card p{line-height:1.5;color:#c5d9f5}
 .status{
  border:1px solid #315b83;border-radius:8px;
  padding:12px;background:#08182d;color:#c5d9f5;
- line-height:1.5;
+ line-height:1.5;margin:12px 0;
 }
 .hidden{display:none!important}
 label{display:block;margin:12px 0 6px;color:#bcd4f0}
@@ -87,6 +83,11 @@ select,input{
  width:100%;padding:12px;border-radius:8px;
  border:1px solid #32658e;background:#031225;
  color:white;font-size:15px;
+}
+.badge{
+ display:inline-block;padding:5px 9px;border-radius:7px;
+ background:#123c60;color:#70dcff;font-size:12px;
+ margin:3px;
 }
 footer{text-align:center;color:#829bb8;padding:30px 10px;font-size:13px}
 @media(max-width:420px){
@@ -96,8 +97,8 @@ footer{text-align:center;color:#829bb8;padding:30px 10px;font-size:13px}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
  <h1>🎓 Study Hub Zim</h1>
  <p>Online Competition System</p>
@@ -116,26 +117,31 @@ footer{text-align:center;color:#829bb8;padding:30px 10px;font-size:13px}
    <span class="emoji">📋</span>
    <strong>Available<br>Competitions</strong>
   </button>
-
   <button class="action" onclick="showPage('leadership')">
    <span class="emoji">👑</span>
    <strong>Leadership<br>Board</strong>
   </button>
  </div>
+
+ <button class="secondary" onclick="showPage('registered')" style="margin-top:15px">
+  📝 Registered Exams
+ </button>
 </section>
 
 <section id="available" class="panel hidden">
  <button class="secondary" onclick="showPage('home')">← Back</button>
  <h2>🏆 Available Competitions</h2>
- <p class="muted">Choose your education level to view competitions.</p>
+ <p class="muted">Choose your education level.</p>
 
  <div class="tabs">
-  <button id="alevelTab" class="tab active" onclick="setLevel('A-Level')">A-Level</button>
-  <button id="olevelTab" class="tab" onclick="setLevel('O-Level')">O-Level</button>
+  <button id="alevelTab" class="tab active"
+   onclick="setLevel('A-Level')">A-Level</button>
+  <button id="olevelTab" class="tab"
+   onclick="setLevel('O-Level')">O-Level</button>
  </div>
 
  <div id="competitionList" class="status">
-  Competition listings will appear here when the competition database is connected.
+  Loading competitions...
  </div>
 </section>
 
@@ -145,11 +151,10 @@ footer{text-align:center;color:#829bb8;padding:30px 10px;font-size:13px}
  <div class="status">
   <p><strong>Before registering, please read carefully:</strong></p>
   <ul>
-   <li>Make sure you select the correct competition and education level.</li>
+   <li>Confirm your education level and subject.</li>
    <li>Check the examination date and scheduled time.</li>
-   <li>Read the examination rules before proceeding.</li>
-   <li>Each examination allows only the number of attempts configured by the organisers.</li>
-   <li>Keep your examination access code safe after registration.</li>
+   <li>Each competition allows only one attempt.</li>
+   <li>Keep your examination access code safe.</li>
   </ul>
   <p class="muted">
    Detailed participant instructions become available from
@@ -161,13 +166,8 @@ footer{text-align:center;color:#829bb8;padding:30px 10px;font-size:13px}
 <section id="registration" class="panel hidden">
  <button class="secondary" onclick="showPage('available')">← Back</button>
  <h2>📝 Competition Registration</h2>
- <p class="muted">
-  Registration will be connected to the Study Hub participant
-  registration and existing examination access-code system.
- </p>
  <div class="status">
-  The registration form and participant verification will be activated
-  when the competition registration database is connected.
+  Registration interface will be connected in the next update.
  </div>
 </section>
 
@@ -176,61 +176,38 @@ footer{text-align:center;color:#829bb8;padding:30px 10px;font-size:13px}
  <h2 style="text-align:center">Registration Successful!</h2>
  <p class="muted">
   Your registration details and examination access code will appear here.
-  Keep your code safe. You will also be able to retrieve it through
-  Registered Exams.
  </p>
 </section>
 
 <section id="leadership" class="panel hidden">
  <button class="secondary" onclick="showPage('home')">← Back</button>
  <h2>👑 Leadership Board</h2>
-
  <div class="tabs">
-  <button id="leaderA" class="tab active" onclick="setLeaderLevel('A-Level')">A-Level</button>
-  <button id="leaderO" class="tab" onclick="setLeaderLevel('O-Level')">O-Level</button>
+  <button id="leaderA" class="tab active"
+   onclick="setLeaderLevel('A-Level')">A-Level</button>
+  <button id="leaderO" class="tab"
+   onclick="setLeaderLevel('O-Level')">O-Level</button>
  </div>
-
  <label for="leaderSubject">Select Subject</label>
  <select id="leaderSubject">
   <option value="">Select subject</option>
-  <option>Biology</option>
-  <option>Chemistry</option>
-  <option>Physics</option>
-  <option>Mathematics</option>
-  <option>English</option>
-  <option>Geography</option>
-  <option>History</option>
-  <option>Computer Science</option>
-  <option>Accounting</option>
-  <option>Economics</option>
-  <option>Business Studies</option>
-  <option>Agriculture</option>
-  <option>Other</option>
+  <option>Biology</option><option>Chemistry</option>
+  <option>Physics</option><option>Mathematics</option>
+  <option>English</option><option>Geography</option>
+  <option>History</option><option>Computer Science</option>
+  <option>Accounting</option><option>Economics</option>
+  <option>Business Studies</option><option>Agriculture</option>
  </select>
-
- <label for="leaderCount">Show Top</label>
- <select id="leaderCount">
-  <option value="1">Top 1</option>
-  <option value="2">Top 2</option>
-  <option value="3" selected>Top 3</option>
-  <option value="10">Top 10</option>
- </select>
-
- <div class="status" id="leaderResults">
-  Official competition rankings will appear here when results are connected.
+ <div class="status">
+  Official competition rankings will be connected in a later update.
  </div>
 </section>
 
 <section id="registered" class="panel hidden">
  <button class="secondary" onclick="showPage('home')">← Back</button>
  <h2>📝 Registered Exams</h2>
- <p class="muted">
-  Sign in to view your registered competitions, examination schedules
-  and access codes.
- </p>
- <div class="status">
-  Participant registration and secure code retrieval will be connected
-  to Supabase.
+ <div id="registeredContent" class="status">
+  Registered examinations will be connected in a later update.
  </div>
 </section>
 
@@ -240,9 +217,33 @@ footer{text-align:center;color:#829bb8;padding:30px 10px;font-size:13px}
  Study Hub Zim · Online Competition System · © 2026
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-let currentLevel="A-Level";
-let leaderLevel="A-Level";
+const SUPABASE_URL =
+ "https://igxmvgcqpcngkzrppqms.supabase.co";
+
+const SUPABASE_KEY =
+ "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   storage:window.sessionStorage,
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true
+  }
+ }
+);
+
+let currentLevel = "A-Level";
+let leaderLevel = "A-Level";
+let competitions = [];
+
+const $ = id => document.getElementById(id);
 
 function showPage(page){
  const pages=[
@@ -251,31 +252,154 @@ function showPage(page){
  ];
 
  pages.forEach(id=>{
-  document.getElementById(id).classList.toggle("hidden",id!==page);
+  $(id).classList.toggle("hidden",id!==page);
  });
 
  window.scrollTo({top:0,behavior:"smooth"});
+
+ if(page==="available") loadCompetitions();
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ }[char]));
+}
+
+function formatDate(value){
+ if(!value) return "Not specified";
+ return new Date(value).toLocaleString(undefined,{
+  dateStyle:"medium",
+  timeStyle:"short"
+ });
 }
 
 function setLevel(level){
  currentLevel=level;
 
- document.getElementById("alevelTab").classList.toggle("active",level==="A-Level");
- document.getElementById("olevelTab").classList.toggle("active",level==="O-Level");
+ $("alevelTab").classList.toggle("active",level==="A-Level");
+ $("olevelTab").classList.toggle("active",level==="O-Level");
 
- document.getElementById("competitionList").textContent=
-  level+" competition listings will appear here when the competition database is connected.";
+ renderCompetitions();
+}
+
+function renderCompetitions(){
+ const list=$("competitionList");
+
+ const matching=competitions.filter(item=>
+  item.education_level===currentLevel
+ );
+
+ if(!matching.length){
+  list.innerHTML=
+   "No published "+escapeHTML(currentLevel)+
+   " competitions are currently available.";
+  return;
+ }
+
+ list.innerHTML=matching.map(item=>{
+  const start=new Date(item.competition_starts_at);
+  const close=new Date(item.registration_closes_at);
+  const now=new Date();
+
+  let status="Upcoming";
+  if(now>=new Date(item.registration_opens_at)&&now<=close){
+   status="Registration Open";
+  }else if(now>close){
+   status="Registration Closed";
+  }
+
+  return `
+   <article class="competition-card">
+    <span class="badge">${escapeHTML(item.education_level)}</span>
+    <span class="badge">${escapeHTML(status)}</span>
+    <h3>${escapeHTML(item.exam.title)}</h3>
+    <p><strong>Subject:</strong> ${escapeHTML(item.subject)}</p>
+    <p><strong>Registration opens:</strong>
+      ${escapeHTML(formatDate(item.registration_opens_at))}</p>
+    <p><strong>Registration closes:</strong>
+      ${escapeHTML(formatDate(item.registration_closes_at))}</p>
+    <p><strong>Competition:</strong>
+      ${escapeHTML(formatDate(item.competition_starts_at))}</p>
+    <p><strong>Ends:</strong>
+      ${escapeHTML(formatDate(item.competition_ends_at))}</p>
+    <p><strong>Duration:</strong>
+      ${escapeHTML(item.exam.duration_minutes)} minutes</p>
+    ${item.prize
+      ? `<p><strong>Prize:</strong> ${escapeHTML(item.prize)}</p>`
+      : ""}
+    <button class="secondary" disabled>
+      Registration connection coming next
+    </button>
+   </article>
+  `;
+ }).join("");
+}
+
+async function loadCompetitions(){
+ const list=$("competitionList");
+ list.textContent="Loading competitions...";
+
+ try{
+  const {data:sessionData,error:sessionError} =
+   await db.auth.getSession();
+
+  if(sessionError) throw sessionError;
+
+  if(!sessionData.session){
+   list.innerHTML=
+    'Please <a style="color:#64eaff" href="./login.html">sign in</a> '+
+    'to view available competitions.';
+   return;
+  }
+
+  const {data,error}=await db
+   .from("competition_details")
+   .select(`
+    exam_id,
+    education_level,
+    subject,
+    registration_opens_at,
+    registration_closes_at,
+    competition_starts_at,
+    competition_ends_at,
+    prize,
+    exam:exams!inner(
+     id,
+     title,
+     duration_minutes,
+     is_published
+    )
+   `)
+   .eq("exam.is_published",true)
+   .order("competition_starts_at",{ascending:true});
+
+  if(error) throw error;
+
+  competitions=data||[];
+  renderCompetitions();
+
+ }catch(error){
+  console.error("Competition loading error:",error);
+  list.textContent=
+   "Unable to load competitions: "+
+   (error.message||"Please try again.");
+ }
 }
 
 function setLeaderLevel(level){
  leaderLevel=level;
-
- document.getElementById("leaderA").classList.toggle("active",level==="A-Level");
- document.getElementById("leaderO").classList.toggle("active",level==="O-Level");
-
- document.getElementById("leaderResults").textContent=
-  level+" leadership results will appear here when results are connected.";
+ $("leaderA").classList.toggle("active",level==="A-Level");
+ $("leaderO").classList.toggle("active",level==="O-Level");
 }
+
+document.addEventListener("DOMContentLoaded",async()=>{
+ await loadCompetitions();
+});
 </script>
 
 </body>
