@@ -681,6 +681,7 @@ async function registerForCompetition(examId){
   }
 }
 
+
 /* REGISTERED COMPETITIONS */
 async function loadRegisteredCompetitions(){
   const content = $("registeredContent");
@@ -690,9 +691,64 @@ async function loadRegisteredCompetitions(){
     return;
   }
 
-  content.textContent =
-    "Your registered competition list will be connected to the registration records.";
+  content.textContent = "Loading your registered competitions...";
+
+  try{
+    const {data,error} = await db.rpc(
+      "get_my_registered_competitions"
+    );
+
+    if(error) throw error;
+
+    if(!data || !data.length){
+      content.textContent =
+        "You have not registered for any competitions yet.";
+      return;
+    }
+
+    content.innerHTML = data.map(item=>{
+      const now = new Date();
+      const starts = new Date(item.starts_at);
+      const ends = new Date(item.ends_at);
+
+      let status = "Upcoming";
+      let action = "Entry opens at competition start time.";
+
+      if(now >= starts && now <= ends){
+        status = "Competition in progress";
+        action = `
+          <a class="btn green"
+             href="./medstudy-all-in-one-exam-portal.html?mode=competition&code=${encodeURIComponent(item.access_code || "")}">
+             ENTER EXAM
+          </a>`;
+      }else if(now > ends){
+        status = "Competition closed";
+        action = "This competition has ended.";
+      }
+
+      return `
+        <article class="card">
+          <span class="badge">${escapeHTML(item.education_level)}</span>
+          <h3>${escapeHTML(item.exam_title)}</h3>
+          <p><strong>Subject:</strong> ${escapeHTML(item.subject)}</p>
+          <p><strong>Starts:</strong> ${escapeHTML(formatDate(item.starts_at))}</p>
+          <p><strong>Ends:</strong> ${escapeHTML(formatDate(item.ends_at))}</p>
+          <p><strong>Access code:</strong>
+            ${escapeHTML(item.access_code || "Not available")}</p>
+          <p><strong>Status:</strong> ${status}</p>
+          ${action}
+        </article>
+      `;
+    }).join("");
+
+  }catch(error){
+    console.error("Registered competitions error:",error);
+    content.textContent =
+      "Unable to load registrations: " + error.message;
+  }
 }
+
+    
 
 /* AUTHENTICATION CHANGES */
 document.addEventListener("DOMContentLoaded",async()=>{
