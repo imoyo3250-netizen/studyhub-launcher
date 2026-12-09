@@ -178,6 +178,40 @@ a.inline-link{color:#64eaff;font-weight:bold}
   .tile{min-height:115px}
   .panel{padding:15px}
 }
+
+.ad-screen{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:#020918;
+}
+.ad-box{
+  width:100%;
+  max-width:650px;
+  padding:20px;
+  text-align:center;
+  border:1px solid #168dff;
+  border-radius:18px;
+  background:#081b35;
+}
+.ad-box img{
+  display:block;
+  width:100%;
+  max-height:55vh;
+  object-fit:contain;
+  border-radius:12px;
+  margin:12px auto;
+}
+.ad-countdown{
+  color:#64eaff;
+  font-size:20px;
+  font-weight:bold;
+  margin-top:15px;
+}
 </style>
 </head>
 
@@ -204,6 +238,19 @@ a.inline-link{color:#64eaff;font-weight:bold}
      href="./login.html?return=online-competition.html">
     SIGN IN TO CONTINUE
   </a>
+</section>
+  <!-- COMPETITION ADVERTISEMENT -->
+<section id="competitionAdScreen" class="ad-screen hidden">
+  <div class="ad-box">
+    <h2 id="competitionAdTitle">Study Hub Announcement</h2>
+    <img id="competitionAdImage" class="hidden" alt="Competition advertisement">
+    <p id="competitionAdMessage"></p>
+    <a id="competitionAdButton" class="btn hidden"
+       target="_blank" rel="noopener noreferrer"></a>
+    <div class="ad-countdown">
+      Continuing in <span id="competitionAdCountdown">10</span> seconds
+    </div>
+  </div>
 </section>
 
 <!-- AUTHENTICATED PORTAL -->
