@@ -2710,27 +2710,68 @@ async function loadCompetitionAdminResults(){
 
   status.className = "status ok";
 
-  rows.innerHTML = competitionAdminData.map((item,index)=>`
-    <tr style="border-bottom:1px solid #28506b">
-      <td>${competitionAdminEscape(item.exam_title)}</td>
-      <td>${competitionAdminEscape(item.education_level)}</td>
-      <td>${competitionAdminEscape(item.subject)}</td>
-      <td>${competitionAdminEscape(item.full_name)}</td>
-      <td>${competitionAdminEscape(item.phone_number || "Not provided")}</td>
-      <td>${competitionAdminEscape(item.percentage)}%</td>
-      <td>${competitionAdminEscape(item.outcome)}</td>
-      <td>${item.is_published ? "Published" : "Not published"}</td>
-      <td>
-        <button onclick="changeCompetitionPublication(${index},true)">
-          Publish
+  
+const competitions = [
+  ...new Map(
+    competitionAdminData.map(item => [
+      item.exam_id,
+      item
+    ])
+  ).values()
+];
+
+rows.innerHTML = `
+  <div style="margin-bottom:15px">
+    <h3>Competition Results Management</h3>
+    ${competitions.map(item => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;border:1px solid #28506b;border-radius:8px;margin-bottom:8px">
+        <strong>${competitionAdminEscape(item.exam_title)}</strong>
+        <button
+          onclick="deleteAllCompetitionResults('${item.exam_id}')"
+          style="background:#991b1b;color:white;border:0;border-radius:7px;padding:9px 12px">
+          Delete All Results
         </button>
-        <button onclick="changeCompetitionPublication(${index},false)">
-          Withdraw
-        </button>
-      </td>
-    </tr>
-  `).join("");
-}
+      </div>
+    `).join("")}
+  </div>
+
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;min-width:850px">
+      <thead>
+        <tr>
+          <th>Competition</th>
+          <th>Level</th>
+          <th>Subject</th>
+          <th>Student</th>
+          <th>Phone</th>
+          <th>Score</th>
+          <th>Outcome</th>
+          <th>Publication</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${competitionAdminData.map((item,index)=>`
+          <tr style="border-bottom:1px solid #28506b">
+            <td>${competitionAdminEscape(item.exam_title)}</td>
+            <td>${competitionAdminEscape(item.education_level)}</td>
+            <td>${competitionAdminEscape(item.subject)}</td>
+            <td>${competitionAdminEscape(item.full_name)}</td>
+            <td>${competitionAdminEscape(item.phone_number || "Not provided")}</td>
+            <td>${competitionAdminEscape(item.percentage)}%</td>
+            <td>${competitionAdminEscape(item.outcome)}</td>
+            <td>${item.is_published ? "Published" : "Not published"}</td>
+            <td>
+              <button onclick="changeCompetitionPublication(${index},true)">Publish</button>
+              <button onclick="changeCompetitionPublication(${index},false)">Withdraw</button>
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  </div>
+`;
+
 
 async function changeCompetitionPublication(index,publish){
 
