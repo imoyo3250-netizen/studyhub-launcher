@@ -3,906 +3,724 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#031027">
-<title>Study Hub Zim — Online Competition</title>
+<title>Study Hub Zim | Online Competition</title>
 
 <style>
 :root{
- --bg:#020918;
- --panel:#071a35;
- --blue:#087cff;
- --cyan:#20d9ff;
- --purple:#a52cff;
- --text:#f4f9ff;
- --muted:#a9bdd7;
- --green:#00d77b;
- --red:#ff6577;
+  --bg:#020918;
+  --panel:#081b35;
+  --panel2:#0c2545;
+  --blue:#087cff;
+  --cyan:#20d9ff;
+  --purple:#a52cff;
+  --text:#f4f9ff;
+  --muted:#a9bdd7;
+  --green:#00d77b;
+  --red:#ff6577;
 }
 *{box-sizing:border-box}
 body{
- margin:0;
- min-height:100vh;
- color:var(--text);
- font-family:Arial,Helvetica,sans-serif;
- background:
- radial-gradient(ellipse at 50% 0%,#103a70,transparent 50%),
- linear-gradient(145deg,#020918,#06152d 55%,#020713);
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 0%,#103a70,transparent 50%),
+    linear-gradient(145deg,#020918,#06152d 55%,#020713);
 }
 header{
- padding:18px 15px;
- text-align:center;
- border-bottom:1px solid #174c85;
- background:#020b1bdc;
+  padding:17px 14px;
+  text-align:center;
+  background:#020b1beF;
+  border-bottom:1px solid #174c85;
 }
-header h1{
- font-size:clamp(21px,5vw,34px);
- margin:0;
+header h1{margin:0;font-size:clamp(22px,5vw,32px)}
+header p{margin:7px 0 0;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:18px 13px}
+.hidden{display:none!important}
+button,.btn{
+  display:inline-block;
+  border:1px solid #168dff;
+  border-radius:10px;
+  padding:12px 16px;
+  background:var(--blue);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  text-decoration:none;
+  text-align:center;
 }
-header p{
- color:var(--muted);
- margin:8px 0 0;
-}
-.auth-bar{
- max-width:500px;
- margin:15px auto 0;
- padding:12px;
- border:1px solid #245783;
- border-radius:12px;
- background:#071a35;
-}
-.auth-status{
- display:block;
- color:var(--muted);
- font-size:14px;
- margin-bottom:10px;
- overflow-wrap:anywhere;
-}
-.auth-actions{
- display:flex;
- justify-content:center;
- gap:9px;
- flex-wrap:wrap;
-}
-main{
- max-width:1050px;
- margin:auto;
- padding:20px 14px;
-}
-.hero{
- text-align:center;
- padding:35px 15px;
- border:1px solid #168dff;
- border-radius:20px;
- background:linear-gradient(145deg,#0a2850,#06152e);
- box-shadow:0 0 24px #087cff55;
-}
-.trophy{font-size:75px}
-.hero h2{
- font-size:clamp(27px,6vw,43px);
- margin:12px 0;
-}
-.hero p{
- color:#c5d9f5;
- font-size:17px;
-}
-.tagline{
- color:#64eaff!important;
- font-weight:bold;
- letter-spacing:2px;
-}
-.actions{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:14px;
- margin-top:28px;
-}
-.action{
- min-height:135px;
- border:1px solid #159cff;
- border-radius:15px;
- background:linear-gradient(145deg,#092a55,#07152e);
- color:white;
- cursor:pointer;
- padding:18px 8px;
-}
-.action:nth-child(2){
- border-color:#b23cff;
-}
-.action .emoji{
- display:block;
- font-size:36px;
- margin-bottom:10px;
-}
-.action strong{font-size:17px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#102a49;border-color:#46658c}
+.green{background:#087d4c;border-color:#00d77b}
+.danger{background:#54202b;border-color:#a74758}
+.muted{color:var(--muted);line-height:1.6}
 .panel{
- margin-top:20px;
- padding:20px;
- border:1px solid #145b9c;
- border-radius:15px;
- background:linear-gradient(145deg,#081b34,#041022);
+  margin:17px 0;
+  padding:19px;
+  border:1px solid #145b9c;
+  border-radius:16px;
+  background:linear-gradient(145deg,#081b34,#041022);
 }
 .panel h2{margin-top:0}
-.muted{
- color:var(--muted);
- line-height:1.6;
+.hero{
+  text-align:center;
+  padding:35px 17px;
+  border:1px solid #168dff;
+  border-radius:20px;
+  background:linear-gradient(145deg,#0a2850,#06152e);
+  box-shadow:0 0 24px #087cff44;
 }
-button,.btn{
- padding:12px 17px;
- border:1px solid #168dff;
- border-radius:9px;
- background:#087cff;
- color:white;
- font-weight:bold;
- cursor:pointer;
- text-decoration:none;
- display:inline-block;
- text-align:center;
+.trophy{font-size:68px}
+.hero h2{font-size:clamp(27px,6vw,42px);margin:12px 0}
+.tagline{color:#64eaff;letter-spacing:2px;font-weight:bold}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:23px;
 }
-button:disabled{
- opacity:.5;
- cursor:not-allowed;
+.tile{
+  min-height:125px;
+  padding:17px 9px;
+  border:1px solid #159cff;
+  border-radius:15px;
+  background:linear-gradient(145deg,#092a55,#07152e);
+  color:white;
+  cursor:pointer;
 }
-.secondary{
- background:#102a49;
- border-color:#46658c;
+.tile:nth-child(even){border-color:#a52cff}
+.tile span{display:block;font-size:34px;margin-bottom:9px}
+.tile strong{font-size:16px}
+.auth-screen{
+  max-width:520px;
+  margin:35px auto;
+  padding:28px 19px;
+  text-align:center;
+  border:1px solid #168dff;
+  border-radius:19px;
+  background:linear-gradient(145deg,#0a2850,#06152e);
+  box-shadow:0 0 24px #087cff44;
 }
-.green{
- background:#087d4c;
- border-color:#00d77b;
+.auth-screen .lock{font-size:65px}
+.auth-screen h2{font-size:27px}
+.auth-screen p{color:#c5d9f5;line-height:1.6}
+.auth-screen .btn{width:100%;margin-top:13px}
+.auth-status{
+  margin:12px auto;
+  padding:11px;
+  border:1px solid #245783;
+  border-radius:10px;
+  background:#071a35;
+  color:#bcd4f0;
+  overflow-wrap:anywhere;
 }
-.tabs{
- display:flex;
- gap:9px;
- margin:15px 0;
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:15px;
 }
-.tab{
- flex:1;
- background:#10233e;
- border-color:#315477;
-}
+.tabs{display:flex;gap:9px;margin:15px 0}
+.tab{flex:1;background:#10233e;border-color:#315477}
 .tab.active{
- background:#087cff;
- border-color:#48d9ff;
- box-shadow:0 0 12px #087cff88;
+  background:#087cff;
+  border-color:#48d9ff;
+  box-shadow:0 0 12px #087cff77;
 }
-.competition-card{
- border:1px solid #205c91;
- border-radius:12px;
- background:#0a203b;
- padding:16px;
- margin:13px 0;
+.card{
+  margin:13px 0;
+  padding:16px;
+  border:1px solid #205c91;
+  border-radius:13px;
+  background:#0a203b;
 }
-.competition-card h3{margin:10px 0}
-.competition-card p{
- line-height:1.5;
- color:#c5d9f5;
-}
-.status{
- border:1px solid #315b83;
- border-radius:8px;
- padding:12px;
- background:#08182d;
- color:#c5d9f5;
- line-height:1.5;
- margin:12px 0;
- overflow-wrap:anywhere;
-}
+.card h3{margin:8px 0 12px}
+.card p{color:#c5d9f5;line-height:1.5}
 .badge{
- display:inline-block;
- padding:5px 9px;
- border-radius:7px;
- background:#123c60;
- color:#70dcff;
- font-size:12px;
- margin:3px;
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:7px;
+  background:#123c60;
+  color:#70dcff;
+  font-size:12px;
+  margin:3px;
 }
-.badge-open{
- background:#093d2b;
- color:#7dffc2;
+.open{background:#093d2b;color:#7dffc2}
+.closed{background:#451a25;color:#ffb8c2}
+.status{
+  padding:13px;
+  margin:12px 0;
+  border:1px solid #315b83;
+  border-radius:9px;
+  background:#08182d;
+  color:#c5d9f5;
+  line-height:1.6;
+  overflow-wrap:anywhere;
 }
-.badge-closed{
- background:#451a25;
- color:#ffb8c2;
+label{display:block;margin:12px 0 6px;color:#bcd4f0}
+select{
+  width:100%;
+  padding:12px;
+  border:1px solid #32658e;
+  border-radius:8px;
+  background:#031225;
+  color:white;
 }
-.hidden{display:none!important}
-label{
- display:block;
- margin:12px 0 6px;
- color:#bcd4f0;
-}
-select,input{
- width:100%;
- padding:12px;
- border-radius:8px;
- border:1px solid #32658e;
- background:#031225;
- color:white;
- font-size:15px;
-}
-footer{
- text-align:center;
- color:#829bb8;
- padding:30px 10px;
- font-size:13px;
-}
-a.inline-link{
- color:#64eaff;
- font-weight:bold;
-}
+footer{text-align:center;color:#829bb8;padding:28px 10px;font-size:13px}
+a.inline-link{color:#64eaff;font-weight:bold}
 @media(max-width:420px){
- .actions{gap:9px}
- .action{min-height:120px}
- .hero{padding:25px 10px}
- .panel{padding:16px}
+  .grid{gap:9px}
+  .tile{min-height:115px}
+  .panel{padding:15px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
- <h1>🎓 Study Hub Zim</h1>
- <p>Online Competition System</p>
-
- <div class="auth-bar">
-  <span id="authStatus" class="auth-status">
-   Checking your account...
-  </span>
-
-  <div class="auth-actions">
-   <a
-    id="signInLink"
-    class="btn"
-    href="./login.html?return=online-competition.html">
-    🔐 SIGN IN
-   </a>
-
-   <button
-    id="signOutBtn"
-    class="secondary hidden"
-    type="button"
-    onclick="signOutStudent()">
-    SIGN OUT
-   </button>
-  </div>
- </div>
+  <h1>🎓 Study Hub Zim</h1>
+  <p>Online Competition Portal</p>
 </header>
 
 <main>
 
-<!-- HOME -->
-<section id="home" class="hero">
- <div class="trophy">🏆</div>
-
- <h2>Study Hub Online Competition</h2>
-
- <p class="tagline">COMPETE • LEARN • LEAD</p>
-
- <p>
-  Challenge yourself. Demonstrate your knowledge.
-  Earn recognition.
- </p>
-
- <div class="actions">
-  <button class="action" onclick="showPage('available')">
-   <span class="emoji">📋</span>
-   <strong>Available<br>Competitions</strong>
-  </button>
-
-  <button class="action" onclick="showPage('leadership')">
-   <span class="emoji">👑</span>
-   <strong>Leadership<br>Board</strong>
-  </button>
- </div>
-
- <button
-  class="secondary"
-  onclick="showPage('registered')"
-  style="margin-top:15px">
-  📝 Registered Exams
- </button>
-</section>
-
-<!-- AVAILABLE COMPETITIONS -->
-<section id="available" class="panel hidden">
-
- <button class="secondary" onclick="showPage('home')">
-  ← Back
- </button>
-
- <h2>🏆 Available Competitions</h2>
-
- <p class="muted">
-  Choose your education level.
- </p>
-
- <div class="tabs">
-  <button
-   id="alevelTab"
-   class="tab active"
-   onclick="setLevel('A-Level')">
-   A-Level
-  </button>
-
-  <button
-   id="olevelTab"
-   class="tab"
-   onclick="setLevel('O-Level')">
-   O-Level
-  </button>
- </div>
-
- <div id="competitionList" class="status">
-  Loading competitions...
- </div>
-</section>
-
-<!-- INSTRUCTIONS -->
-<section id="instructions" class="panel hidden">
-
- <button class="secondary" onclick="showPage('available')">
-  ← Back
- </button>
-
- <h2>📘 Competition Instructions</h2>
-
- <div class="status">
-  <p><strong>Before registering, please read carefully:</strong></p>
-
-  <ul>
-   <li>Confirm your education level and subject.</li>
-   <li>Check the examination date and scheduled time.</li>
-   <li>Each competition allows only one attempt.</li>
-   <li>Keep your examination access code safe.</li>
-  </ul>
-
-  <p class="muted">
-   Detailed participant instructions become available from
-   15 December 2026.
+<!-- SIGN-IN GATE -->
+<section id="signInScreen" class="auth-screen">
+  <div class="lock">🔐</div>
+  <h2>Welcome to Online Competition</h2>
+  <p>
+    Sign in to access O-Level competitions, A-Level competitions,
+    the leadership board and your registered competitions.
   </p>
- </div>
+  <div id="signInMessage" class="auth-status">
+    Checking your account...
+  </div>
+  <a id="signInButton" class="btn"
+     href="./login.html?return=online-competition.html">
+    SIGN IN TO CONTINUE
+  </a>
 </section>
 
-<!-- REGISTRATION -->
-<section id="registration" class="panel hidden">
+<!-- AUTHENTICATED PORTAL -->
+<div id="portal" class="hidden">
 
- <button class="secondary" onclick="showPage('available')">
-  ← Back
- </button>
+  <div class="topbar">
+    <div id="studentIdentity" class="auth-status">
+      Signed in
+    </div>
+    <button class="secondary" onclick="signOutStudent()">
+      SIGN OUT
+    </button>
+  </div>
 
- <h2>📝 Competition Registration</h2>
+  <!-- DASHBOARD -->
+  <section id="home" class="hero">
+    <div class="trophy">🏆</div>
+    <h2>Online Competition</h2>
+    <p class="tagline">COMPETE • LEARN • LEAD</p>
+    <p>
+      Challenge yourself. Demonstrate your knowledge.
+      Earn recognition.
+    </p>
 
- <div class="status">
-  Registration interface will be connected in the next update.
- </div>
-</section>
+    <div class="grid">
+      <button class="tile" onclick="showPage('available')">
+        <span>📚</span>
+        <strong>O-Level & A-Level<br>Competitions</strong>
+      </button>
 
-<!-- SUCCESS -->
-<section id="success" class="panel hidden">
+      <button class="tile" onclick="showPage('leadership')">
+        <span>👑</span>
+        <strong>Leadership<br>Board</strong>
+      </button>
 
- <div style="text-align:center;font-size:55px">
-  ✅
- </div>
+      <button class="tile" onclick="showPage('registered')">
+        <span>📝</span>
+        <strong>My Registered<br>Competitions</strong>
+      </button>
 
- <h2 style="text-align:center">
-  Registration Successful!
- </h2>
+      <button class="tile" onclick="showPage('instructions')">
+        <span>📘</span>
+        <strong>Competition<br>Instructions</strong>
+      </button>
+    </div>
+  </section>
 
- <p class="muted">
-  Your registration details and examination access code will appear here.
- </p>
-</section>
+  <!-- AVAILABLE COMPETITIONS -->
+  <section id="available" class="panel hidden">
+    <button class="secondary" onclick="showPage('home')">← Dashboard</button>
+    <h2>🏆 Available Competitions</h2>
+    <p class="muted">Choose your education level.</p>
 
-<!-- LEADERSHIP BOARD -->
-<section id="leadership" class="panel hidden">
+    <div class="tabs">
+      <button id="alevelTab" class="tab active"
+              onclick="setLevel('A-Level')">A-Level</button>
+      <button id="olevelTab" class="tab"
+              onclick="setLevel('O-Level')">O-Level</button>
+    </div>
 
- <button class="secondary" onclick="showPage('home')">
-  ← Back
- </button>
+    <div id="competitionList" class="status">
+      Loading competitions...
+    </div>
+  </section>
 
- <h2>👑 Leadership Board</h2>
+  <!-- LEADERSHIP BOARD -->
+  <section id="leadership" class="panel hidden">
+    <button class="secondary" onclick="showPage('home')">← Dashboard</button>
+    <h2>👑 Leadership Board</h2>
+    <p class="muted">
+      View competition rankings by education level and subject.
+    </p>
 
- <div class="tabs">
-  <button
-   id="leaderA"
-   class="tab active"
-   onclick="setLeaderLevel('A-Level')">
-   A-Level
-  </button>
+    <div class="tabs">
+      <button id="leaderA" class="tab active"
+              onclick="setLeaderLevel('A-Level')">A-Level</button>
+      <button id="leaderO" class="tab"
+              onclick="setLeaderLevel('O-Level')">O-Level</button>
+    </div>
 
-  <button
-   id="leaderO"
-   class="tab"
-   onclick="setLeaderLevel('O-Level')">
-   O-Level
-  </button>
- </div>
+    <label for="leaderSubject">Subject</label>
+    <select id="leaderSubject">
+      <option value="">Select a subject</option>
+      <option>Biology</option>
+      <option>Chemistry</option>
+      <option>Physics</option>
+      <option>Mathematics</option>
+      <option>English</option>
+      <option>Geography</option>
+      <option>History</option>
+      <option>Computer Science</option>
+      <option>Accounting</option>
+      <option>Economics</option>
+      <option>Business Studies</option>
+      <option>Agriculture</option>
+    </select>
 
- <label for="leaderSubject">
-  Select Subject
- </label>
+    <label for="leaderCount">Display positions</label>
+    <select id="leaderCount">
+      <option value="1">Top 1</option>
+      <option value="2">Top 2</option>
+      <option value="3" selected>Top 3</option>
+      <option value="10">Top 10</option>
+    </select>
 
- <select id="leaderSubject">
-  <option value="">Select subject</option>
-  <option>Biology</option>
-  <option>Chemistry</option>
-  <option>Physics</option>
-  <option>Mathematics</option>
-  <option>English</option>
-  <option>Geography</option>
-  <option>History</option>
-  <option>Computer Science</option>
-  <option>Accounting</option>
-  <option>Economics</option>
-  <option>Business Studies</option>
-  <option>Agriculture</option>
- </select>
+    <div id="leaderResults" class="status">
+      The ranking display is ready. Official leaderboard data
+      still needs to be connected to the results database.
+    </div>
+  </section>
 
- <label for="leaderCount">Show Top</label>
+  <!-- REGISTERED COMPETITIONS -->
+  <section id="registered" class="panel hidden">
+    <button class="secondary" onclick="showPage('home')">← Dashboard</button>
+    <h2>📝 My Registered Competitions</h2>
+    <div id="registeredContent" class="status">
+      Loading your registrations...
+    </div>
+  </section>
 
- <select id="leaderCount">
-  <option value="1">Top 1</option>
-  <option value="2">Top 2</option>
-  <option value="3" selected>Top 3</option>
-  <option value="10">Top 10</option>
- </select>
+  <!-- INSTRUCTIONS -->
+  <section id="instructions" class="panel hidden">
+    <button class="secondary" onclick="showPage('home')">← Dashboard</button>
+    <h2>📘 Competition Instructions</h2>
+    <div class="status">
+      <strong>Before participating:</strong>
+      <ul>
+        <li>Choose the correct education level.</li>
+        <li>Check the subject and competition schedule.</li>
+        <li>Register while registration is open.</li>
+        <li>Keep your examination access code safe.</li>
+        <li>Each competition allows only one attempt.</li>
+        <li>Follow the examination instructions carefully.</li>
+      </ul>
+      <p class="muted">
+        Detailed participant instructions become available
+        from 15 December 2026.
+      </p>
+    </div>
+  </section>
 
- <div class="status" id="leaderResults">
-  Official competition rankings will be connected in a later update.
- </div>
-</section>
+  <!-- REGISTRATION RESULT -->
+  <section id="success" class="panel hidden">
+    <button class="secondary" onclick="showPage('available')">← Competitions</button>
+    <h2>✅ Registration Successful</h2>
+    <div id="registrationResult" class="status"></div>
+  </section>
 
-<!-- REGISTERED EXAMS -->
-<section id="registered" class="panel hidden">
-
- <button class="secondary" onclick="showPage('home')">
-  ← Back
- </button>
-
- <h2>📝 Registered Exams</h2>
-
- <div id="registeredContent" class="status">
-  Please sign in to view your registered examinations.
- </div>
-</section>
-
+</div>
 </main>
 
 <footer>
- Study Hub Zim · Online Competition System · © 2026
+  Study Hub Zim · Online Competition System · © 2026
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-/* ======================================
-   SUPABASE CONNECTION
-====================================== */
-
+/* SUPABASE CONNECTION */
 const SUPABASE_URL =
- "https://igxmvgcqpcngkzrppqms.supabase.co";
+  "https://igxmvgcqpcngkzrppqms.supabase.co";
 
 const SUPABASE_KEY =
- "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+  "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
 
 const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY,
- {
-  auth:{
-   storage:window.sessionStorage,
-   persistSession:true,
-   autoRefreshToken:true,
-   detectSessionInUrl:true
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth:{
+      storage:window.sessionStorage,
+      persistSession:true,
+      autoRefreshToken:true,
+      detectSessionInUrl:true
+    }
   }
- }
 );
 
-/* ======================================
-   GLOBAL VARIABLES
-====================================== */
-
+/* STATE */
+const $ = id => document.getElementById(id);
+let currentSession = null;
 let currentLevel = "A-Level";
 let leaderLevel = "A-Level";
 let competitions = [];
-let currentSession = null;
+let loadingVersion = 0;
 
-const $ = id => document.getElementById(id);
-
-/* ======================================
-   AUTHENTICATION DISPLAY
-====================================== */
-
-async function updateAuthBar(){
- const status = $("authStatus");
- const signIn = $("signInLink");
- const signOut = $("signOutBtn");
-
- status.textContent = "Checking your account...";
-
- try{
-  const {data,error} = await db.auth.getSession();
-
-  if(error) throw error;
-
-  currentSession = data.session;
-
-  if(!currentSession){
-   status.textContent = "You are not signed in. Sign in to access competitions.";
-   signIn.classList.remove("hidden");
-   signOut.classList.add("hidden");
-   return;
-  }
-
-  status.textContent =
-   "✅ Signed in: "+
-   (currentSession.user.email || "Student");
-
-  signIn.classList.add("hidden");
-  signOut.classList.remove("hidden");
-
- }catch(error){
-  console.error("Authentication status error:",error);
-
-  currentSession = null;
-
-  status.textContent =
-   "Unable to verify your account. Please sign in again.";
-
-  signIn.classList.remove("hidden");
-  signOut.classList.add("hidden");
- }
-}
-
-async function signOutStudent(){
- const button = $("signOutBtn");
-
- button.disabled = true;
-
- try{
-  const {error} = await db.auth.signOut();
-
-  if(error) throw error;
-
-  currentSession = null;
-
-  await updateAuthBar();
-
-  $("registeredContent").textContent =
-   "Please sign in to view your registered examinations.";
-
-  await loadCompetitions();
-
-  showPage("home");
-
- }catch(error){
-  alert("Sign out failed: "+error.message);
- }finally{
-  button.disabled = false;
- }
-}
-
-/* ======================================
-   PAGE NAVIGATION
-====================================== */
-
-function showPage(page){
- const pages = [
-  "home",
-  "available",
-  "instructions",
-  "registration",
-  "success",
-  "leadership",
-  "registered"
- ];
-
- pages.forEach(id=>{
-  $(id).classList.toggle("hidden",id!==page);
- });
-
- window.scrollTo({
-  top:0,
-  behavior:"smooth"
- });
-
- if(page==="available"){
-  loadCompetitions();
- }
-
- if(page==="registered"){
-  loadRegisteredExams();
- }
-}
-
-/* ======================================
-   SAFE HTML AND DATE FORMATTING
-====================================== */
+const pages = [
+  "home","available","leadership","registered",
+  "instructions","success"
+];
 
 function escapeHTML(value){
- return String(value ?? "").replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#039;"
- }[char]));
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#039;"
+  }[char]));
 }
 
 function formatDate(value){
- if(!value) return "Not specified";
-
- return new Date(value).toLocaleString(undefined,{
-  dateStyle:"medium",
-  timeStyle:"short"
- });
+  if(!value) return "Not specified";
+  const date = new Date(value);
+  if(Number.isNaN(date.getTime())) return "Not specified";
+  return date.toLocaleString(undefined,{
+    dateStyle:"medium",
+    timeStyle:"short"
+  });
 }
 
-/* ======================================
-   COMPETITION LEVEL TABS
-====================================== */
+/* SIGN-IN GATE */
+function showSignedOut(){
+  currentSession = null;
+  competitions = [];
+  $("portal").classList.add("hidden");
+  $("signInScreen").classList.remove("hidden");
+  $("signInMessage").textContent =
+    "You must sign in before viewing any competitions or rankings.";
+  $("signInButton").classList.remove("hidden");
+}
 
+function showSignedIn(session){
+  currentSession = session;
+  $("signInScreen").classList.add("hidden");
+  $("portal").classList.remove("hidden");
+  $("studentIdentity").textContent =
+    "✅ Signed in: " + (session.user.email || "Student");
+}
+
+async function checkAuthentication(){
+  const {data,error} = await db.auth.getSession();
+  if(error) throw error;
+
+  if(!data.session){
+    showSignedOut();
+    return false;
+  }
+
+  showSignedIn(data.session);
+  return true;
+}
+
+/* NAVIGATION */
+function showPage(page){
+  if(!currentSession){
+    showSignedOut();
+    return;
+  }
+
+  pages.forEach(id=>{
+    $(id).classList.toggle("hidden",id !== page);
+  });
+
+  window.scrollTo({top:0,behavior:"smooth"});
+
+  if(page === "available") loadCompetitions();
+  if(page === "registered") loadRegisteredCompetitions();
+}
+
+async function signOutStudent(){
+  const {error} = await db.auth.signOut();
+  if(error){
+    alert("Could not sign out: " + error.message);
+    return;
+  }
+  showSignedOut();
+}
+
+/* EDUCATION LEVEL TABS */
 function setLevel(level){
- currentLevel = level;
+  currentLevel = level;
+  $("alevelTab").classList.toggle("active",level === "A-Level");
+  $("olevelTab").classList.toggle("active",level === "O-Level");
 
- $("alevelTab").classList.toggle(
-  "active",
-  level==="A-Level"
- );
+  // Always enforce authentication before displaying either level.
+  if(!currentSession){
+    showSignedOut();
+    return;
+  }
 
- $("olevelTab").classList.toggle(
-  "active",
-  level==="O-Level"
- );
-
- renderCompetitions();
+  renderCompetitions();
 }
 
 function setLeaderLevel(level){
- leaderLevel = level;
-
- $("leaderA").classList.toggle(
-  "active",
-  level==="A-Level"
- );
-
- $("leaderO").classList.toggle(
-  "active",
-  level==="O-Level"
- );
-}
-
-/* ======================================
-   LOAD PUBLISHED COMPETITIONS
-====================================== */
-
-async function loadCompetitions(){
-
- const list = $("competitionList");
-
- list.textContent = "Loading competitions...";
-
- try{
-
-  const {data:sessionData,error:sessionError} =
-   await db.auth.getSession();
-
-  if(sessionError) throw sessionError;
-
-  currentSession = sessionData.session;
+  leaderLevel = level;
+  $("leaderA").classList.toggle("active",level === "A-Level");
+  $("leaderO").classList.toggle("active",level === "O-Level");
 
   if(!currentSession){
-
-   competitions = [];
-
-   list.innerHTML =
-    '🔐 Please <a class="inline-link" '+
-    'href="./login.html?return=online-competition.html">'+
-    'SIGN IN</a> to view available competitions.';
-
-   return;
+    showSignedOut();
+    return;
   }
 
-  const {data,error} = await db
-   .from("competition_details")
-   .select(`
-    exam_id,
-    education_level,
-    subject,
-    registration_opens_at,
-    registration_closes_at,
-    competition_starts_at,
-    competition_ends_at,
-    prize,
-    exam:exams!inner(
-     id,
-     title,
-     duration_minutes,
-     is_published
-    )
-   `)
-   .eq("exam.is_published",true)
-   .order("competition_starts_at",{
-    ascending:true
-   });
-
-  if(error) throw error;
-
-  competitions = data || [];
-
-  renderCompetitions();
-
- }catch(error){
-
-  console.error("Competition loading error:",error);
-
-  list.textContent =
-   "Unable to load competitions: "+
-   (error.message || "Please try again.");
- }
+  $("leaderResults").textContent =
+    "The " + level + " leaderboard will display here when ranking data is connected.";
 }
 
-/* ======================================
-   DISPLAY COMPETITION CARDS
-====================================== */
+/* LOAD COMPETITIONS */
+async function loadCompetitions(){
+  const list = $("competitionList");
 
+  if(!currentSession){
+    showSignedOut();
+    return;
+  }
+
+  const thisLoad = ++loadingVersion;
+  list.textContent = "Loading published competitions...";
+
+  try{
+    const {data:sessionData,error:sessionError} =
+      await db.auth.getSession();
+
+    if(sessionError) throw sessionError;
+
+    if(!sessionData.session){
+      showSignedOut();
+      return;
+    }
+
+    currentSession = sessionData.session;
+
+    const {data,error} = await db
+      .from("competition_details")
+      .select(`
+        exam_id,
+        education_level,
+        subject,
+        registration_opens_at,
+        registration_closes_at,
+        competition_starts_at,
+        competition_ends_at,
+        prize,
+        exam:exams!inner(
+          id,
+          title,
+          duration_minutes,
+          is_published
+        )
+      `)
+      .eq("exam.is_published",true)
+      .order("competition_starts_at",{ascending:true});
+
+    if(thisLoad !== loadingVersion) return;
+    if(error) throw error;
+
+    competitions = data || [];
+    renderCompetitions();
+
+  }catch(error){
+    console.error("Competition loading error:",error);
+    if(thisLoad === loadingVersion){
+      list.textContent =
+        "Unable to load competitions. " +
+        (error.message || "Please try again.");
+    }
+  }
+}
+
+/* RENDER COMPETITIONS */
 function renderCompetitions(){
+  const list = $("competitionList");
 
- const list = $("competitionList");
-
- const matching = competitions.filter(item=>
-  item.education_level===currentLevel
- );
-
- if(!matching.length){
-
-  list.textContent =
-   "No published "+currentLevel+
-   " competitions are currently available.";
-
-  return;
- }
-
- list.innerHTML = matching.map(item=>{
-
-  const now = new Date();
-
-  const opens = new Date(item.registration_opens_at);
-  const closes = new Date(item.registration_closes_at);
-
-  let status = "Upcoming";
-  let statusClass = "";
-
-  if(now>=opens && now<=closes){
-   status = "Registration Open";
-   statusClass = "badge-open";
-  }else if(now>closes){
-   status = "Registration Closed";
-   statusClass = "badge-closed";
+  // This check applies to BOTH A-Level and O-Level.
+  if(!currentSession){
+    showSignedOut();
+    return;
   }
 
-  return `
-   <article class="competition-card">
+  const matching = competitions.filter(item =>
+    item.education_level === currentLevel
+  );
 
-    <span class="badge">
-     ${escapeHTML(item.education_level)}
-    </span>
+  if(!matching.length){
+    list.textContent =
+      "No published " + currentLevel +
+      " competitions are currently available.";
+    return;
+  }
 
-    <span class="badge ${statusClass}">
-     ${escapeHTML(status)}
-    </span>
+  list.innerHTML = matching.map(item=>{
+    const now = new Date();
+    const opens = new Date(item.registration_opens_at);
+    const closes = new Date(item.registration_closes_at);
 
-    <h3>
-     ${escapeHTML(item.exam.title)}
-    </h3>
+    let status = "Upcoming";
+    let statusClass = "";
 
-    <p>
-     <strong>Subject:</strong>
-     ${escapeHTML(item.subject)}
-    </p>
+    if(now >= opens && now <= closes){
+      status = "Registration Open";
+      statusClass = "open";
+    }else if(now > closes){
+      status = "Registration Closed";
+      statusClass = "closed";
+    }
 
-    <p>
-     <strong>Registration opens:</strong>
-     ${escapeHTML(formatDate(item.registration_opens_at))}
-    </p>
+    const canRegister =
+      now >= opens && now <= closes;
 
-    <p>
-     <strong>Registration closes:</strong>
-     ${escapeHTML(formatDate(item.registration_closes_at))}
-    </p>
+    return `
+      <article class="card">
+        <span class="badge">${escapeHTML(item.education_level)}</span>
+        <span class="badge ${statusClass}">${escapeHTML(status)}</span>
 
-    <p>
-     <strong>Competition starts:</strong>
-     ${escapeHTML(formatDate(item.competition_starts_at))}
-    </p>
+        <h3>${escapeHTML(item.exam?.title || "Competition")}</h3>
 
-    <p>
-     <strong>Competition ends:</strong>
-     ${escapeHTML(formatDate(item.competition_ends_at))}
-    </p>
+        <p><strong>Subject:</strong> ${escapeHTML(item.subject)}</p>
+        <p><strong>Registration opens:</strong>
+          ${escapeHTML(formatDate(item.registration_opens_at))}</p>
+        <p><strong>Registration closes:</strong>
+          ${escapeHTML(formatDate(item.registration_closes_at))}</p>
+        <p><strong>Competition starts:</strong>
+          ${escapeHTML(formatDate(item.competition_starts_at))}</p>
+        <p><strong>Competition ends:</strong>
+          ${escapeHTML(formatDate(item.competition_ends_at))}</p>
+        <p><strong>Duration:</strong>
+          ${escapeHTML(item.exam?.duration_minutes)} minutes</p>
 
-    <p>
-     <strong>Duration:</strong>
-     ${escapeHTML(item.exam.duration_minutes)} minutes
-    </p>
+        ${item.prize ? `<p><strong>Prize:</strong> ${escapeHTML(item.prize)}</p>` : ""}
 
-    ${item.prize ? `
-     <p>
-      <strong>Prize:</strong>
-      ${escapeHTML(item.prize)}
-     </p>
-    ` : ""}
-
-    <button class="secondary" disabled>
-     Registration connection coming next
-    </button>
-
-   </article>
-  `;
-
- }).join("");
+        <button class="green"
+          ${canRegister ? "" : "disabled"}
+          onclick="registerForCompetition('${escapeHTML(item.exam_id)}')">
+          ${canRegister ? "REGISTER FOR COMPETITION" : "REGISTRATION NOT OPEN"}
+        </button>
+      </article>
+    `;
+  }).join("");
 }
 
-/* ======================================
-   REGISTERED EXAMS PLACEHOLDER
-====================================== */
+/* REGISTER FOR COMPETITION */
+async function registerForCompetition(examId){
+  if(!currentSession){
+    showSignedOut();
+    return;
+  }
 
-async function loadRegisteredExams(){
+  const result = $("registrationResult");
+  result.textContent = "Submitting your registration...";
 
- const content = $("registeredContent");
+  try{
+    const {data:sessionData,error:sessionError} =
+      await db.auth.getSession();
 
- content.textContent = "Checking your account...";
+    if(sessionError) throw sessionError;
+    if(!sessionData.session){
+      showSignedOut();
+      return;
+    }
 
- const {data,error} = await db.auth.getSession();
+    const {data,error} = await db.rpc(
+      "register_for_competition",
+      {p_exam_id:examId}
+    );
 
- if(error || !data.session){
+    if(error) throw error;
 
-  content.innerHTML =
-   '🔐 Please <a class="inline-link" '+
-   'href="./login.html?return=online-competition.html">'+
-   'SIGN IN</a> to view your registered examinations.';
+    const registration = Array.isArray(data) ? data[0] : data;
 
-  return;
- }
+    result.innerHTML = `
+      <h3>Registration completed successfully.</h3>
+      <p><strong>Competition:</strong>
+        ${escapeHTML(registration?.title || "Registered competition")}</p>
+      <p><strong>Access code:</strong>
+        ${escapeHTML(registration?.access_code || "Contact the administrator")}</p>
+      <p class="muted">
+        Keep your access code safe. Do not share it with other participants.
+      </p>
+    `;
 
- content.textContent =
-  "Your registered examinations will be connected in the next update.";
+    showPage("success");
+
+  }catch(error){
+    console.error("Registration error:",error);
+    result.textContent =
+      "Registration failed: " + (error.message || "Please try again.");
+    showPage("success");
+  }
 }
 
-/* ======================================
-   AUTHENTICATION CHANGE LISTENER
-====================================== */
+/* REGISTERED COMPETITIONS */
+async function loadRegisteredCompetitions(){
+  const content = $("registeredContent");
 
+  if(!currentSession){
+    showSignedOut();
+    return;
+  }
+
+  content.textContent =
+    "Your registered competition list will be connected to the registration records.";
+}
+
+/* AUTHENTICATION CHANGES */
 document.addEventListener("DOMContentLoaded",async()=>{
+  $("signInMessage").textContent = "Checking your account...";
 
- await updateAuthBar();
+  try{
+    await checkAuthentication();
+  }catch(error){
+    console.error(error);
+    showSignedOut();
+    $("signInMessage").textContent =
+      "We could not verify your account. Please sign in again.";
+  }
 
- await loadCompetitions();
-
- db.auth.onAuthStateChange((event,session)=>{
-
-  currentSession = session;
-
-  setTimeout(async()=>{
-
-   await updateAuthBar();
-
-   if(!$("available").classList.contains("hidden")){
-    await loadCompetitions();
-   }
-
-   if(!$("registered").classList.contains("hidden")){
-    await loadRegisteredExams();
-   }
-
-  },0);
-
- });
-
+  db.auth.onAuthStateChange((event,session)=>{
+    setTimeout(()=>{
+      if(session){
+        showSignedIn(session);
+        if(!$("available").classList.contains("hidden")){
+          loadCompetitions();
+        }
+      }else{
+        showSignedOut();
+        pages.forEach(id=>$(id).classList.add("hidden"));
+      }
+    },0);
+  });
 });
-
 </script>
-
 </body>
 </html>
