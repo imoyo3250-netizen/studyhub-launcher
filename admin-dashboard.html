@@ -2469,6 +2469,123 @@ async function editCompetition(examId){
 
 
 
+async function scheduleCompetition(examId){
+
+  try{
+
+    const {data:details,error}=await db
+      .from("competition_details")
+      .select("*")
+      .eq("exam_id",examId)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    const registrationOpens=prompt(
+      "Registration opens (YYYY-MM-DDTHH:MM):",
+      details?.registration_opens_at
+        ? details.registration_opens_at.slice(0,16)
+        : ""
+    );
+    if(registrationOpens===null) return;
+
+    const registrationCloses=prompt(
+      "Registration closes (YYYY-MM-DDTHH:MM):",
+      details?.registration_closes_at
+        ? details.registration_closes_at.slice(0,16)
+        : ""
+    );
+    if(registrationCloses===null) return;
+
+    const competitionStarts=prompt(
+      "Competition starts (YYYY-MM-DDTHH:MM):",
+      details?.competition_starts_at
+        ? details.competition_starts_at.slice(0,16)
+        : ""
+    );
+    if(competitionStarts===null) return;
+
+    const competitionEnds=prompt(
+      "Competition ends (YYYY-MM-DDTHH:MM):",
+      details?.competition_ends_at
+        ? details.competition_ends_at.slice(0,16)
+        : ""
+    );
+    if(competitionEnds===null) return;
+
+    const values=[
+      registrationOpens,
+      registrationCloses,
+      competitionStarts,
+      competitionEnds
+    ];
+
+    if(values.some(value=>!value.trim())){
+      alert("Please enter all four schedule dates.");
+      return;
+    }
+
+    const dates=values.map(value=>new Date(value));
+
+    if(dates.some(date=>Number.isNaN(date.getTime()))){
+      alert("One or more dates are invalid.");
+      return;
+    }
+
+    if(dates[0]>=dates[1]){
+      alert("Registration must close after it opens.");
+      return;
+    }
+
+    if(dates[1]>dates[2]){
+      alert("The competition cannot start before registration closes.");
+      return;
+    }
+
+    if(dates[2]>=dates[3]){
+      alert("The competition must end after it starts.");
+      return;
+    }
+
+    const schedule={
+      registration_opens_at:dates[0].toISOString(),
+      registration_closes_at:dates[1].toISOString(),
+      competition_starts_at:dates[2].toISOString(),
+      competition_ends_at:dates[3].toISOString()
+    };
+
+    if(details){
+
+      const {error:updateError}=await db
+        .from("competition_details")
+        .update(schedule)
+        .eq("exam_id",examId);
+
+      if(updateError) throw updateError;
+
+    }else{
+
+      const {error:insertError}=await db
+        .from("competition_details")
+        .insert({
+          exam_id:examId,
+          ...schedule
+        });
+
+      if(insertError) throw insertError;
+    }
+
+    alert("Competition schedule saved successfully.");
+    await loadCompetitionManagement();
+
+  }catch(error){
+
+    console.error("Schedule competition error:",error);
+    alert("Could not save schedule: "+error.message);
+
+  }
+}
+
 let competitionAdminData = [];
 
 async function loadCompetitionAdminResults(){
