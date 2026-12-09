@@ -3,149 +3,279 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07152b">
-<title>Study Hub Online Competition</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#031027">
+<title>Study Hub Zim — Online Competition</title>
 <style>
+:root{
+ --bg:#020918;--panel:#071a35;--blue:#087cff;
+ --cyan:#20d9ff;--purple:#a52cff;--text:#f4f9ff;
+ --muted:#a9bdd7;--green:#00d77b;--border:#1768bd;
+}
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;padding:20px;
- display:grid;place-items:center;
- font-family:Arial,sans-serif;color:white;
- background:radial-gradient(circle at top,#164778,#061326 70%);
+ margin:0;min-height:100vh;color:var(--text);
+ font-family:Arial,Helvetica,sans-serif;
+ background:
+ radial-gradient(ellipse at 50% 0%,#103a70 0,transparent 50%),
+ linear-gradient(145deg,#020918,#06152d 55%,#020713);
 }
-main{
- width:min(760px,100%);padding:30px;
- background:#0b1d35;border:1px solid #294d72;
- border-radius:20px;box-shadow:0 20px 70px #0008;
+header{
+ padding:18px 15px;text-align:center;
+ border-bottom:1px solid #174c85;
+ background:#020b1bdc;
 }
-h1{font-size:clamp(28px,6vw,42px)}
-p{line-height:1.65;color:#c8d7eb}
+header h1{font-size:clamp(21px,5vw,34px);margin:0}
+header p{color:var(--muted);margin:8px 0 0}
+main{max-width:1050px;margin:auto;padding:20px 14px}
+.hero{
+ text-align:center;padding:35px 15px;
+ border:1px solid #168dff;border-radius:20px;
+ background:linear-gradient(145deg,#0a2850,#06152e);
+ box-shadow:0 0 24px #087cff55,inset 0 0 20px #087cff15;
+}
+.trophy{font-size:75px;filter:drop-shadow(0 0 15px #ffd52f)}
+.hero h2{font-size:clamp(27px,6vw,43px);margin:12px 0}
+.hero p{color:#c5d9f5;font-size:17px}
+.tagline{color:#64eaff!important;font-weight:bold;letter-spacing:2px}
+.actions{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;margin-top:28px;
+}
+.action{
+ min-height:135px;border:1px solid #159cff;
+ border-radius:15px;background:linear-gradient(145deg,#092a55,#07152e);
+ color:white;cursor:pointer;padding:18px 8px;
+ box-shadow:0 0 13px #087cff44;
+}
+.action:nth-child(2){border-color:#b23cff;box-shadow:0 0 13px #a52cff44}
+.action .emoji{display:block;font-size:36px;margin-bottom:10px}
+.action strong{font-size:17px}
+.action:active{transform:scale(.98)}
 .panel{
- background:#102945;border:1px solid #294e75;
- border-radius:15px;padding:20px;margin:20px 0;
+ margin-top:20px;padding:20px;
+ border:1px solid #145b9c;border-radius:15px;
+ background:linear-gradient(145deg,#081b34,#041022);
+ box-shadow:0 0 15px #087cff20;
 }
+.panel h2{margin-top:0}
+.muted{color:var(--muted);line-height:1.6}
 button,.btn{
- display:inline-block;padding:14px 19px;
- border:0;border-radius:10px;font-weight:bold;
- text-decoration:none;cursor:pointer;
+ padding:12px 17px;border:1px solid #168dff;
+ border-radius:9px;background:#087cff;color:white;
+ font-weight:bold;cursor:pointer;text-decoration:none;
+ display:inline-block;
 }
-.primary{background:#36a3ff;color:#04172a}
-.secondary{background:#1d3857;color:white}
-#welcome{
- position:fixed;inset:0;background:#020914ef;
- display:grid;place-items:center;padding:20px;z-index:5;
+.secondary{background:#102a49;border-color:#46658c}
+.green{background:#087d4c;border-color:#00d77b}
+.tabs{display:flex;gap:9px;margin:15px 0}
+.tab{flex:1;background:#10233e;border-color:#315477}
+.tab.active{background:#087cff;border-color:#48d9ff;box-shadow:0 0 12px #087cff88}
+.competition-card{
+ border:1px solid #205c91;border-radius:12px;
+ background:#0a203b;padding:15px;margin:12px 0;
 }
-.modal{
- width:min(560px,100%);background:#102945;
- border:1px solid #4385bd;border-radius:20px;
- padding:28px;box-shadow:0 20px 80px #000b;
+.competition-card h3{margin:0 0 10px}
+.status{
+ border:1px solid #315b83;border-radius:8px;
+ padding:12px;background:#08182d;color:#c5d9f5;
+ line-height:1.5;
 }
 .hidden{display:none!important}
-.date{color:#7fc4ff;font-weight:bold}
+label{display:block;margin:12px 0 6px;color:#bcd4f0}
+select,input{
+ width:100%;padding:12px;border-radius:8px;
+ border:1px solid #32658e;background:#031225;
+ color:white;font-size:15px;
+}
+footer{text-align:center;color:#829bb8;padding:30px 10px;font-size:13px}
+@media(max-width:420px){
+ .actions{gap:9px}
+ .action{min-height:120px}
+ .hero{padding:25px 10px}
+}
 </style>
 </head>
-
 <body>
 
-<div id="welcome" role="dialog" aria-modal="true">
- <div class="modal">
-  <div style="font-size:44px">🏆</div>
-  <h2>Study Hub Online Competition</h2>
-  <p>
-   Welcome to the official Study Hub Online Competition.
-   Please read the competition information before proceeding.
-  </p>
-  <p class="date">
-   Participant instructions become available on
-   15 December 2026.
-  </p>
-  <button class="primary" id="continueBtn">CONTINUE</button>
- </div>
-</div>
+<header>
+ <h1>🎓 Study Hub Zim</h1>
+ <p>Online Competition System</p>
+</header>
 
 <main>
- <div style="font-size:45px">🏆</div>
- <h1>Study Hub Online Competition</h1>
 
- <p>
-  Welcome to the Study Hub Online Competition portal.
-  Get ready to test your knowledge and compete.
+<section id="home" class="hero">
+ <div class="trophy">🏆</div>
+ <h2>Study Hub Online Competition</h2>
+ <p class="tagline">COMPETE • LEARN • LEAD</p>
+ <p>Challenge yourself. Demonstrate your knowledge. Earn recognition.</p>
+
+ <div class="actions">
+  <button class="action" onclick="showPage('available')">
+   <span class="emoji">📋</span>
+   <strong>Available<br>Competitions</strong>
+  </button>
+
+  <button class="action" onclick="showPage('leadership')">
+   <span class="emoji">👑</span>
+   <strong>Leadership<br>Board</strong>
+  </button>
+ </div>
+</section>
+
+<section id="available" class="panel hidden">
+ <button class="secondary" onclick="showPage('home')">← Back</button>
+ <h2>🏆 Available Competitions</h2>
+ <p class="muted">Choose your education level to view competitions.</p>
+
+ <div class="tabs">
+  <button id="alevelTab" class="tab active" onclick="setLevel('A-Level')">A-Level</button>
+  <button id="olevelTab" class="tab" onclick="setLevel('O-Level')">O-Level</button>
+ </div>
+
+ <div id="competitionList" class="status">
+  Competition listings will appear here when the competition database is connected.
+ </div>
+</section>
+
+<section id="instructions" class="panel hidden">
+ <button class="secondary" onclick="showPage('available')">← Back</button>
+ <h2>📘 Competition Instructions</h2>
+ <div class="status">
+  <p><strong>Before registering, please read carefully:</strong></p>
+  <ul>
+   <li>Make sure you select the correct competition and education level.</li>
+   <li>Check the examination date and scheduled time.</li>
+   <li>Read the examination rules before proceeding.</li>
+   <li>Each examination allows only the number of attempts configured by the organisers.</li>
+   <li>Keep your examination access code safe after registration.</li>
+  </ul>
+  <p class="muted">
+   Detailed participant instructions become available from
+   15 December 2026.
+  </p>
+ </div>
+</section>
+
+<section id="registration" class="panel hidden">
+ <button class="secondary" onclick="showPage('available')">← Back</button>
+ <h2>📝 Competition Registration</h2>
+ <p class="muted">
+  Registration will be connected to the Study Hub participant
+  registration and existing examination access-code system.
  </p>
+ <div class="status">
+  The registration form and participant verification will be activated
+  when the competition registration database is connected.
+ </div>
+</section>
 
- <section class="panel">
-  <h2>Competition information</h2>
+<section id="success" class="panel hidden">
+ <div style="text-align:center;font-size:55px">✅</div>
+ <h2 style="text-align:center">Registration Successful!</h2>
+ <p class="muted">
+  Your registration details and examination access code will appear here.
+  Keep your code safe. You will also be able to retrieve it through
+  Registered Exams.
+ </p>
+</section>
 
-  <p id="instructions">
-   Detailed participant instructions and examination
-   guidance will be published from 15 December 2026.
-   Please return on or after that date.
-  </p>
+<section id="leadership" class="panel hidden">
+ <button class="secondary" onclick="showPage('home')">← Back</button>
+ <h2>👑 Leadership Board</h2>
 
-  <p id="locked" class="date">
-   Detailed instructions are not yet available.
-  </p>
+ <div class="tabs">
+  <button id="leaderA" class="tab active" onclick="setLeaderLevel('A-Level')">A-Level</button>
+  <button id="leaderO" class="tab" onclick="setLeaderLevel('O-Level')">O-Level</button>
+ </div>
 
-  <div id="unlocked" class="hidden">
-   <h3>Participant instructions</h3>
-   <p>
-    Follow the official instructions issued by the
-    competition organisers. Use only the access code
-    supplied for your competition examination.
-   </p>
-  </div>
- </section>
+ <label for="leaderSubject">Select Subject</label>
+ <select id="leaderSubject">
+  <option value="">Select subject</option>
+  <option>Biology</option>
+  <option>Chemistry</option>
+  <option>Physics</option>
+  <option>Mathematics</option>
+  <option>English</option>
+  <option>Geography</option>
+  <option>History</option>
+  <option>Computer Science</option>
+  <option>Accounting</option>
+  <option>Economics</option>
+  <option>Business Studies</option>
+  <option>Agriculture</option>
+  <option>Other</option>
+ </select>
 
- <section class="panel">
-  <h2>Enter the competition</h2>
-  <p>
-   The competition uses the existing MedStudy Hub
-   examination portal and access-code system.
-  </p>
+ <label for="leaderCount">Show Top</label>
+ <select id="leaderCount">
+  <option value="1">Top 1</option>
+  <option value="2">Top 2</option>
+  <option value="3" selected>Top 3</option>
+  <option value="10">Top 10</option>
+ </select>
 
-  <a class="btn primary"
-  href="https://imoyo3250-netizen.github.io/medprep/medstudy-all-in-one-exam-portal.html?mode=competition">
-   ENTER COMPETITION EXAM
-  </a>
+ <div class="status" id="leaderResults">
+  Official competition rankings will appear here when results are connected.
+ </div>
+</section>
 
-  <p>
-   <a class="btn secondary"
-   href="https://imoyo3250-netizen.github.io/studyhub-launcher/">
-    Back to Study Hub
-   </a>
-  </p>
- </section>
+<section id="registered" class="panel hidden">
+ <button class="secondary" onclick="showPage('home')">← Back</button>
+ <h2>📝 Registered Exams</h2>
+ <p class="muted">
+  Sign in to view your registered competitions, examination schedules
+  and access codes.
+ </p>
+ <div class="status">
+  Participant registration and secure code retrieval will be connected
+  to Supabase.
+ </div>
+</section>
 
- <p>Study Hub Zim · © 2026</p>
 </main>
 
+<footer>
+ Study Hub Zim · Online Competition System · © 2026
+</footer>
+
 <script>
-const unlockDate =
- new Date("2026-12-15T00:00:00+02:00");
+let currentLevel="A-Level";
+let leaderLevel="A-Level";
 
-function updateInstructions(){
- const available = new Date() >= unlockDate;
+function showPage(page){
+ const pages=[
+  "home","available","instructions",
+  "registration","success","leadership","registered"
+ ];
 
- document.getElementById("locked")
-  .classList.toggle("hidden",available);
-
- document.getElementById("unlocked")
-  .classList.toggle("hidden",!available);
-
- if(available){
-  document.getElementById("instructions").textContent =
-   "The detailed competition instructions are now available. Read the guidance below before starting.";
- }
-}
-
-document.getElementById("continueBtn")
- .addEventListener("click",()=>{
-  document.getElementById("welcome")
-   .classList.add("hidden");
+ pages.forEach(id=>{
+  document.getElementById(id).classList.toggle("hidden",id!==page);
  });
 
-updateInstructions();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function setLevel(level){
+ currentLevel=level;
+
+ document.getElementById("alevelTab").classList.toggle("active",level==="A-Level");
+ document.getElementById("olevelTab").classList.toggle("active",level==="O-Level");
+
+ document.getElementById("competitionList").textContent=
+  level+" competition listings will appear here when the competition database is connected.";
+}
+
+function setLeaderLevel(level){
+ leaderLevel=level;
+
+ document.getElementById("leaderA").classList.toggle("active",level==="A-Level");
+ document.getElementById("leaderO").classList.toggle("active",level==="O-Level");
+
+ document.getElementById("leaderResults").textContent=
+  level+" leadership results will appear here when results are connected.";
+}
 </script>
 
 </body>
