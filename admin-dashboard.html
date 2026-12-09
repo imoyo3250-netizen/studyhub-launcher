@@ -2773,6 +2773,68 @@ rows.innerHTML = `
 `;
 
 
+async function deleteAllCompetitionResults(examId){
+
+  const competition=competitionAdminData.find(
+    item=>item.exam_id===examId
+  );
+
+  if(!competition){
+    alert("Competition not found.");
+    return;
+  }
+
+  const confirmed=confirm(
+    "PERMANENTLY DELETE ALL RESULTS for:\n"+
+    competition.exam_title+
+    "\n\nThis removes every student's results, attempts, answers and integrity events.\n\nCompetition questions, registrations and schedules will remain."
+  );
+
+  if(!confirmed) return;
+
+  const finalCheck=prompt(
+    'Type DELETE RESULTS to confirm:'
+  );
+
+  if(finalCheck!=="DELETE RESULTS"){
+    alert("Deletion cancelled.");
+    return;
+  }
+
+  const status=$("competitionAdminStatus");
+
+  status.className="status";
+  status.textContent="Deleting all competition results...";
+
+  try{
+
+    const {data,error}=await db.rpc(
+      "delete_competition_results",
+      {p_exam_id:examId}
+    );
+
+    if(error) throw error;
+
+    alert(
+      "All results deleted successfully.\n\n"+
+      "Results: "+data.results_deleted+
+      "\nAttempts: "+data.attempts_deleted+
+      "\nIntegrity events: "+data.integrity_events_deleted
+    );
+
+    await loadCompetitionAdminResults();
+
+  }catch(error){
+
+    console.error("Delete all results error:",error);
+
+    status.className="status error";
+    status.textContent=
+      "Could not delete results: "+error.message;
+
+  }
+}
+
 async function changeCompetitionPublication(index,publish){
 
   const item = competitionAdminData[index];
