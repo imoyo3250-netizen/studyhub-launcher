@@ -2190,12 +2190,13 @@ function openWorkspace(k){
  "subscriberReportsPanel",
  "supportMaterialsAdmin",
  "supportReviewsAdmin",
- "supportersAdmin",
- "supportSettingsAdmin"
-].forEach(id=>{
- const panel=$(id);
- if(panel) panel.style.display="none";
-});
+   "supportersAdmin",
+  "supportSettingsAdmin",
+  "tutorApplicationsPanel"
+ ].forEach(id=>{
+  const panel=$(id);
+  if(panel) panel.style.display="none";
+ });
 
  $("homeGrid").classList.add("hidden");
  $("pages").classList.add("hidden");
@@ -3108,12 +3109,24 @@ function actionNotice(k,i){
   "subscriberReportsPanel",
  "supportMaterialsAdmin",
  "supportReviewsAdmin",
- "supportersAdmin",
- "supportSettingsAdmin"
-].forEach(id=>{
- const panel=$(id);
- if(panel) panel.style.display="none";
-});
+   "supportersAdmin",
+  "supportSettingsAdmin",
+  "tutorApplicationsPanel"
+ ].forEach(id=>{
+  const panel=$(id);
+  if(panel) panel.style.display="none";
+ });
+ if(k==="tutor-management" && action==="Tutor Applications"){
+
+ $("tutorApplicationsPanel").style.display="block";
+
+ $("tutorApplicationsStatus").textContent=
+  "Loading tutor applications...";
+
+ loadTutorApplications();
+
+ return;
+ }
 if(k==="payments" && action==="Enable Paid Subscriptions"){
   $("subscriptionAdminPanel").style.display="block";
   loadSubscriptionSettings();
@@ -5048,6 +5061,193 @@ function renderStoreSales(){
 
 $("storeSalesPeriod").addEventListener("change",renderStoreSales);
 $("storeSalesRefresh").addEventListener("click",loadStoreSales);
+
+/* =========================================
+   TUTOR APPLICATION MANAGEMENT
+========================================= */
+
+async function loadTutorApplications(){
+
+ const status=$("tutorApplicationsStatus");
+ const tbody=$("tutorApplicationsRows");
+
+ status.className="status";
+ status.textContent="Loading applications...";
+
+ tbody.replaceChildren();
+
+ try{
+
+  const {data,error}=await db
+   .from("tutor_profiles")
+   .select(`
+    id,
+    full_name,
+    email,
+    phone,
+    whatsapp,
+    qualifications,
+    teaching_experience,
+    education_category,
+    subjects,
+    teaching_mode,
+    teaching_location,
+    hourly_rate,
+    monthly_rate,
+    verification_status
+   `)
+   .eq("verification_status","pending")
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  if(!data || data.length===0){
+
+   status.className="status ok";
+   status.textContent="No pending tutor applications found.";
+
+   return;
+  }
+
+  data.forEach(tutor=>{
+
+   const row=document.createElement("tr");
+
+   function addCell(value){
+
+    const cell=document.createElement("td");
+
+    cell.style.padding="9px";
+    cell.style.borderBottom="1px solid #16415d";
+    cell.style.color="#e8f5ff";
+
+    cell.textContent=
+     value===null||value===undefined
+      ?"-"
+      :Array.isArray(value)
+       ?value.join(", ")
+       :String(value);
+
+    row.appendChild(cell);
+   }
+
+   addCell(tutor.full_name);
+   addCell(tutor.email);
+   addCell(tutor.phone);
+   addCell(tutor.whatsapp);
+   addCell(tutor.qualifications);
+   addCell(tutor.teaching_experience);
+   addCell(tutor.education_category);
+   addCell(tutor.subjects);
+   addCell(tutor.teaching_mode);
+   addCell(tutor.teaching_location);
+   addCell(tutor.hourly_rate);
+   addCell(tutor.monthly_rate);
+
+   const actions=document.createElement("td");
+
+   actions.style.padding="9px";
+   actions.style.whiteSpace="nowrap";
+
+   const approve=document.createElement("button");
+
+   approve.textContent="✓ Approve";
+   approve.style.cssText=
+    "background:#087b4b;color:white;border:0;padding:8px;border-radius:6px;margin:3px";
+
+   approve.onclick=()=>updateTutorApplication(
+    tutor.id,"approved"
+   );
+
+   const reject=document.createElement("button");
+
+   reject.textContent="✕ Reject";
+   reject.style.cssText=
+    "background:#a32132;color:white;border:0;padding:8px;border-radius:6px;margin:3px";
+
+   reject.onclick=()=>updateTutorApplication(
+    tutor.id,"rejected"
+   );
+
+   actions.append(approve,reject);
+
+   row.appendChild(actions);
+
+   tbody.appendChild(row);
+
+  });
+
+  status.className="status ok";
+
+  status.textContent=
+   data.length+" pending application(s) loaded.";
+
+ }catch(error){
+
+  console.error("Tutor applications error:",error);
+
+  status.className="status error";
+
+  status.textContent=
+   "Could not load applications: "+error.message;
+ }
+}
+
+
+/* APPROVE OR REJECT */
+
+async function updateTutorApplication(id,newStatus){
+
+ const action=
+  newStatus==="approved"?"approve":"reject";
+
+ if(!confirm("Are you sure you want to "+action+" this tutor application?")){
+  return;
+ }
+
+ const status=$("tutorApplicationsStatus");
+
+ status.className="status";
+ status.textContent="Updating application...";
+
+ try{
+
+  const {data,error}=await db
+   .from("tutor_profiles")
+   .update({
+    verification_status:newStatus,
+    is_available:false
+   })
+   .eq("id",id)
+   .eq("verification_status","pending")
+   .select("id")
+   .maybeSingle();
+
+  if(error)throw error;
+
+  if(!data){
+   throw new Error(
+    "No application was updated. Check administrator permissions or application status."
+   );
+  }
+
+  status.className="status ok";
+
+  status.textContent=
+   "Application successfully "+newStatus+".";
+
+  await loadTutorApplications();
+
+ }catch(error){
+
+  console.error("Tutor approval error:",error);
+
+  status.className="status error";
+
+  status.textContent=
+   "Update failed: "+error.message;
+ }
+}
 
 init();
 </script>
