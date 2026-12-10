@@ -360,12 +360,31 @@ a.inline-link{color:#64eaff;font-weight:bold}
       <option value="3" selected>Top 3</option>
       <option value="10">Top 10</option>
     </select>
+    
 
     <div id="leaderResults" class="status">
       The ranking display is ready. Official leaderboard data
       still needs to be connected to the results database.
     </div>
   </section>
+  
+<!-- COMPETITION NOTICE BOARD -->
+<section id="noticeBoard" class="panel hidden">
+  <button class="secondary" onclick="showPage('home')">
+    ← Dashboard
+  </button>
+
+  <h2>📢 Competition Notice Board</h2>
+  <p class="muted">
+    Important announcements, leadership opportunities,
+    calls and upcoming events.
+  </p>
+
+  <div id="competitionNoticeList" class="status">
+    Loading notices...
+  </div>
+</section>
+
 
   <!-- REGISTERED COMPETITIONS -->
   <section id="registered" class="panel hidden">
