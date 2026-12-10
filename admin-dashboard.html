@@ -3047,6 +3047,10 @@ if(k==="competition"){
     "https://imoyo3250-netizen.github.io/studyhub-launcher/competition-leadership-manager.html";
   return;
 }
+ if(action==="Registered Participants"){
+  openCompetitionParticipants();
+  return;
+}
 
 $("workspaceStatus").className="status";
 $("workspaceStatus").textContent =
