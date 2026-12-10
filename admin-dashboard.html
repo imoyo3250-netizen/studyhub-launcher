@@ -1171,6 +1171,48 @@ button{cursor:pointer}
 </div>
 <!-- END SUBSCRIBER REPORTS PANEL -->
 
+<div id="tutorApplicationsPanel"
+ class="mini-panel"
+ style="display:none;margin-top:12px">
+
+ <h3>🎓 Tutor Applications</h3>
+
+ <p>Review new tutor registrations and verify applicants.</p>
+
+ <button onclick="loadTutorApplications()"
+ style="padding:9px 14px;margin:12px 0;background:#0753a4;color:white;border:1px solid #1685bd;border-radius:7px">
+ ↻ Refresh Applications
+ </button>
+
+ <div id="tutorApplicationsStatus" class="status">
+  Applications have not been loaded.
+ </div>
+
+ <div style="overflow-x:auto">
+  <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:1000px">
+   <thead>
+    <tr>
+     <th>Applicant</th>
+     <th>Email</th>
+     <th>Phone</th>
+     <th>WhatsApp</th>
+     <th>Qualifications</th>
+     <th>Experience</th>
+     <th>Category</th>
+     <th>Subjects</th>
+     <th>Teaching mode</th>
+     <th>Location</th>
+     <th>Hourly rate</th>
+     <th>Monthly rate</th>
+     <th>Actions</th>
+    </tr>
+   </thead>
+   <tbody id="tutorApplicationsRows"></tbody>
+  </table>
+ </div>
+
+</div>
+
 <div id="workspaceStatus" class="status">Choose an action.</div>
 
 </section>
