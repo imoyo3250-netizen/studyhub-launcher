@@ -5062,6 +5062,7 @@ function renderStoreSales(){
 $("storeSalesPeriod").addEventListener("change",renderStoreSales);
 $("storeSalesRefresh").addEventListener("click",loadStoreSales);
 
+
 /* =========================================
    TUTOR APPLICATION MANAGEMENT
 ========================================= */
@@ -5073,7 +5074,6 @@ async function loadTutorApplications(){
 
  status.className="status";
  status.textContent="Loading applications...";
-
  tbody.replaceChildren();
 
  try{
@@ -5082,6 +5082,7 @@ async function loadTutorApplications(){
    .from("tutor_profiles")
    .select(`
     id,
+    user_id,
     full_name,
     email,
     phone,
@@ -5102,10 +5103,8 @@ async function loadTutorApplications(){
   if(error)throw error;
 
   if(!data || data.length===0){
-
    status.className="status ok";
    status.textContent="No pending tutor applications found.";
-
    return;
   }
 
@@ -5114,9 +5113,7 @@ async function loadTutorApplications(){
    const row=document.createElement("tr");
 
    function addCell(value){
-
     const cell=document.createElement("td");
-
     cell.style.padding="9px";
     cell.style.borderBottom="1px solid #16415d";
     cell.style.color="#e8f5ff";
@@ -5145,12 +5142,10 @@ async function loadTutorApplications(){
    addCell(tutor.monthly_rate);
 
    const actions=document.createElement("td");
-
    actions.style.padding="9px";
    actions.style.whiteSpace="nowrap";
 
    const approve=document.createElement("button");
-
    approve.textContent="✓ Approve";
    approve.style.cssText=
     "background:#087b4b;color:white;border:0;padding:8px;border-radius:6px;margin:3px";
@@ -5160,7 +5155,6 @@ async function loadTutorApplications(){
    );
 
    const reject=document.createElement("button");
-
    reject.textContent="✕ Reject";
    reject.style.cssText=
     "background:#a32132;color:white;border:0;padding:8px;border-radius:6px;margin:3px";
@@ -5169,27 +5163,30 @@ async function loadTutorApplications(){
     tutor.id,"rejected"
    );
 
-   actions.append(approve,reject);
+   const deleteBtn=document.createElement("button");
+   deleteBtn.textContent="🗑 Delete Tutor";
+   deleteBtn.style.cssText=
+    "background:#650b16;color:white;border:1px solid #ff5252;padding:8px;border-radius:6px;margin:3px";
 
+   deleteBtn.onclick=()=>deleteTutorAccount(
+    tutor.user_id,
+    tutor.full_name
+   );
+
+   actions.append(approve,reject,deleteBtn);
    row.appendChild(actions);
-
    tbody.appendChild(row);
 
   });
 
   status.className="status ok";
-
-  status.textContent=
-   data.length+" pending application(s) loaded.";
+  status.textContent=data.length+" pending application(s) loaded.";
 
  }catch(error){
 
   console.error("Tutor applications error:",error);
-
   status.className="status error";
-
-  status.textContent=
-   "Could not load applications: "+error.message;
+  status.textContent="Could not load applications: "+error.message;
  }
 }
 
@@ -5206,7 +5203,6 @@ async function updateTutorApplication(id,newStatus){
  }
 
  const status=$("tutorApplicationsStatus");
-
  status.className="status";
  status.textContent="Updating application...";
 
@@ -5232,22 +5228,103 @@ async function updateTutorApplication(id,newStatus){
   }
 
   status.className="status ok";
-
-  status.textContent=
-   "Application successfully "+newStatus+".";
+  status.textContent="Application successfully "+newStatus+".";
 
   await loadTutorApplications();
 
  }catch(error){
 
   console.error("Tutor approval error:",error);
-
   status.className="status error";
-
-  status.textContent=
-   "Update failed: "+error.message;
+  status.textContent="Update failed: "+error.message;
  }
 }
+
+
+/* PERMANENTLY DELETE TUTOR ACCOUNT */
+
+async function deleteTutorAccount(userId,tutorName){
+
+ if(!userId){
+  alert("Cannot delete: tutor user ID is missing.");
+  return;
+ }
+
+ const confirmed=confirm(
+  "PERMANENT ACCOUNT DELETION\n\n"+
+  "You are about to permanently delete:\n"+
+  tutorName+"\n\n"+
+  "This includes the tutor's:\n"+
+  "- Supabase Authentication account\n"+
+  "- Tutor profile and application\n"+
+  "- National ID files\n"+
+  "- Tutor-related records\n"+
+  "- Personal subscription and activity records\n\n"+
+  "This action cannot be undone.\n\n"+
+  "Other students' exam records and all store data will remain untouched.\n\n"+
+  "Do you want to continue?"
+ );
+
+ if(!confirmed)return;
+
+ const status=$("tutorApplicationsStatus");
+
+ status.className="status";
+ status.textContent="Deleting tutor account. Please wait...";
+
+ try{
+
+  const {data,error}=await db.functions.invoke(
+   "delete-tutor",
+   {
+    body:{
+     targetUserId:userId
+    }
+   }
+  );
+
+  if(error){
+
+   let message=error.message||"Deletion request failed.";
+
+   try{
+    if(error.context && typeof error.context.clone==="function"){
+     const payload=await error.context.clone().json();
+     message=payload.details||payload.error||message;
+    }
+   }catch(_){}
+
+   throw new Error(message);
+  }
+
+  if(!data || !data.success){
+
+   throw new Error(
+    data?.details||
+    data?.message||
+    data?.error||
+    "Tutor deletion was not completed."
+   );
+  }
+
+  status.className="status ok";
+  status.textContent=
+   "Tutor account and associated records deleted successfully.";
+
+  await loadTutorApplications();
+
+ }catch(error){
+
+  console.error("Tutor deletion error:",error);
+
+  status.className="status error";
+  status.textContent=
+   "Deletion failed or was incomplete: "+error.message+
+   ". Check the Edge Function logs before trying again.";
+ }
+}
+
+
 
 init();
 </script>
