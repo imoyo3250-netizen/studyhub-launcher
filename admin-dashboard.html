@@ -2255,6 +2255,180 @@ function competitionAdminEscape(value){
 }
  
 async function openCompetitionManagement(){
+ 
+let competitionParticipantsData = [];
+
+async function openCompetitionParticipants(){
+
+  let panel = $("competitionParticipantsPanel");
+
+  if(!panel){
+    panel = document.createElement("div");
+    panel.id = "competitionParticipantsPanel";
+    panel.className = "mini-panel";
+    panel.style.marginTop = "15px";
+    $("workspaceActions").after(panel);
+  }
+
+  panel.style.display = "block";
+
+  panel.innerHTML = `
+    <h2>👥 Registered Competition Participants</h2>
+    <p>View all students registered for Online Competitions.</p>
+
+    <input
+      id="participantSearch"
+      type="search"
+      placeholder="Search name, phone or competition..."
+      oninput="filterCompetitionParticipants()"
+      style="width:100%;padding:12px;margin:10px 0"
+    >
+
+    <button onclick="loadCompetitionParticipants()">↻ Refresh</button>
+    <button onclick="exportCompetitionParticipants()">⬇ Export CSV</button>
+
+    <div id="participantsStatus" class="status">
+      Loading registered participants...
+    </div>
+
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:750px">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Phone</th>
+            <th>Competition</th>
+            <th>Registered</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="participantsRows"></tbody>
+      </table>
+    </div>
+  `;
+
+  await loadCompetitionParticipants();
+}
+
+async function loadCompetitionParticipants(){
+
+  const status = $("participantsStatus");
+  const rows = $("participantsRows");
+
+  status.textContent = "Loading participants...";
+  rows.innerHTML = "";
+
+  try{
+
+    const {data:exams,error:examError} = await db
+      .from("exams")
+      .select("id,title")
+      .ilike("title","Online Competition %");
+
+    if(examError) throw examError;
+
+    if(!exams || exams.length === 0){
+      status.textContent = "No competitions found.";
+      return;
+    }
+
+    const examMap = new Map(
+      exams.map(exam => [exam.id,exam.title])
+    );
+
+    const {data,error} = await db
+      .from("competition_registrations")
+      .select("id,exam_id,student_id,registered_at,status,full_name,phone_number")
+      .in("exam_id",exams.map(exam => exam.id))
+      .order("registered_at",{ascending:false});
+
+    if(error) throw error;
+
+    competitionParticipantsData = (data || []).map(item=>({
+      ...item,
+      competition_title:examMap.get(item.exam_id) || "Unknown competition"
+    }));
+
+    filterCompetitionParticipants();
+
+  }catch(error){
+    console.error("Participants loading error:",error);
+    status.textContent =
+      "Unable to load participants: " + error.message;
+  }
+}
+
+function filterCompetitionParticipants(){
+
+  const search = (
+    $("participantSearch").value || ""
+  ).toLowerCase();
+
+  const filtered = competitionParticipantsData.filter(item=>
+    [
+      item.full_name,
+      item.phone_number,
+      item.competition_title,
+      item.status
+    ].join(" ").toLowerCase().includes(search)
+  );
+
+  $("participantsStatus").textContent =
+    filtered.length + " participant(s) found.";
+
+  $("participantsRows").innerHTML = filtered.map(item=>`
+    <tr>
+      <td>${competitionAdminEscape(item.full_name || "Not provided")}</td>
+      <td>${competitionAdminEscape(item.phone_number || "Not provided")}</td>
+      <td>${competitionAdminEscape(item.competition_title)}</td>
+      <td>${competitionAdminEscape(item.registered_at
+        ? new Date(item.registered_at).toLocaleString()
+        : "Not recorded")}</td>
+      <td>${competitionAdminEscape(item.status || "Registered")}</td>
+    </tr>
+  `).join("");
+}
+
+function exportCompetitionParticipants(){
+
+  if(!competitionParticipantsData.length){
+    alert("There are no participants to export.");
+    return;
+  }
+
+  const headers = [
+    "Full Name","Phone Number","Competition",
+    "Registration Date","Status"
+  ];
+
+  const escapeCSV = value =>
+    '"' + String(value ?? "").replace(/"/g,'""') + '"';
+
+  const csv = [
+    headers.map(escapeCSV).join(","),
+    ...competitionParticipantsData.map(item=>[
+      item.full_name,
+      item.phone_number,
+      item.competition_title,
+      item.registered_at,
+      item.status
+    ].map(escapeCSV).join(","))
+  ].join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csv],{
+    type:"text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "competition-participants.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
 
   let panel = $("competitionManagementPanel");
 
