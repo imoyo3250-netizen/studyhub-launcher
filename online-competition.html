@@ -606,6 +606,8 @@ async function checkAuthentication(){
 }
 
 /* NAVIGATION */
+
+
 function showPage(page){
   if(!currentSession){
     showSignedOut();
@@ -621,6 +623,66 @@ function showPage(page){
   if(page === "available") loadCompetitions();
   if(page === "registered") loadRegisteredCompetitions();
   if(page === "leadership") loadLeaderboard();
+  if(page === "noticeBoard") loadCompetitionNotices();
+}
+
+async function loadCompetitionNotices(){
+  const content = $("competitionNoticeList");
+  content.textContent = "Loading notices...";
+
+  try{
+    const now = new Date().toISOString();
+
+    const {data,error} = await db
+      .from("competition_leadership_messages")
+      .select("*")
+      .eq("message_type","notice")
+      .eq("is_enabled",true)
+      .lte("starts_at",now)
+      .or("ends_at.is.null,ends_at.gt." + now)
+      .order("starts_at",{ascending:false});
+
+    if(error) throw error;
+
+    if(!data || data.length === 0){
+      content.textContent = "There are currently no active notices or events.";
+      return;
+    }
+
+    content.innerHTML = data.map(item=>{
+      const safeUrl = item.button_url &&
+        /^https?:\/\//i.test(item.button_url)
+          ? item.button_url
+          : "";
+
+      return `
+        <article class="card">
+          <span class="badge">NOTICE / EVENT</span>
+          <h3>${escapeHTML(item.title)}</h3>
+          ${item.image_url
+            ? `<img src="${escapeHTML(item.image_url)}"
+                 alt="Notice image"
+                 style="width:100%;max-height:300px;object-fit:contain;border-radius:10px">`
+            : ""}
+          <p>${escapeHTML(item.message || "")}</p>
+          <p class="muted">
+            Published: ${escapeHTML(formatDate(item.starts_at))}
+          </p>
+          ${safeUrl
+            ? `<a class="btn" href="${escapeHTML(safeUrl)}"
+                 target="_blank" rel="noopener noreferrer">
+                 ${escapeHTML(item.button_text || "View details")}
+               </a>`
+            : ""}
+        </article>
+      `;
+    }).join("");
+
+  }catch(error){
+    console.error("Competition notices error:",error);
+    content.textContent =
+      "Unable to load notices: " + error.message;
+  }
 }
 
 async function signOutStudent(){
