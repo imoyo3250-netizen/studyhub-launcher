@@ -5927,7 +5927,7 @@ async function changeTutorSuspension(tutor,suspend){
 
   status.className="status ok";
   status.textContent=
-   tutor.full_name+" was successfully "+action+"d.";
+   tutor.full_name+" was successfully "+(suspend?"suspended":"reactivated")+".";
 
   await loadRegisteredTutors();
 
