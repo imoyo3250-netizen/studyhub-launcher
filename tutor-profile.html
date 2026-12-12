@@ -300,6 +300,52 @@ footer{
   </p>
 
   <div id="studentList">Loading students...</div>
+  
+<div class="panel">
+ <h3>STUDENT COMMUNICATIONS</h3>
+
+ <p class="muted">
+  Open an accepted student's conversation to exchange messages
+  and share learning materials. Files expire after 24 hours.
+ </p>
+
+ <div id="tutorConversationList"></div>
+
+ <div id="tutorChatPanel" class="hidden">
+  <hr>
+
+  <h3 id="tutorChatHeading">Student Conversation</h3>
+
+  <div id="tutorChatMessages"></div>
+
+  <label>Write a message</label>
+  <textarea id="tutorMessageText" maxlength="3000"
+   placeholder="Write your message..."></textarea>
+
+  <button id="tutorSendMessageButton">SEND MESSAGE</button>
+
+  <div id="tutorMessageStatus" class="status hidden"></div>
+
+  <hr>
+
+  <h3>Shared Files</h3>
+
+  <p class="muted">
+   Upload notes, PDFs and other learning materials.
+   Maximum file size: 100 MB. Files expire 24 hours after upload.
+  </p>
+
+  <label>Select a file</label>
+  <input id="tutorChatFileInput" type="file">
+
+  <button id="tutorUploadFileButton">UPLOAD FILE</button>
+
+  <div id="tutorFileStatus" class="status hidden"></div>
+
+  <div id="tutorChatFilesList"></div>
+ </div>
+</div>
+
  </div>
 
 </section>
