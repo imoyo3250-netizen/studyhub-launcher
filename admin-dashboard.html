@@ -3181,8 +3181,48 @@ async function changeCompetitionPublication(index,publish){
 }
 
 
-function actionNotice(k,i){
+async function actionNotice(k,i){
   const action=workspaces[k][2][i][1];
+ // CODE 4B: RUN SCHOLARSHIP DETECTION
+if(k==="scholarships" && action==="Run Scholarship Detection"){
+
+  const status=$("workspaceStatus");
+
+  status.className="status";
+  status.textContent="Searching for scholarship opportunities. Please wait...";
+
+  try{
+    const {data,error}=await db.functions.invoke(
+      "scholarship-discovery",
+      {body:{}}
+    );
+
+    if(error){
+      let message=error.message||"Scholarship detection failed.";
+      try{
+        if(error.context && typeof error.context.clone==="function"){
+          const payload=await error.context.clone().json();
+          message=payload.details||payload.error||message;
+        }
+      }catch(_){}
+      throw new Error(message);
+    }
+
+    if(!data || !data.success){
+      throw new Error(data?.error||"Discovery did not complete.");
+    }
+
+    status.textContent=
+      "Detection complete! New: "+data.discovered+
+      " | Duplicates: "+data.duplicates+
+      " | Skipped: "+data.skipped;
+
+  }catch(error){
+    status.textContent="Detection failed: "+error.message;
+  }
+
+  return;
+ }
 
  [
  "storePanel",
