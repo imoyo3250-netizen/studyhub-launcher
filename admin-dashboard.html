@@ -5370,6 +5370,33 @@ async function openTutorDetails(tutor){
  addDetail("Subjects",tutor.subjects);
  addDetail("Teaching mode",tutor.teaching_mode);
  addDetail("Teaching location",tutor.teaching_location);
+  const mapCard=document.createElement("div");
+ mapCard.style.cssText=
+  "padding:10px;background:#0a2033;border:1px solid #16415d;border-radius:8px";
+
+ const mapHeading=document.createElement("strong");
+ mapHeading.textContent="Google Maps Location";
+ mapHeading.style.cssText=
+  "display:block;color:#12d9ed;margin-bottom:8px";
+
+ mapCard.appendChild(mapHeading);
+
+ if(tutor.google_maps_url){
+  const mapLink=document.createElement("a");
+  mapLink.href=tutor.google_maps_url;
+  mapLink.target="_blank";
+  mapLink.rel="noopener noreferrer";
+  mapLink.textContent="📍 Open Tutor Location in Google Maps";
+  mapLink.style.color="#64c8ff";
+  mapCard.appendChild(mapLink);
+ }else{
+  const missingMap=document.createElement("span");
+  missingMap.textContent="No Google Maps location provided.";
+  missingMap.style.color="#f5fbff";
+  mapCard.appendChild(missingMap);
+ }
+
+ content.appendChild(mapCard);
  addDetail("Hourly rate",tutor.hourly_rate);
  addDetail("Monthly rate",tutor.monthly_rate);
  addDetail("Biography",tutor.biography);
