@@ -481,19 +481,38 @@ async function loadProfile(user){
   return;
  }
 
+
 /* Account status verification */
 
- if(status==="suspended"||status==="rejected"){
+if(status==="suspended"||status==="rejected"){
 
   await db.auth.signOut();
 
-  message(
-   "Your account is not currently permitted to access the platform.",
-   "error"
-  );
+  if(role==="tutor" && status==="suspended"){
+
+   message(
+    "Your Study Hub Zim tutor account has been suspended. Please contact Study Hub Zim support for assistance.",
+    "error"
+   );
+
+  }else if(role==="tutor" && status==="rejected"){
+
+   message(
+    "Your tutor application was not approved. Please contact Study Hub Zim support for assistance.",
+    "error"
+   );
+
+  }else{
+
+   message(
+    "Your account is not currently permitted to access the platform.",
+    "error"
+   );
+  }
 
   return;
- }
+}
+
 
  if(status==="pending"&&role!=="tutor"){
 
