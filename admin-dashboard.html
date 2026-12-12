@@ -3246,6 +3246,13 @@ if(k==="scholarships" && action==="Run Scholarship Detection"){
   const panel=$(id);
   if(panel) panel.style.display="none";
  });
+ // CODE 12: OPEN SCHOLARSHIP MANAGEMENT
+if(k==="scholarships" && action==="Manage Scholarships"){
+
+  openScholarshipManagement();
+
+  return;
+}
  if(k==="tutor-management" && action==="Tutor Applications"){
 
  $("tutorApplicationsPanel").style.display="block";
