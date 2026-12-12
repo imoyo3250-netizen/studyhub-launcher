@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#02040a">
+<title>Tutor Dashboard - Study Hub Zim</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(ellipse at top,#071727,#02060c 55%,#000);
+ color:white;font-family:Arial,sans-serif;min-height:100vh
+}
+header{
+ padding:22px 15px;text-align:center;
+ background:#071321;border-bottom:1px solid #176b91
+}
+header h1{color:#12d9ed;margin:0 0 7px}
+main{max-width:1000px;margin:auto;padding:16px}
+.panel{
+ background:#0b1d31;border:1px solid #164c70;
+ border-radius:13px;padding:18px;margin:14px 0
+}
+h2,h3{color:#12d9ed}
+input{
+ width:100%;padding:13px;margin:8px 0 14px;
+ border:1px solid #31516c;border-radius:8px;
+ background:#061323;color:white;font:inherit
+}
+label{font-size:13px;font-weight:bold}
+button,.button{
+ display:inline-block;padding:11px 15px;margin:5px 3px;
+ border:1px solid #087fff;border-radius:8px;
+ background:#073d82;color:white;font-weight:bold;
+ cursor:pointer;text-decoration:none
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#092d40;border-color:#287e9e;color:#00d9ed}
+.danger{background:#481c24;border-color:#a43b4b}
+.status{
+ padding:12px;border-radius:8px;background:#102b40;
+ margin:10px 0;overflow-wrap:anywhere;line-height:1.5
+}
+.error{background:#481c24;color:#ffd0d0}
+.success{background:#10402e;color:#b7ffdb}
+.hidden{display:none!important}
+.muted{color:#9fb6c9;font-size:13px;line-height:1.6}
+.request{
+ background:#10263b;border:1px solid #24516d;
+ border-radius:10px;padding:15px;margin:12px 0
+}
+.badge{
+ display:inline-block;padding:5px 9px;border-radius:15px;
+ background:#173b56;color:#8eeaff;font-size:12px;font-weight:bold
+}
+footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
+</style>
+</head>
+
+<body>
+<header>
+ <h1>STUDY HUB ZIM</h1>
+ <p class="muted">Tutor Management Centre</p>
+</header>
+
+<main>
+
+<section class="panel" id="loginPanel">
+ <h2>Tutor Sign In</h2>
+ <p class="muted">Sign in using your existing tutor account.</p>
+
+ <label>Email address</label>
+ <input id="email" type="email" autocomplete="email">
+
+ <label>Password</label>
+ <input id="password" type="password" autocomplete="current-password">
+
+ <button id="loginButton">SIGN IN</button>
+ <div id="loginMessage" class="status hidden"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+
+ <div class="panel">
+  <h2 id="welcome">Welcome, Tutor</h2>
+  <p id="profileStatus" class="muted"></p>
+  <button class="secondary" id="refreshButton">REFRESH REQUESTS</button>
+  <button class="danger" id="logoutButton">SIGN OUT</button>
+ </div>
+
+ <div class="panel">
+  <h2>Incoming Student Requests</h2>
+  <p class="muted">
+   Review requests from students interested in your tutoring services.
+  </p>
+  <div id="requestList">Loading requests...</div>
+ </div>
+
+ <div class="panel">
+  <h2>My Students</h2>
+  <p class="muted">Students whose tutoring requests you have accepted.</p>
+  <div id="studentList">Loading students...</div>
+ </div>
+
+</section>
+
+<footer>STUDY HUB ZIM · Learning today. Leading tomorrow.</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
+const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   storage:window.sessionStorage,
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true
+  }
+ }
+);
+
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+let tutorProfile=null;
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[char]);
+}
+
+function showMessage(id,message,type=""){
+ const el=$(id);
+ el.textContent=message;
+ el.className="status "+type;
+ el.classList.remove("hidden");
+}
+
+function formatDate(value){
+ if(!value)return "Not specified";
+ const d=new Date(value);
+ return Number.isNaN(d.getTime())?"Not specified":d.toLocaleString();
+}
+
+/* SIGN IN */
+
+async function signIn(){
+
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!email||!password){
+  showMessage("loginMessage","Enter your email and password.","error");
+  return;
+ }
+
+ $("loginButton").disabled=true;
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email,password
+  });
+
+  if(error)throw error;
+
+  currentUser=data.user;
+  await startDashboard();
+
+ }catch(error){
+  showMessage("loginMessage",error.message,"error");
+ }finally{
+  $("loginButton").disabled=false;
+ }
+}
+
+/* VERIFY TUTOR ACCOUNT */
+
+async function startDashboard(){
+
+ const {data:profile,error}=await db
+  .from("profiles")
+  .select("username,role,account_status")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error)throw error;
+
+ if(!profile||String(profile.role||"").toLowerCase()!=="tutor"){
+  await db.auth.signOut();
+  currentUser=null;
+  showMessage("loginMessage","This page is for tutor accounts only.","error");
+  return;
+ }
+
+ const accountStatus=String(profile.account_status||"active").toLowerCase();
+
+ if(["suspended","rejected"].includes(accountStatus)){
+  await db.auth.signOut();
+  currentUser=null;
+  showMessage("loginMessage","Your tutor account is not currently active.","error");
+  return;
+ }
+
+ const {data:tutor,error:tutorError}=await db
+  .from("tutor_profiles")
+  .select("id,full_name,verification_status,is_available")
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
+ if(tutorError)throw tutorError;
+
+ if(!tutor){
+  showMessage("loginMessage","No tutor application was found for this account.","error");
+  return;
+ }
+
+ tutorProfile=tutor;
+
+ $("loginPanel").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+
+ $("welcome").textContent="Welcome, "+(tutor.full_name||profile.username||"Tutor");
+
+ $("profileStatus").textContent=
+  "Application: "+String(tutor.verification_status).toUpperCase()+
+  " · Availability: "+(tutor.is_available?"Available":"Unavailable");
+
+ if(tutor.verification_status!=="approved"){
+  $("requestList").innerHTML=
+   '<p class="muted">Your application must be approved before students can send you requests.</p>';
+  $("studentList").innerHTML=
+   '<p class="muted">Your accepted students will appear here after approval.</p>';
+  return;
+ }
+
+ await loadRequests();
+ await loadStudents();
+}
+
+/* LOAD INCOMING REQUESTS */
+
+async function loadRequests(){
+
+ const container=$("requestList");
+ container.textContent="Loading incoming requests...";
+
+ try{
+  const {data,error}=await db
+   .from("studyhub_tutor_requests")
+   .select("id,student_id,request_message,status,created_at")
+   .eq("tutor_user_id",currentUser.id)
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  const pending=(data||[]).filter(r=>r.status==="pending");
+
+  if(!pending.length){
+   container.innerHTML='<p class="muted">You have no pending student requests.</p>';
+   return;
+  }
+
+  container.innerHTML="";
+
+  pending.forEach(request=>{
+
+   const item=document.createElement("div");
+   item.className="request";
+
+   item.innerHTML=`
+    <span class="badge">PENDING</span>
+    <h3>Student tutoring request</h3>
+    <p class="muted">Received: ${escapeHTML(formatDate(request.created_at))}</p>
+    <p>${escapeHTML(request.request_message||"No message provided.")}</p>
+    <button class="acceptButton">ACCEPT REQUEST</button>
+    <button class="declineButton danger">DECLINE REQUEST</button>
+    <div class="status hidden"></div>
+   `;
+
+   const accept=item.querySelector(".acceptButton");
+   const decline=item.querySelector(".declineButton");
+   const result=item.querySelector(".status");
+
+   async function updateRequest(newStatus){
+
+    accept.disabled=true;
+    decline.disabled=true;
+
+    try{
+     const {error}=await db.rpc(
+      "update_tutor_request_status",
+      {
+       p_request_id:request.id,
+       p_new_status:newStatus
+      }
+     );
+
+     if(error)throw error;
+
+     result.textContent=
+      newStatus==="accepted"
+       ?"Request accepted successfully."
+       :"Request declined successfully.";
+
+     result.className="status success";
+
+     await loadRequests();
+     await loadStudents();
+
+    }catch(error){
+     result.textContent="Could not update request: "+error.message;
+     result.className="status error";
+     accept.disabled=false;
+     decline.disabled=false;
+    }
+   }
+
+   accept.onclick=()=>{
+    if(confirm("Accept this student's tutoring request?")){
+     updateRequest("accepted");
+    }
+   };
+
+   decline.onclick=()=>{
+    if(confirm("Decline this student's tutoring request?")){
+     updateRequest("declined");
+    }
+   };
+
+   container.appendChild(item);
+  });
+
+ }catch(error){
+  container.textContent="Could not load requests: "+error.message;
+ }
+}
+
+/* LOAD ACCEPTED STUDENTS */
+
+async function loadStudents(){
+
+ const container=$("studentList");
+ container.textContent="Loading students...";
+
+ try{
+  const {data,error}=await db
+   .from("studyhub_tutor_requests")
+   .select("id,student_id,request_message,created_at")
+   .eq("tutor_user_id",currentUser.id)
+   .eq("status","accepted")
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  if(!data||!data.length){
+   container.innerHTML='<p class="muted">You do not have accepted students yet.</p>';
+   return;
+  }
+
+  container.innerHTML="";
+
+  data.forEach(request=>{
+   const item=document.createElement("div");
+   item.className="request";
+
+   item.innerHTML=`
+    <span class="badge">ACTIVE STUDENT</span>
+    <h3>Accepted tutoring relationship</h3>
+    <p class="muted">Started: ${escapeHTML(formatDate(request.created_at))}</p>
+    <p>${escapeHTML(request.request_message||"")}</p>
+   `;
+
+   container.appendChild(item);
+  });
+
+ }catch(error){
+  container.textContent="Could not load students: "+error.message;
+ }
+}
+
+/* BUTTONS */
+
+$("loginButton").onclick=signIn;
+
+$("refreshButton").onclick=async()=>{
+ await loadRequests();
+ await loadStudents();
+};
+
+$("logoutButton").onclick=async()=>{
+ await db.auth.signOut();
+ location.reload();
+};
+
+/* EXISTING SESSION */
+
+(async()=>{
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+
+  if(data.session){
+   currentUser=data.session.user;
+   await startDashboard();
+  }
+ }catch(error){
+  showMessage("loginMessage",error.message,"error");
+ }
+})();
+</script>
+</body>
+</html>
