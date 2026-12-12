@@ -2264,24 +2264,38 @@ async function loadAnalytics(){
 function openWorkspace(k){
  const w=workspaces[k];
  if(!w)return;
- // HIDE ALL PREVIOUS WORKSPACE PANELS
+ 
+// CODE 26: HIDE ALL PREVIOUS WORKSPACE PANELS
+
 [
  "storePanel",
  "storeManagePanel",
  "storeOrdersPanel",
  "storeCategoriesPanel",
  "storeSalesPanel",
+
  "supportAdminPanel",
+ "supportMaterialsAdmin",
+ "supportReviewsAdmin",
+ "supportersAdmin",
+ "supportSettingsAdmin",
+
  "subscriptionAdminPanel",
  "ecocashAdminPanel",
  "transactionLogsPanel",
  "subscriberReportsPanel",
- "supportMaterialsAdmin",
- "supportReviewsAdmin",
-   "supportersAdmin",
-  "supportSettingsAdmin",
-  "tutorApplicationsPanel"
- ].forEach(id=>{
+
+ "tutorApplicationsPanel",
+
+ // SCHOLARSHIP PANELS
+ "scholarshipManagementPanel",
+ "scholarshipApprovalPanel",
+ "addScholarshipPanel"
+].forEach(id=>{
+  const panel = $(id);
+  if(panel) panel.style.display = "none";
+});
+
   const panel=$(id);
   if(panel) panel.style.display="none";
  });
