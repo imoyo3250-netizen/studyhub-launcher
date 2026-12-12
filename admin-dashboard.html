@@ -5466,7 +5466,6 @@ async function openTutorDetails(tutor){
 }
 
 /* APPROVE OR REJECT */
-
 async function updateTutorApplication(id,newStatus){
 
  const action=
@@ -5482,27 +5481,47 @@ async function updateTutorApplication(id,newStatus){
 
  try{
 
-  const {data,error}=await db
-   .from("tutor_profiles")
-   .update({
-    verification_status:newStatus,
-    is_available:false
-   })
-   .eq("id",id)
-   .eq("verification_status","pending")
-   .select("id")
-   .maybeSingle();
+  if(newStatus==="approved"){
 
-  if(error)throw error;
-
-  if(!data){
-   throw new Error(
-    "No application was updated. Check administrator permissions or application status."
+   // Approve and promote through the protected SQL function
+   const {data,error}=await db.rpc(
+    "approve_tutor_application",
+    {
+     p_tutor_profile_id:id
+    }
    );
-  }
 
-  status.className="status ok";
-  status.textContent="Application successfully "+newStatus+".";
+   if(error)throw error;
+
+   status.className="status ok";
+   status.textContent=data || "Tutor successfully approved.";
+
+  }else{
+
+   // Rejection does not promote the applicant
+   const {data,error}=await db
+    .from("tutor_profiles")
+    .update({
+     verification_status:"rejected",
+     is_available:false
+    })
+    .eq("id",id)
+    .eq("verification_status","pending")
+    .select("id")
+    .maybeSingle();
+
+   if(error)throw error;
+
+   if(!data){
+    throw new Error(
+     "No application was updated. Check administrator permissions or application status."
+    );
+   }
+
+   status.className="status ok";
+   status.textContent="Application successfully rejected.";
+
+  }
 
   await loadTutorApplications();
 
@@ -5511,6 +5530,7 @@ async function updateTutorApplication(id,newStatus){
   console.error("Tutor approval error:",error);
   status.className="status error";
   status.textContent="Update failed: "+error.message;
+
  }
 }
 
