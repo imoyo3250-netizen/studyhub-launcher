@@ -6252,6 +6252,138 @@ async function changeTutorSuspension(tutor,suspend){
    "Could not "+action+" tutor: "+error.message;
  }
 }
+ // CODE 13: SCHOLARSHIP MANAGEMENT PANEL
+
+let scholarshipManagementCache = [];
+
+async function openScholarshipManagement(){
+
+  let panel = $("scholarshipManagementPanel");
+
+  if(!panel){
+
+    panel = document.createElement("div");
+    panel.id = "scholarshipManagementPanel";
+    panel.style.cssText =
+      "margin-top:15px;padding:14px;border:1px solid #1685bd;border-radius:12px;background:#061523";
+
+    $("workspaceActions").after(panel);
+  }
+
+  panel.style.display = "block";
+
+  panel.innerHTML = `
+    <h2 style="color:#12d9ed">✉ Manage Scholarships</h2>
+
+    <p style="color:#9bb0c5;font-size:12px">
+      View and manage all scholarship records.
+    </p>
+
+    <input
+      id="scholarshipManageSearch"
+      type="search"
+      placeholder="Search scholarships..."
+      style="width:100%;padding:11px;margin:10px 0;background:#0a1a2b;color:white;border:1px solid #315675;border-radius:8px"
+    >
+
+    <div id="scholarshipManageStatus" class="status">
+      Loading scholarships...
+    </div>
+
+    <div id="scholarshipManageList"></div>
+  `;
+
+  const status = $("scholarshipManageStatus");
+  const list = $("scholarshipManageList");
+
+  status.textContent = "Loading scholarship records...";
+  list.replaceChildren();
+
+  try{
+
+    const {data,error} = await db
+      .from("studyhub_scholarships")
+      .select("*")
+      .order("created_at",{ascending:false});
+
+    if(error) throw error;
+
+    scholarshipManagementCache = data || [];
+
+    renderScholarshipManagement();
+
+    status.className = "status ok";
+    status.textContent =
+      scholarshipManagementCache.length +
+      " scholarship record(s) loaded.";
+
+    $("scholarshipManageSearch").addEventListener(
+      "input",
+      renderScholarshipManagement
+    );
+
+  }catch(error){
+
+    console.error("Scholarship management error:",error);
+
+    status.className = "status error";
+    status.textContent =
+      "Could not load scholarships: " + error.message;
+  }
+}
+
+function renderScholarshipManagement(){
+
+  const list = $("scholarshipManageList");
+  const search = $("scholarshipManageSearch")
+    .value.trim().toLowerCase();
+
+  list.replaceChildren();
+
+  const filtered = scholarshipManagementCache.filter(s =>
+    [
+      s.title,
+      s.provider_name,
+      s.status,
+      s.destination_country
+    ].join(" ").toLowerCase().includes(search)
+  );
+
+  if(!filtered.length){
+
+    const empty = document.createElement("p");
+    empty.className = "status";
+    empty.textContent = "No matching scholarships found.";
+    list.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(s => {
+
+    const card = document.createElement("div");
+
+    card.style.cssText =
+      "padding:13px;margin:10px 0;border:1px solid #164e73;border-radius:10px;background:#0a2033;overflow-wrap:anywhere";
+
+    const title = document.createElement("h3");
+    title.textContent = s.title || "Untitled scholarship";
+    title.style.cssText = "margin:0 0 8px;color:#fff;font-size:15px";
+
+    const details = document.createElement("p");
+    details.style.cssText =
+      "font-size:12px;line-height:1.7;color:#b9d7eb;margin:0";
+
+    details.textContent =
+      "Provider: " + (s.provider_name || "-") +
+      " | Status: " + (s.status || "-") +
+      " | Country: " + (s.destination_country || "-") +
+      " | Deadline: " + (s.application_deadline || "-");
+
+    card.append(title,details);
+    list.appendChild(card);
+
+  });
+}
 init();
 </script>
 
