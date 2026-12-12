@@ -1,0 +1,1118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#02040a">
+<title>Find a Tutor - Study Hub Zim</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(ellipse at top,#071727,#02060c 55%,#000);
+ color:white;font-family:Arial,sans-serif;min-height:100vh
+}
+header{
+ padding:22px 15px;text-align:center;
+ background:#071321;border-bottom:1px solid #176b91
+}
+header h1{color:#12d9ed;margin:0 0 7px}
+header p{color:#b9d7eb;margin:0}
+main{max-width:1100px;margin:auto;padding:16px}
+.panel{
+ background:#0b1d31;border:1px solid #164c70;
+ border-radius:13px;padding:17px;margin:14px 0
+}
+h2,h3{color:#12d9ed}
+button,.button{
+ display:inline-block;padding:11px 15px;margin:5px 3px;
+ border:1px solid #087fff;border-radius:8px;
+ background:#073d82;color:white;font-weight:bold;
+ cursor:pointer;text-decoration:none
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#092d40;border-color:#287e9e;color:#00d9ed}
+input,select,textarea{
+ width:100%;padding:12px;margin:7px 0 13px;
+ border:1px solid #31516c;border-radius:8px;
+ background:#061323;color:white;font:inherit
+}
+label{font-size:13px;color:#dceaf7;font-weight:bold}
+.hidden{display:none!important}
+.tabs{
+ display:flex;gap:7px;overflow-x:auto;padding:8px 0
+}
+.tabs button{white-space:nowrap;flex-shrink:0}
+.tabs button.active{background:#087bff;border-color:#55c5ff}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+ gap:13px
+}
+.tutor-card{
+ background:#10263b;border:1px solid #24516d;
+ border-radius:12px;padding:15px;min-width:0
+}
+.tutor-card img{
+ width:100%;height:190px;object-fit:cover;
+ border-radius:9px;background:#061323
+}
+.tutor-card h3{margin:10px 0 5px}
+.details{font-size:13px;line-height:1.7;color:#d2e2ef}
+.muted{color:#9fb6c9;font-size:13px;line-height:1.6}
+.status{
+ padding:12px;border-radius:8px;background:#102b40;
+ margin:10px 0;overflow-wrap:anywhere;line-height:1.5
+}
+.error{background:#481c24;color:#ffd0d0}
+.success{background:#10402e;color:#b7ffdb}
+.profile-image{
+ width:110px;height:110px;object-fit:cover;
+ border-radius:50%;border:2px solid #12d9ed
+}
+.profile-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+hr{border:0;border-top:1px solid #24445d;margin:15px 0}
+.review{padding:12px;background:#10263b;border-radius:8px;margin:9px 0}
+.star{color:#ffd34e;font-size:20px}
+.message-item{
+ padding:12px;margin:9px 0;border-radius:9px;
+ background:#10263b;border:1px solid #24516d
+}
+.mine{border-color:#087fff}
+footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
+</style>
+</head>
+
+<body>
+<header>
+ <h1>STUDY HUB ZIM</h1>
+ <p>Find the right tutor. Learn with confidence.</p>
+</header>
+
+<main>
+
+<section class="panel" id="authPanel">
+ <h2>Student Sign In</h2>
+ <p class="muted">
+ Sign in using your existing Study Hub Zim student account
+ to find tutors and manage your tutoring requests.
+ </p>
+
+ <label>Email address</label>
+ <input id="loginEmail" type="email" autocomplete="email"
+  placeholder="Your registered email">
+
+ <label>Password</label>
+ <input id="loginPassword" type="password"
+  autocomplete="current-password" placeholder="Your password">
+
+ <button id="loginButton">SIGN IN</button>
+ <a class="button secondary" href="./login.html">CREATE STUDENT ACCOUNT</a>
+ <div id="authMessage" class="status hidden"></div>
+</section>
+
+<section id="app" class="hidden">
+
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+   <div>
+    <h2>Find a Tutor</h2>
+    <p class="muted" id="welcome"></p>
+   </div>
+   <button class="secondary" id="logoutButton">SIGN OUT</button>
+  </div>
+ </div>
+
+ <div class="tabs">
+  <button class="active" data-tab="browse">Find Tutors</button>
+  <button data-tab="requests">My Requests</button>
+  <button data-tab="tutors">My Tutors</button>
+  <button data-tab="communications">Communications</button>
+ </div>
+
+ <section id="browseSection">
+
+  <div class="panel">
+   <h2>Search for a Tutor</h2>
+
+   <label>Search name, subject or qualification</label>
+   <input id="searchText" placeholder="e.g. Biology, Mathematics, Chemistry">
+
+   <label>Education category</label>
+   <select id="filterCategory">
+    <option value="">All categories</option>
+    <option>O-Level</option>
+    <option>A-Level</option>
+    <option>University</option>
+    <option>Multiple</option>
+   </select>
+
+   <label>Teaching mode</label>
+   <select id="filterMode">
+    <option value="">All teaching modes</option>
+    <option value="online">Online</option>
+    <option value="physical">Physical</option>
+    <option value="both">Online and Physical</option>
+   </select>
+
+   <label>Town or city</label>
+   <input id="filterLocation" placeholder="e.g. Harare">
+
+   <button id="searchButton">SEARCH TUTORS</button>
+   <button class="secondary" id="clearButton">CLEAR FILTERS</button>
+   <div id="browseMessage" class="status hidden"></div>
+  </div>
+
+  <div class="grid" id="tutorResults"></div>
+ </section>
+
+ <section id="profileSection" class="hidden">
+  <button class="secondary" id="backToBrowse">← BACK TO TUTORS</button>
+  <div id="profileContent"></div>
+ </section>
+
+ <section id="requestsSection" class="hidden">
+  <div class="panel">
+   <h2>My Tutor Requests</h2>
+   <p class="muted">
+    Follow the status of your tutoring applications.
+   </p>
+   <div id="requestResults"></div>
+  </div>
+ </section>
+
+ <section id="tutorsSection" class="hidden">
+  <div class="panel">
+   <h2>My Tutors</h2>
+   <p class="muted">
+    Tutors who have accepted your tutoring requests.
+   </p>
+   <div id="myTutorResults"></div>
+  </div>
+ </section>
+
+ <section id="communicationsSection" class="hidden">
+  <div class="panel">
+   <h2>Communications</h2>
+   <p class="muted">
+    Select an accepted tutor to view and send messages.
+    Text messages expire 48 hours after sending.
+   </p>
+   <div id="conversationList"></div>
+   <div id="chatPanel" class="hidden">
+    <hr>
+    <h3 id="chatHeading">Conversation</h3>
+    <div id="chatMessages"></div>
+
+    <label>Write a message</label>
+    <textarea id="messageText" maxlength="3000"
+     placeholder="Write your message..."></textarea>
+    <button id="sendMessageButton">SEND MESSAGE</button>
+    <div id="chatStatus" class="status hidden"></div>
+   </div>
+  </div>
+ </section>
+
+</section>
+
+<footer>STUDY HUB ZIM · Learning today. Leading tomorrow.</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* =====================================
+   1. SUPABASE CONNECTION
+===================================== */
+
+const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
+const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   storage:window.sessionStorage,
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true
+  }
+ }
+);
+
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+let tutors=[];
+let selectedTutor=null;
+let selectedRequest=null;
+let requests=[];
+
+/* =====================================
+   2. SAFE DISPLAY HELPERS
+===================================== */
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[char]);
+}
+
+function showMessage(id,text,type=""){
+ const el=$(id);
+ el.textContent=text;
+ el.className="status "+type;
+ el.classList.remove("hidden");
+}
+
+function formatDate(value){
+ if(!value)return "Not specified";
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())
+  ?"Not specified":date.toLocaleString();
+}
+
+function money(value){
+ if(value===null||value===undefined||value==="")return "Not specified";
+ return "USD "+Number(value).toFixed(2);
+}
+
+function mapsLink(url){
+ if(!url)return "";
+ try{
+  const parsed=new URL(url);
+  if(!["https:","http:"].includes(parsed.protocol))return "";
+  return parsed.href;
+ }catch(e){
+  return "";
+ }
+}
+
+function mapsSearchLink(location){
+ return "https://www.google.com/maps/search/?api=1&query="+
+  encodeURIComponent(location);
+}
+
+/* =====================================
+   3. AUTHENTICATION
+===================================== */
+
+async function signIn(){
+
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
+
+ if(!email||!password){
+  showMessage("authMessage","Enter your email and password.","error");
+  return;
+ }
+
+ $("loginButton").disabled=true;
+ $("loginButton").textContent="SIGNING IN...";
+
+ try{
+
+  const {data,error}=await db.auth.signInWithPassword({
+   email,password
+  });
+
+  if(error)throw error;
+
+  currentUser=data.user;
+  await startApplication();
+
+ }catch(error){
+
+  showMessage("authMessage",error.message,"error");
+
+ }finally{
+
+  $("loginButton").disabled=false;
+  $("loginButton").textContent="SIGN IN";
+ }
+}
+
+async function checkExistingSession(){
+
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  showMessage("authMessage",error.message,"error");
+  return;
+ }
+
+ if(data.session){
+  currentUser=data.session.user;
+  await startApplication();
+ }
+}
+
+async function startApplication(){
+
+ showMessage("authMessage","Checking your student account...");
+
+ const {data:profile,error}=await db
+  .from("profiles")
+  .select("username,role,account_status")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error)throw error;
+
+ if(!profile){
+  await db.auth.signOut();
+  currentUser=null;
+  showMessage("authMessage","Your Study Hub profile could not be found.","error");
+  return;
+ }
+
+ if(String(profile.role||"").toLowerCase()!=="student"){
+  await db.auth.signOut();
+  currentUser=null;
+  showMessage("authMessage","This section is available to student accounts only.","error");
+  return;
+ }
+
+ const status=String(profile.account_status||"active").toLowerCase();
+
+ if(status!=="active"){
+  await db.auth.signOut();
+  currentUser=null;
+  showMessage("authMessage","Your account is not currently active.","error");
+  return;
+ }
+
+ $("authPanel").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("welcome").textContent="Welcome, "+(profile.username||"Student");
+
+ await loadTutors();
+ await loadRequests();
+}
+
+/* =====================================
+   4. TAB NAVIGATION
+===================================== */
+
+function openTab(name){
+
+ ["browse","requests","tutors","communications","profile"].forEach(tab=>{
+  const section=$(tab+"Section");
+  if(section)section.classList.toggle("hidden",tab!==name);
+ });
+
+ document.querySelectorAll(".tabs button").forEach(button=>{
+  button.classList.toggle("active",button.dataset.tab===name);
+ });
+}
+
+document.querySelectorAll(".tabs button").forEach(button=>{
+ button.addEventListener("click",async()=>{
+  openTab(button.dataset.tab);
+
+  if(button.dataset.tab==="requests")await loadRequests();
+  if(button.dataset.tab==="tutors")await loadMyTutors();
+  if(button.dataset.tab==="communications")await loadConversations();
+ });
+});
+
+/* =====================================
+   5. LOAD APPROVED TUTORS
+===================================== */
+
+async function loadTutors(){
+
+ showMessage("browseMessage","Loading approved tutors...");
+
+ try{
+
+  const {data,error}=await db
+   .from("tutor_profiles")
+   .select(`
+    id,
+    full_name,
+    profile_picture,
+    biography,
+    qualifications,
+    teaching_experience,
+    subjects,
+    education_category,
+    teaching_mode,
+    teaching_location,
+    google_maps_url,
+    hourly_rate,
+    monthly_rate,
+    is_available,
+    verification_status,
+    phone,
+    whatsapp
+   `)
+   .eq("verification_status","approved")
+   .eq("is_available",true)
+   .order("full_name");
+
+  if(error)throw error;
+
+  tutors=data||[];
+  renderTutors(tutors);
+
+  $("browseMessage").classList.add("hidden");
+
+ }catch(error){
+
+  showMessage(
+   "browseMessage",
+   "Could not load tutors: "+error.message,
+   "error"
+  );
+ }
+}
+
+/* =====================================
+   6. TUTOR SEARCH
+===================================== */
+
+function renderTutors(list){
+
+ const container=$("tutorResults");
+ container.innerHTML="";
+
+ if(!list.length){
+  container.innerHTML=
+   '<div class="panel">No tutors match your search.</div>';
+  return;
+ }
+
+ list.forEach(tutor=>{
+
+  const subjects=Array.isArray(tutor.subjects)
+   ?tutor.subjects.join(", ")
+   :String(tutor.subjects||"");
+
+  const card=document.createElement("article");
+  card.className="tutor-card";
+
+  const photo=tutor.profile_picture||"";
+
+  card.innerHTML=`
+   <img src="${escapeHTML(photo)}" alt="Tutor photograph"
+    onerror="this.style.display='none'">
+
+   <h3>${escapeHTML(tutor.full_name)}</h3>
+
+   <div class="details">
+    <strong>Subjects:</strong> ${escapeHTML(subjects||"Not specified")}<br>
+    <strong>Category:</strong> ${escapeHTML(tutor.education_category||"Not specified")}<br>
+    <strong>Location:</strong> ${escapeHTML(tutor.teaching_location||"Not specified")}<br>
+    <strong>Mode:</strong> ${escapeHTML(tutor.teaching_mode||"Not specified")}<br>
+    <strong>Hourly:</strong> ${money(tutor.hourly_rate)}<br>
+    <strong>Monthly:</strong> ${money(tutor.monthly_rate)}
+   </div>
+
+   <button type="button" class="view-profile">VIEW FULL PROFILE</button>
+  `;
+
+  card.querySelector(".view-profile").addEventListener("click",()=>{
+   showTutorProfile(tutor.id);
+  });
+
+  container.appendChild(card);
+ });
+}
+
+function searchTutors(){
+
+ const search=$("searchText").value.trim().toLowerCase();
+ const category=$("filterCategory").value.toLowerCase();
+ const mode=$("filterMode").value.toLowerCase();
+ const location=$("filterLocation").value.trim().toLowerCase();
+
+ const filtered=tutors.filter(tutor=>{
+
+  const subjects=Array.isArray(tutor.subjects)
+   ?tutor.subjects.join(" ")
+   :String(tutor.subjects||"");
+
+  const searchable=[
+   tutor.full_name,
+   tutor.qualifications,
+   tutor.teaching_experience,
+   subjects,
+   tutor.education_category,
+   tutor.teaching_location
+  ].join(" ").toLowerCase();
+
+  const categoryMatch=!category||
+   String(tutor.education_category||"").toLowerCase()===category;
+
+  const modeMatch=!mode||
+   String(tutor.teaching_mode||"").toLowerCase()===mode||
+   (mode==="online"&&tutor.teaching_mode==="both")||
+   (mode==="physical"&&tutor.teaching_mode==="both");
+
+  const locationMatch=!location||
+   String(tutor.teaching_location||"").toLowerCase().includes(location);
+
+  return searchable.includes(search)&&categoryMatch&&modeMatch&&locationMatch;
+ });
+
+ renderTutors(filtered);
+}
+
+$("searchButton").onclick=searchTutors;
+
+$("clearButton").onclick=()=>{
+ $("searchText").value="";
+ $("filterCategory").value="";
+ $("filterMode").value="";
+ $("filterLocation").value="";
+ renderTutors(tutors);
+};
+
+/* =====================================
+   7. FULL TUTOR PROFILE
+===================================== */
+
+async function showTutorProfile(id){
+
+ selectedTutor=tutors.find(tutor=>tutor.id===id);
+ if(!selectedTutor)return;
+
+ openTab("profile");
+
+ const t=selectedTutor;
+ const subjects=Array.isArray(t.subjects)
+  ?t.subjects.join(", ")
+  :String(t.subjects||"");
+
+ const map=mapsLink(t.google_maps_url);
+ const fallback=mapsSearchLink(t.teaching_location||"Zimbabwe");
+
+ $("profileContent").innerHTML=`
+  <div class="panel">
+   <div class="profile-top">
+    <img class="profile-image"
+     src="${escapeHTML(t.profile_picture||"")}"
+     alt="Tutor photograph"
+     onerror="this.style.display='none'">
+
+    <div>
+     <h2>${escapeHTML(t.full_name)}</h2>
+     <p class="muted">Approved Study Hub Zim Tutor</p>
+     <p class="star">★★★★★</p>
+     <p class="muted">Ratings will appear here when reviews are submitted.</p>
+    </div>
+   </div>
+
+   <hr>
+
+   <h3>Academic Qualifications</h3>
+   <p class="details">${escapeHTML(t.qualifications||"Not provided")}</p>
+
+   <h3>Teaching Experience</h3>
+   <p class="details">${escapeHTML(t.teaching_experience||"Not provided")}</p>
+
+   <h3>Subjects Taught</h3>
+   <p class="details">${escapeHTML(subjects||"Not provided")}</p>
+
+   <h3>Education Category</h3>
+   <p class="details">${escapeHTML(t.education_category||"Not provided")}</p>
+
+   <h3>Teaching Mode</h3>
+   <p class="details">${escapeHTML(t.teaching_mode||"Not provided")}</p>
+
+   <h3>Teaching Location</h3>
+   <p class="details">${escapeHTML(t.teaching_location||"Not provided")}</p>
+
+   <h3>Teaching Rates</h3>
+   <p class="details">
+    Hourly rate: ${money(t.hourly_rate)}<br>
+    Monthly rate: ${money(t.monthly_rate)}
+   </p>
+
+   <h3>Google Maps Location</h3>
+   <p class="details">
+    ${map?"Registered Google Maps location available.":"Location search available using the town/city."}
+   </p>
+
+   <a class="button" target="_blank" rel="noopener"
+    href="${escapeHTML(map||fallback)}">GET DIRECTIONS</a>
+
+   <hr>
+
+   <h3>Contact Information</h3>
+   <p class="details">
+    Phone: ${escapeHTML(t.phone||"Not provided")}<br>
+    WhatsApp: ${escapeHTML(t.whatsapp||"Not provided")}
+   </p>
+
+   ${t.phone?`<a class="button secondary" href="tel:${escapeHTML(t.phone)}">CALL TUTOR</a>`:""}
+   ${t.whatsapp?`<a class="button secondary" target="_blank" rel="noopener"
+    href="https://wa.me/${escapeHTML(String(t.whatsapp).replace(/[^0-9]/g,""))}">WHATSAPP TUTOR</a>`:""}
+
+   <button id="requestTutorButton">REQUEST THIS TUTOR</button>
+
+   <div id="profileMessage" class="status hidden"></div>
+  </div>
+
+  <div class="panel">
+   <h3>Student Reviews</h3>
+   <div id="profileReviews">Loading reviews...</div>
+  </div>
+ `;
+
+ $("requestTutorButton").onclick=()=>sendTutorRequest(t);
+ await loadTutorReviews(t.id);
+}
+
+/* =====================================
+   8. SEND TUTOR REQUEST
+===================================== */
+
+async function sendTutorRequest(tutor){
+
+ const button=$("requestTutorButton");
+ button.disabled=true;
+
+ const existing=requests.find(r=>
+  r.tutor_profile_id===tutor.id&&
+  ["pending","accepted"].includes(r.status)
+ );
+
+ if(existing){
+  showMessage(
+   "profileMessage",
+   "You already have an active request or tutoring relationship with this tutor."
+  );
+  button.disabled=false;
+  return;
+ }
+
+ const message=prompt(
+  "Briefly tell the tutor what subject or assistance you need:"
+ );
+
+ if(message===null){
+  button.disabled=false;
+  return;
+ }
+
+ if(!message.trim()){
+  showMessage("profileMessage","Please enter a short request message.","error");
+  button.disabled=false;
+  return;
+ }
+
+ try{
+
+  const {error}=await db
+   .from("studyhub_tutor_requests")
+   .insert({
+    student_id:currentUser.id,
+    tutor_profile_id:tutor.id,
+    tutor_user_id:tutor.user_id,
+    request_message:message.trim(),
+    status:"pending"
+   });
+
+  if(error)throw error;
+
+  showMessage(
+   "profileMessage",
+   "Your tutoring request has been sent successfully.",
+   "success"
+  );
+
+  await loadRequests();
+
+ }catch(error){
+
+  showMessage("profileMessage",error.message,"error");
+
+ }finally{
+
+  button.disabled=false;
+ }
+}
+
+/* =====================================
+   9. LOAD STUDENT REQUESTS
+===================================== */
+
+async function loadRequests(){
+
+ const container=$("requestResults");
+ container.innerHTML="Loading your requests...";
+
+ try{
+
+  const {data,error}=await db
+   .from("studyhub_tutor_requests")
+   .select(`
+    id,
+    tutor_profile_id,
+    tutor_user_id,
+    request_message,
+    status,
+    created_at
+   `)
+   .eq("student_id",currentUser.id)
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  requests=data||[];
+
+  if(!requests.length){
+   container.innerHTML='<p class="muted">You have not sent any tutor requests yet.</p>';
+   return;
+  }
+
+  container.innerHTML="";
+
+  requests.forEach(request=>{
+
+   const tutor=tutors.find(t=>t.id===request.tutor_profile_id);
+
+   const item=document.createElement("div");
+   item.className="message-item";
+
+   item.innerHTML=`
+    <h3>${escapeHTML(tutor?.full_name||"Tutor")}</h3>
+    <p class="details">${escapeHTML(request.request_message||"")}</p>
+    <p class="details"><strong>Status:</strong> ${escapeHTML(request.status.toUpperCase())}</p>
+    <p class="muted">Sent: ${formatDate(request.created_at)}</p>
+   `;
+
+   container.appendChild(item);
+  });
+
+ }catch(error){
+
+  container.textContent="Could not load requests: "+error.message;
+ }
+}
+
+/* =====================================
+   10. MY TUTORS AND REVIEWS
+===================================== */
+
+async function loadMyTutors(){
+
+ const container=$("myTutorResults");
+ container.innerHTML="Loading your tutors...";
+
+ try{
+
+  const {data,error}=await db
+   .from("studyhub_tutor_requests")
+   .select(`
+    id,
+    tutor_profile_id,
+    tutor_user_id,
+    status,
+    created_at
+   `)
+   .eq("student_id",currentUser.id)
+   .eq("status","accepted")
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  if(!data||!data.length){
+   container.innerHTML='<p class="muted">You do not have accepted tutors yet.</p>';
+   return;
+  }
+
+  container.innerHTML="";
+
+  data.forEach(request=>{
+
+   const tutor=tutors.find(t=>t.id===request.tutor_profile_id);
+
+   const item=document.createElement("div");
+   item.className="message-item";
+
+   item.innerHTML=`
+    <h3>${escapeHTML(tutor?.full_name||"Tutor")}</h3>
+    <p class="muted">Tutoring relationship accepted.</p>
+    <button class="reviewButton">RATE THIS TUTOR</button>
+    <button class="secondary chatButton">OPEN COMMUNICATIONS</button>
+   `;
+
+   item.querySelector(".reviewButton").onclick=()=>{
+    submitReview(request,tutor);
+   };
+
+   item.querySelector(".chatButton").onclick=()=>{
+    openConversation(request,tutor);
+   };
+
+   container.appendChild(item);
+  });
+
+ }catch(error){
+
+  container.textContent="Could not load tutors: "+error.message;
+ }
+}
+
+/* =====================================
+   11. STUDENT RATINGS AND REVIEWS
+===================================== */
+
+async function loadTutorReviews(tutorId){
+
+ const container=$("profileReviews");
+
+ const {data,error}=await db
+  .from("studyhub_tutor_reviews")
+  .select("rating,review,created_at")
+  .eq("tutor_profile_id",tutorId)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  container.textContent="Reviews could not be loaded.";
+  return;
+ }
+
+ if(!data||!data.length){
+  container.textContent="No student reviews yet.";
+  return;
+ }
+
+ const average=data.reduce((sum,r)=>sum+r.rating,0)/data.length;
+
+ container.innerHTML=`
+  <p class="star">${"★".repeat(Math.round(average))}${"☆".repeat(5-Math.round(average))}</p>
+  <p class="muted">${average.toFixed(1)} / 5 · ${data.length} review(s)</p>
+ `;
+
+ data.forEach(review=>{
+  const item=document.createElement("div");
+  item.className="review";
+  item.innerHTML=`
+   <p class="star">${"★".repeat(review.rating)}${"☆".repeat(5-review.rating)}</p>
+   <p>${escapeHTML(review.review)}</p>
+   <p class="muted">${formatDate(review.created_at)}</p>
+  `;
+  container.appendChild(item);
+ });
+}
+
+async function submitReview(request,tutor){
+
+ if(!tutor){
+  alert("Tutor profile could not be loaded.");
+  return;
+ }
+
+ const ratingText=prompt("Give this tutor a rating from 1 to 5:");
+ if(ratingText===null)return;
+
+ const rating=Number(ratingText);
+
+ if(!Number.isInteger(rating)||rating<1||rating>5){
+  alert("Rating must be a whole number from 1 to 5.");
+  return;
+ }
+
+ const review=prompt("Write your review (maximum 2,000 characters):");
+ if(review===null)return;
+
+ if(!review.trim()||review.trim().length>2000){
+  alert("Enter a review between 1 and 2,000 characters.");
+  return;
+ }
+
+ try{
+
+  const {error}=await db
+   .from("studyhub_tutor_reviews")
+   .upsert({
+    request_id:request.id,
+    tutor_profile_id:request.tutor_profile_id,
+    rating,
+    review:review.trim()
+   },{
+    onConflict:"request_id"
+   });
+
+  if(error)throw error;
+
+  alert("Your review has been saved.");
+
+ }catch(error){
+
+  alert("Review could not be saved: "+error.message);
+ }
+}
+
+/* =====================================
+   12. COMMUNICATIONS
+===================================== */
+
+async function loadConversations(){
+
+ const container=$("conversationList");
+ container.innerHTML="Loading accepted tutoring relationships...";
+
+ const {data,error}=await db
+  .from("studyhub_tutor_requests")
+  .select("id,tutor_profile_id,status")
+  .eq("student_id",currentUser.id)
+  .eq("status","accepted");
+
+ if(error){
+  container.textContent=error.message;
+  return;
+ }
+
+ if(!data||!data.length){
+  container.textContent="You have no accepted tutor conversations yet.";
+  return;
+ }
+
+ container.innerHTML="";
+
+ data.forEach(request=>{
+
+  const tutor=tutors.find(t=>t.id===request.tutor_profile_id);
+
+  const button=document.createElement("button");
+  button.className="secondary";
+  button.textContent=tutor?.full_name||"Open tutor conversation";
+
+  button.onclick=()=>openConversation(request,tutor);
+
+  container.appendChild(button);
+ });
+}
+
+function openConversation(request,tutor){
+
+ selectedRequest=request;
+
+ openTab("communications");
+
+ $("chatPanel").classList.remove("hidden");
+ $("chatHeading").textContent=
+  "Conversation with "+(tutor?.full_name||"Tutor");
+
+ loadMessages();
+}
+
+async function loadMessages(){
+
+ const container=$("chatMessages");
+ container.innerHTML="Loading messages...";
+
+ const {data,error}=await db
+  .from("studyhub_tutor_messages")
+  .select("id,sender_id,message,created_at,expires_at")
+  .eq("request_id",selectedRequest.id)
+  .gt("expires_at",new Date().toISOString())
+  .order("created_at",{ascending:true});
+
+ if(error){
+  container.textContent="Could not load messages: "+error.message;
+  return;
+ }
+
+ container.innerHTML="";
+
+ if(!data||!data.length){
+  container.innerHTML='<p class="muted">No active messages yet.</p>';
+  return;
+ }
+
+ data.forEach(message=>{
+
+  const item=document.createElement("div");
+  item.className="message-item"+
+   (message.sender_id===currentUser.id?" mine":"");
+
+  item.innerHTML=`
+   <p>${escapeHTML(message.message)}</p>
+   <p class="muted">
+    Sent: ${formatDate(message.created_at)}<br>
+    Expires: ${formatDate(message.expires_at)}
+   </p>
+  `;
+
+  container.appendChild(item);
+ });
+}
+
+$("sendMessageButton").onclick=async()=>{
+
+ const message=$("messageText").value.trim();
+
+ if(!selectedRequest||!message){
+  showMessage("chatStatus","Select a conversation and write a message.","error");
+  return;
+ }
+
+ $("sendMessageButton").disabled=true;
+
+ try{
+
+  const {error}=await db
+   .from("studyhub_tutor_messages")
+   .insert({
+    request_id:selectedRequest.id,
+    sender_id:currentUser.id,
+    message
+   });
+
+  if(error)throw error;
+
+  $("messageText").value="";
+  showMessage("chatStatus","Message sent successfully.","success");
+
+  await loadMessages();
+
+ }catch(error){
+
+  showMessage("chatStatus",error.message,"error");
+
+ }finally{
+
+  $("sendMessageButton").disabled=false;
+ }
+};
+
+/* =====================================
+   13. BUTTON EVENTS
+===================================== */
+
+$("loginButton").onclick=signIn;
+
+$("logoutButton").onclick=async()=>{
+ await db.auth.signOut();
+ location.reload();
+};
+
+$("backToBrowse").onclick=()=>{
+ openTab("browse");
+};
+
+/* =====================================
+   14. START
+===================================== */
+
+(async()=>{
+ try{
+  await checkExistingSession();
+ }catch(error){
+  showMessage("authMessage",error.message,"error");
+ }
+})();
+</script>
+</body>
+</html>
