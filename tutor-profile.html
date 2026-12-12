@@ -787,6 +787,500 @@ async function loadStudents(){
  }
 }
 
+/* ==========================================
+   TUTOR-SIDE STUDENT COMMUNICATIONS
+   ========================================== */
+
+let activeTutorRequest = null;
+let tutorChatChannel = null;
+
+const TUTOR_CHAT_BUCKET = "tutor-chat-books";
+const TUTOR_MAX_FILE_SIZE = 100 * 1024 * 1024;
+
+function tutorExpiryLabel(value) {
+ const expiry = new Date(value);
+ if (Number.isNaN(expiry.getTime())) return "Expiry unavailable";
+
+ const remaining = expiry.getTime() - Date.now();
+
+ if (remaining <= 0) return "Expired";
+
+ return "Expires: " + expiry.toLocaleString();
+}
+
+function tutorShowChatStatus(id, message, type="") {
+ showMessage(id, message, type);
+}
+
+async function loadTutorConversations() {
+
+ const container = $("tutorConversationList");
+ container.textContent = "Loading accepted students...";
+
+ try {
+
+  const {data, error} = await db
+   .from("studyhub_tutor_requests")
+   .select("id,student_id,request_message,status,created_at")
+   .eq("tutor_user_id", currentUser.id)
+   .eq("status", "accepted")
+   .order("created_at", {ascending:false});
+
+  if (error) throw error;
+
+  if (!data || !data.length) {
+   container.innerHTML =
+    '<p class="muted">You have no accepted students yet.</p>';
+   return;
+  }
+
+  container.innerHTML = "";
+
+  data.forEach(request => {
+
+   const item = document.createElement("div");
+   item.className = "request";
+
+   item.innerHTML = `
+    <span class="badge">ACCEPTED STUDENT</span>
+    <h3>Student conversation</h3>
+    <p class="muted">
+     Student ID: ${escapeHTML(request.student_id)}
+    </p>
+    <p class="muted">
+     Started: ${escapeHTML(formatDate(request.created_at))}
+    </p>
+    <button type="button">OPEN CONVERSATION</button>
+   `;
+
+   item.querySelector("button").onclick = () =>
+    openTutorConversation(request);
+
+   container.appendChild(item);
+  });
+
+ } catch(error) {
+  container.textContent =
+   "Could not load conversations: " + error.message;
+ }
+}
+
+async function openTutorConversation(request) {
+
+ try {
+
+  if (request.status !== "accepted") {
+   throw new Error("This tutoring request is not accepted.");
+  }
+
+  activeTutorRequest = request;
+
+  if (tutorChatChannel) {
+   await db.removeChannel(tutorChatChannel);
+   tutorChatChannel = null;
+  }
+
+  $("tutorChatPanel").classList.remove("hidden");
+
+  $("tutorChatHeading").textContent =
+   "Conversation with student " +
+   String(request.student_id).slice(0,8);
+
+  $("tutorMessageText").value = "";
+
+  $("tutorMessageStatus").classList.add("hidden");
+  $("tutorFileStatus").classList.add("hidden");
+
+  await loadTutorMessages();
+  await loadTutorSharedFiles();
+
+  tutorChatChannel = db
+   .channel("tutor-chat-" + request.id)
+   .on(
+    "postgres_changes",
+    {
+     event: "*",
+     schema: "public",
+     table: "studyhub_tutor_messages",
+     filter: "request_id=eq." + request.id
+    },
+    () => loadTutorMessages()
+   )
+   .on(
+    "postgres_changes",
+    {
+     event: "*",
+     schema: "public",
+     table: "studyhub_tutor_files",
+     filter: "request_id=eq." + request.id
+    },
+    () => loadTutorSharedFiles()
+   )
+   .subscribe();
+
+ } catch(error) {
+  alert("Could not open conversation: " + error.message);
+ }
+}
+
+async function loadTutorMessages() {
+
+ if (!activeTutorRequest) return;
+
+ const container = $("tutorChatMessages");
+ container.textContent = "Loading messages...";
+
+ try {
+
+  const {data, error} = await db
+   .from("studyhub_tutor_messages")
+   .select("id,request_id,sender_id,message,created_at,expires_at")
+   .eq("request_id", activeTutorRequest.id)
+   .gt("expires_at", new Date().toISOString())
+   .order("created_at", {ascending:true});
+
+  if (error) throw error;
+
+  container.innerHTML = "";
+
+  if (!data || !data.length) {
+   container.innerHTML =
+    '<p class="muted">No messages yet. Start the conversation.</p>';
+   return;
+  }
+
+  data.forEach(message => {
+
+   const mine = message.sender_id === currentUser.id;
+
+   const item = document.createElement("div");
+   item.className = "request";
+
+   item.innerHTML = `
+    <span class="badge">
+     ${mine ? "YOU" : "STUDENT"}
+    </span>
+    <p>${escapeHTML(message.message)}</p>
+    <p class="muted">
+     Sent: ${escapeHTML(formatDate(message.created_at))}
+    </p>
+    <p class="muted">
+     ${escapeHTML(tutorExpiryLabel(message.expires_at))}
+    </p>
+   `;
+
+   container.appendChild(item);
+  });
+
+  container.scrollTop = container.scrollHeight;
+
+ } catch(error) {
+  container.textContent =
+   "Could not load messages: " + error.message;
+ }
+}
+
+async function sendTutorMessage() {
+
+ if (!activeTutorRequest) {
+  tutorShowChatStatus(
+   "tutorMessageStatus",
+   "Open a student conversation first.",
+   "error"
+  );
+  return;
+ }
+
+ const message = $("tutorMessageText").value.trim();
+
+ if (!message) {
+  tutorShowChatStatus(
+   "tutorMessageStatus",
+   "Write a message first.",
+   "error"
+  );
+  return;
+ }
+
+ if (message.length > 3000) {
+  tutorShowChatStatus(
+   "tutorMessageStatus",
+   "Messages cannot exceed 3000 characters.",
+   "error"
+  );
+  return;
+ }
+
+ const button = $("tutorSendMessageButton");
+ button.disabled = true;
+
+ try {
+
+  const now = Date.now();
+
+  const {error} = await db
+   .from("studyhub_tutor_messages")
+   .insert({
+    request_id: activeTutorRequest.id,
+    sender_id: currentUser.id,
+    message: message,
+    expires_at: new Date(now + 48 * 60 * 60 * 1000).toISOString()
+   });
+
+  if (error) throw error;
+
+  $("tutorMessageText").value = "";
+
+  tutorShowChatStatus(
+   "tutorMessageStatus",
+   "Message sent successfully.",
+   "success"
+  );
+
+  await loadTutorMessages();
+
+ } catch(error) {
+
+  tutorShowChatStatus(
+   "tutorMessageStatus",
+   "Could not send message: " + error.message,
+   "error"
+  );
+
+ } finally {
+  button.disabled = false;
+ }
+}
+
+async function uploadTutorSharedFile() {
+
+ if (!activeTutorRequest) {
+  tutorShowChatStatus(
+   "tutorFileStatus",
+   "Open a student conversation first.",
+   "error"
+  );
+  return;
+ }
+
+ const input = $("tutorChatFileInput");
+ const file = input.files[0];
+
+ if (!file) {
+  tutorShowChatStatus(
+   "tutorFileStatus",
+   "Select a file first.",
+   "error"
+  );
+  return;
+ }
+
+ if (file.size > TUTOR_MAX_FILE_SIZE) {
+  tutorShowChatStatus(
+   "tutorFileStatus",
+   "File exceeds the 100 MB limit.",
+   "error"
+  );
+  return;
+ }
+
+ if (file.size === 0) {
+  tutorShowChatStatus(
+   "tutorFileStatus",
+   "Empty files cannot be uploaded.",
+   "error"
+  );
+  return;
+ }
+
+ const button = $("tutorUploadFileButton");
+ button.disabled = true;
+
+ let storagePath = null;
+
+ try {
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+  storagePath =
+   activeTutorRequest.id + "/" +
+   currentUser.id + "/" +
+   crypto.randomUUID() + "-" + safeName;
+
+  const {error:uploadError} = await db.storage
+   .from(TUTOR_CHAT_BUCKET)
+   .upload(storagePath, file, {
+    upsert:false,
+    contentType:file.type || "application/octet-stream"
+   });
+
+  if (uploadError) throw uploadError;
+
+  const now = Date.now();
+
+  const {error:insertError} = await db
+   .from("studyhub_tutor_files")
+   .insert({
+    request_id:activeTutorRequest.id,
+    sender_id:currentUser.id,
+    file_name:file.name,
+    storage_path:storagePath,
+    mime_type:file.type || "application/octet-stream",
+    size_bytes:file.size,
+    expires_at:new Date(now + 24 * 60 * 60 * 1000).toISOString()
+   });
+
+  if (insertError) throw insertError;
+
+  input.value = "";
+
+  tutorShowChatStatus(
+   "tutorFileStatus",
+   "File uploaded successfully.",
+   "success"
+  );
+
+  await loadTutorSharedFiles();
+
+ } catch(error) {
+
+  if (storagePath) {
+   await db.storage
+    .from(TUTOR_CHAT_BUCKET)
+    .remove([storagePath])
+    .catch(() => {});
+  }
+
+  tutorShowChatStatus(
+   "tutorFileStatus",
+   "File upload failed: " + error.message,
+   "error"
+  );
+
+ } finally {
+  button.disabled = false;
+ }
+}
+
+async function downloadTutorSharedFile(file) {
+
+ try {
+
+  if (new Date(file.expires_at).getTime() <= Date.now()) {
+   throw new Error("This file has expired.");
+  }
+
+  const {data, error} = await db.storage
+   .from(TUTOR_CHAT_BUCKET)
+   .createSignedUrl(file.storage_path, 60);
+
+  if (error) throw error;
+
+  if (!data || !data.signedUrl) {
+   throw new Error("Download link could not be created.");
+  }
+
+  const link = document.createElement("a");
+  link.href = data.signedUrl;
+  link.download = file.file_name;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+ } catch(error) {
+  alert("Could not download file: " + error.message);
+ }
+}
+
+async function loadTutorSharedFiles() {
+
+ if (!activeTutorRequest) return;
+
+ const container = $("tutorChatFilesList");
+ container.textContent = "Loading shared files...";
+
+ try {
+
+  const {data, error} = await db
+   .from("studyhub_tutor_files")
+   .select("id,request_id,sender_id,file_name,storage_path,mime_type,size_bytes,created_at,expires_at")
+   .eq("request_id", activeTutorRequest.id)
+   .gt("expires_at", new Date().toISOString())
+   .order("created_at", {ascending:false});
+
+  if (error) throw error;
+
+  container.innerHTML = "";
+
+  if (!data || !data.length) {
+   container.innerHTML =
+    '<p class="muted">No shared files yet.</p>';
+   return;
+  }
+
+  data.forEach(file => {
+
+   const item = document.createElement("div");
+   item.className = "request";
+
+   const sizeMB = (file.size_bytes / (1024 * 1024)).toFixed(2);
+
+   item.innerHTML = `
+    <span class="badge">
+     ${file.sender_id === currentUser.id ? "YOU SHARED" : "STUDENT SHARED"}
+    </span>
+    <h3>${escapeHTML(file.file_name)}</h3>
+    <p class="muted">
+     Size: ${sizeMB} MB
+    </p>
+    <p class="muted">
+     Uploaded: ${escapeHTML(formatDate(file.created_at))}
+    </p>
+    <p class="muted">
+     ${escapeHTML(tutorExpiryLabel(file.expires_at))}
+    </p>
+    <button type="button">DOWNLOAD FILE</button>
+   `;
+
+   item.querySelector("button").onclick = () =>
+    downloadTutorSharedFile(file);
+
+   container.appendChild(item);
+  });
+
+ } catch(error) {
+
+  container.textContent =
+   "Could not load shared files: " + error.message;
+ }
+}
+
+/* CONNECT COMMUNICATION BUTTONS */
+
+$("tutorSendMessageButton").onclick = sendTutorMessage;
+
+$("tutorUploadFileButton").onclick = uploadTutorSharedFile;
+
+/* LOAD CONVERSATIONS AFTER DASHBOARD APPROVAL */
+
+const originalStartDashboard = startDashboard;
+
+startDashboard = async function() {
+
+ await originalStartDashboard();
+
+ if (
+  currentUser &&
+  tutorProfile &&
+  tutorProfile.verification_status === "approved"
+ ) {
+  await loadTutorConversations();
+ }
+};
+
 /* BUTTONS */
 
 $("loginButton").onclick=signIn;
