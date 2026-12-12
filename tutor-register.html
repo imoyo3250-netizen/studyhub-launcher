@@ -32,6 +32,8 @@ input,select,textarea{
  background:#061323;color:white;
  font-size:14px;
 }
+input[type=file]{padding:10px}
+input[type=checkbox]{width:auto}
 textarea{min-height:90px}
 button{
  width:100%;padding:15px;margin-top:18px;
@@ -49,6 +51,20 @@ button:disabled{opacity:.5}
 .success{background:#10402e}
 .hidden{display:none}
 .small{font-size:12px;color:#a8bfd2;line-height:1.6}
+.preview{
+ display:block;
+ width:130px;height:130px;
+ object-fit:cover;
+ border-radius:50%;
+ border:3px solid #16d9f5;
+ margin:12px auto;
+}
+.map-help{
+ display:block;
+ color:#16d9f5;
+ font-size:12px;
+ margin-top:8px;
+}
 @media(max-width:550px){
  body{padding:10px}
  .panel{padding:16px}
@@ -62,7 +78,9 @@ button:disabled{opacity:.5}
 <header>
  <h1>STUDY HUB ZIM</h1>
  <h3>Tutor Registration</h3>
- <p class="small">Apply to become a registered tutor.</p>
+ <p class="small">
+ Apply to become a registered tutor on Study Hub Zim.
+ </p>
 </header>
 
 <section class="panel hidden" id="loginPanel">
@@ -70,14 +88,14 @@ button:disabled{opacity:.5}
  <p class="small">Use your existing Study Hub Zim account.</p>
 
  <label>Email</label>
- <input id="loginEmail" type="email">
+ <input id="loginEmail" type="email" autocomplete="email">
 
  <label>Password</label>
- <input id="loginPassword" type="password">
+ <input id="loginPassword" type="password" autocomplete="current-password">
 
  <div id="loginMessage" class="message hidden"></div>
 
- <button id="loginButton">SIGN IN</button>
+ <button id="loginButton" type="button">SIGN IN</button>
 </section>
 
 <section id="applicationPanel" class="hidden">
@@ -89,13 +107,26 @@ button:disabled{opacity:.5}
  <input id="fullName" required>
 
  <label>Email Address</label>
- <input id="email" readonly>
+ <input id="email" type="email" readonly>
 
  <label>Phone Number *</label>
- <input id="phone" required placeholder="+263...">
+ <input id="phone" type="tel" required placeholder="+263...">
 
  <label>WhatsApp Number *</label>
- <input id="whatsapp" required placeholder="+263...">
+ <input id="whatsapp" type="tel" required placeholder="+263...">
+
+ <label>Professional Profile Photograph *</label>
+ <input id="profilePhoto" type="file"
+  accept="image/jpeg,image/png" required>
+
+ <img id="photoPreview" class="preview hidden" alt="Tutor profile photograph preview">
+
+ <p class="small">
+ Upload a clear photograph of yourself showing your face.
+ JPG or PNG only. Maximum size 5 MB.
+ This photograph will be displayed on your public tutor profile
+ after administrator approval.
+ </p>
 </div>
 
 <div class="panel">
@@ -103,13 +134,14 @@ button:disabled{opacity:.5}
 
  <label>Highest Qualification *</label>
  <input id="qualification" required
- placeholder="e.g. BSc, Diploma, A-Level">
+  placeholder="e.g. BSc, Diploma, A-Level">
 
  <label>Teaching Experience *</label>
- <textarea id="experience" required></textarea>
+ <textarea id="experience" required
+  placeholder="Describe your teaching experience"></textarea>
 
  <label>Education Category *</label>
- <select id="category">
+ <select id="category" required>
   <option value="">Select category</option>
   <option>O-Level</option>
   <option>A-Level</option>
@@ -118,28 +150,45 @@ button:disabled{opacity:.5}
  </select>
 
  <label>Subjects You Teach *</label>
- <textarea id="subjects"
- placeholder="Biology, Chemistry, Mathematics..."></textarea>
+ <textarea id="subjects" required
+  placeholder="Biology, Chemistry, Mathematics..."></textarea>
 </div>
 
 <div class="panel">
  <h2>3. Teaching Details</h2>
 
  <label>Teaching Mode *</label>
- <select id="mode">
+ <select id="mode" required>
   <option value="both">Online and Physical</option>
   <option value="online">Online only</option>
   <option value="physical">Physical only</option>
  </select>
 
- <label>Teaching Location *</label>
- <input id="location" required placeholder="City or town">
+ <label>Teaching City or Town *</label>
+ <input id="location" required
+  placeholder="e.g. Harare, Bulawayo, Mutare">
+
+ <label>Google Maps Location Link *</label>
+ <input id="googleMaps" type="url" required
+  placeholder="Paste your Google Maps location link">
+
+ <a class="map-help"
+  href="https://www.google.com/maps"
+  target="_blank" rel="noopener">
+  Open Google Maps to find and share your location
+ </a>
+
+ <p class="small">
+ Open Google Maps, select your teaching location,
+ press Share, and copy the link into this field.
+ Students will use this link to find your location.
+ </p>
 
  <label>Hourly Rate (USD)</label>
- <input id="hourly" type="number" min="0" value="0">
+ <input id="hourly" type="number" min="0" step="0.01" value="0">
 
  <label>Monthly Rate (USD)</label>
- <input id="monthly" type="number" min="0" value="0">
+ <input id="monthly" type="number" min="0" step="0.01" value="0">
 </div>
 
 <div class="panel">
@@ -147,20 +196,25 @@ button:disabled{opacity:.5}
 
  <label>National ID Document *</label>
  <input id="nationalId" type="file"
- accept=".jpg,.jpeg,.png,.pdf">
+  accept=".jpg,.jpeg,.png,.pdf" required>
 
  <p class="small">
- Upload JPG, PNG or PDF. Maximum size 5 MB.
+ Upload your National ID document.
+ JPG, PNG or PDF. Maximum size 5 MB.
+ This document is stored privately for administrator verification.
  </p>
 
  <label>
- <input id="declaration" type="checkbox" style="width:auto">
- I confirm that the information supplied is accurate.
+  <input id="declaration" type="checkbox">
+  I confirm that the information supplied is accurate and that
+  I am willing to be contacted for verification and accountability.
  </label>
 
  <div id="applicationMessage" class="message hidden"></div>
 
- <button id="submitButton">SUBMIT APPLICATION</button>
+ <button id="submitButton" type="button">
+  SUBMIT APPLICATION
+ </button>
 </div>
 
 </section>
@@ -168,23 +222,25 @@ button:disabled{opacity:.5}
 <section id="resultPanel" class="panel hidden">
  <h2>Application Received</h2>
  <div id="resultMessage" class="message success">
- Your application is awaiting administrator approval.
+  Your application is awaiting administrator approval.
  </div>
  <button onclick="location.href='index.html'">
- RETURN TO HOMEPAGE
+  RETURN TO HOMEPAGE
  </button>
 </section>
 
 </div>
 
 <script>
-/* SUPABASE CONNECTION */
+/* ======================================
+   1. SUPABASE CONNECTION
+====================================== */
 
 const SUPABASE_URL =
-"https://igxmvgcqpcngkzrppqms.supabase.co";
+ "https://igxmvgcqpcngkzrppqms.supabase.co";
 
 const SUPABASE_KEY =
-"sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+ "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
 
 const db=window.supabase.createClient(
  SUPABASE_URL,
@@ -201,7 +257,8 @@ const db=window.supabase.createClient(
 
 const $=id=>document.getElementById(id);
 
-function message(id,text,error=false){
+function showMessage(id,text,error=false){
+
  const el=$(id);
  el.textContent=text;
  el.className="message"+(error?" error":"");
@@ -210,7 +267,50 @@ function message(id,text,error=false){
 
 let currentUser=null;
 
-/* CHECK LOGIN */
+/* ======================================
+   2. PROFILE PHOTO PREVIEW
+====================================== */
+
+$("profilePhoto").addEventListener("change",()=>{
+
+ const file=$("profilePhoto").files[0];
+ const preview=$("photoPreview");
+
+ if(!file){
+  preview.classList.add("hidden");
+  return;
+ }
+
+ if(!["image/jpeg","image/png"].includes(file.type)){
+  showMessage(
+   "applicationMessage",
+   "Profile photograph must be JPG or PNG.",
+   true
+  );
+  $("profilePhoto").value="";
+  preview.classList.add("hidden");
+  return;
+ }
+
+ if(file.size>5*1024*1024){
+  showMessage(
+   "applicationMessage",
+   "Profile photograph must be smaller than 5 MB.",
+   true
+  );
+  $("profilePhoto").value="";
+  preview.classList.add("hidden");
+  return;
+ }
+
+ preview.src=URL.createObjectURL(file);
+ preview.classList.remove("hidden");
+
+});
+
+/* ======================================
+   3. CHECK LOGIN
+====================================== */
 
 async function initialise(){
 
@@ -218,7 +318,7 @@ async function initialise(){
 
  if(error){
   $("loginPanel").classList.remove("hidden");
-  message("loginMessage",error.message,true);
+  showMessage("loginMessage",error.message,true);
   return;
  }
 
@@ -231,7 +331,9 @@ async function initialise(){
  await showApplication();
 }
 
-/* LOGIN */
+/* ======================================
+   4. LOGIN
+====================================== */
 
 $("loginButton").onclick=async()=>{
 
@@ -239,7 +341,11 @@ $("loginButton").onclick=async()=>{
  const password=$("loginPassword").value;
 
  if(!email||!password){
-  message("loginMessage","Enter your email and password.",true);
+  showMessage(
+   "loginMessage",
+   "Enter your email and password.",
+   true
+  );
   return;
  }
 
@@ -258,15 +364,19 @@ $("loginButton").onclick=async()=>{
 
  }catch(e){
 
-  message("loginMessage",e.message,true);
+  showMessage("loginMessage",e.message,true);
 
  }finally{
 
   $("loginButton").disabled=false;
+
  }
+
 };
 
-/* SHOW APPLICATION */
+/* ======================================
+   5. SHOW APPLICATION
+====================================== */
 
 async function showApplication(){
 
@@ -279,24 +389,60 @@ async function showApplication(){
   .maybeSingle();
 
  if(error){
+
   $("loginPanel").classList.remove("hidden");
-  message("loginMessage",error.message,true);
+  showMessage("loginMessage",error.message,true);
   return;
+
  }
 
  if(data){
+
   $("resultPanel").classList.remove("hidden");
+
   $("resultMessage").textContent=
    "Your application status: "+
    String(data.verification_status).toUpperCase();
+
   return;
+
  }
 
  $("email").value=currentUser.email||"";
  $("applicationPanel").classList.remove("hidden");
+
 }
 
-/* SUBMIT APPLICATION */
+/* ======================================
+   6. GOOGLE MAPS LINK VALIDATION
+====================================== */
+
+function validGoogleMapsLink(value){
+
+ try{
+
+  const url=new URL(value);
+  const host=url.hostname.toLowerCase();
+
+  return (
+   host==="maps.app.goo.gl"||
+   host==="goo.gl"||
+   host==="google.com"||
+   host.endsWith(".google.com")||
+   host==="maps.google.com"
+  );
+
+ }catch(e){
+
+  return false;
+
+ }
+
+}
+
+/* ======================================
+   7. SUBMIT APPLICATION
+====================================== */
 
 $("submitButton").onclick=async()=>{
 
@@ -306,82 +452,220 @@ $("submitButton").onclick=async()=>{
  const qualification=$("qualification").value.trim();
  const experience=$("experience").value.trim();
  const category=$("category").value;
+
  const subjects=$("subjects").value
-  .split(",").map(x=>x.trim()).filter(Boolean);
+  .split(",")
+  .map(x=>x.trim())
+  .filter(Boolean);
+
  const location=$("location").value.trim();
+ const googleMaps=$("googleMaps").value.trim();
  const mode=$("mode").value;
+
  const hourly=Number($("hourly").value);
  const monthly=Number($("monthly").value);
- const file=$("nationalId").files[0];
 
- if(!fullName||!phone||!whatsapp||
-    !qualification||!experience||!category||
-    !subjects.length||!location||!file){
+ const photo=$("profilePhoto").files[0];
+ const nationalId=$("nationalId").files[0];
 
-  message("applicationMessage",
-   "Complete all required fields and upload your ID.",true);
+ /* REQUIRED FIELD VALIDATION */
+
+ if(
+  !fullName||
+  !phone||
+  !whatsapp||
+  !qualification||
+  !experience||
+  !category||
+  !subjects.length||
+  !location||
+  !googleMaps||
+  !photo||
+  !nationalId
+ ){
+
+  showMessage(
+   "applicationMessage",
+   "Complete all required fields, including your photograph, Maps link and National ID.",
+   true
+  );
   return;
+
  }
 
- if(file.size>5*1024*1024){
-  message("applicationMessage",
-   "Your ID document must be smaller than 5 MB.",true);
+ /* GOOGLE MAPS VALIDATION */
+
+ if(!validGoogleMapsLink(googleMaps)){
+
+  showMessage(
+   "applicationMessage",
+   "Enter a valid Google Maps sharing link.",
+   true
+  );
   return;
+
  }
 
- if(!["image/jpeg","image/png","application/pdf"].includes(file.type)){
-  message("applicationMessage",
-   "Only JPG, PNG and PDF documents are allowed.",true);
+ /* PHOTO VALIDATION */
+
+ if(!["image/jpeg","image/png"].includes(photo.type)){
+
+  showMessage(
+   "applicationMessage",
+   "Your profile photograph must be JPG or PNG.",
+   true
+  );
   return;
+
  }
 
- if(!Number.isFinite(hourly)||hourly<0||
-    !Number.isFinite(monthly)||monthly<0){
-  message("applicationMessage","Enter valid rates.",true);
+ if(photo.size>5*1024*1024){
+
+  showMessage(
+   "applicationMessage",
+   "Your profile photograph must be smaller than 5 MB.",
+   true
+  );
   return;
+
  }
+
+ /* NATIONAL ID VALIDATION */
+
+ if(nationalId.size>5*1024*1024){
+
+  showMessage(
+   "applicationMessage",
+   "Your National ID document must be smaller than 5 MB.",
+   true
+  );
+  return;
+
+ }
+
+ if(![
+  "image/jpeg",
+  "image/png",
+  "application/pdf"
+ ].includes(nationalId.type)){
+
+  showMessage(
+   "applicationMessage",
+   "National ID must be JPG, PNG or PDF.",
+   true
+  );
+  return;
+
+ }
+
+ /* RATE VALIDATION */
+
+ if(
+  !Number.isFinite(hourly)||hourly<0||
+  !Number.isFinite(monthly)||monthly<0
+ ){
+
+  showMessage(
+   "applicationMessage",
+   "Enter valid teaching rates.",
+   true
+  );
+  return;
+
+ }
+
+ /* DECLARATION */
 
  if(!$("declaration").checked){
-  message("applicationMessage",
-   "Please confirm your declaration.",true);
+
+  showMessage(
+   "applicationMessage",
+   "Please confirm your declaration.",
+   true
+  );
   return;
+
  }
 
  $("submitButton").disabled=true;
- $("submitButton").textContent="SUBMITTING...";
+ $("submitButton").textContent="UPLOADING DOCUMENTS...";
 
- let path=null;
+ let photoPath=null;
+ let nationalIdPath=null;
 
  try{
 
-  const extension=file.name.split(".").pop().toLowerCase();
-  path=currentUser.id+"/"+crypto.randomUUID()+"."+extension;
+  /* UPLOAD PROFILE PHOTOGRAPH */
 
-  const {error:uploadError}=await db.storage
+  const photoExtension=
+   photo.type==="image/png"?"png":"jpg";
+
+  photoPath=
+   currentUser.id+"/"+
+   crypto.randomUUID()+"."+photoExtension;
+
+  const {error:photoError}=await db.storage
+   .from("tutor-profile-photos")
+   .upload(photoPath,photo,{
+    contentType:photo.type,
+    upsert:false
+   });
+
+  if(photoError)throw photoError;
+
+  /* UPLOAD PRIVATE NATIONAL ID */
+
+  const idExtension=
+   nationalId.name.split(".").pop().toLowerCase();
+
+  nationalIdPath=
+   currentUser.id+"/"+
+   crypto.randomUUID()+"."+idExtension;
+
+  const {error:idError}=await db.storage
    .from("tutor-national-ids")
-   .upload(path,file,{contentType:file.type});
+   .upload(nationalIdPath,nationalId,{
+    contentType:nationalId.type,
+    upsert:false
+   });
 
-  if(uploadError)throw uploadError;
+  if(idError)throw idError;
+
+  $("submitButton").textContent="SAVING APPLICATION...";
+
+  /* SAVE TUTOR PROFILE */
 
   const {error:insertError}=await db
    .from("tutor_profiles")
    .insert({
+
     user_id:currentUser.id,
+
     full_name:fullName,
     email:currentUser.email,
+
     phone:phone,
     whatsapp:whatsapp,
+
     qualifications:qualification,
     teaching_experience:experience,
+
     education_category:category,
     subjects:subjects,
+
     teaching_mode:mode,
     teaching_location:location,
+    google_maps_url:googleMaps,
+
     hourly_rate:hourly,
     monthly_rate:monthly,
-    national_id_path:path,
+
+    profile_photo_path:photoPath,
+    national_id_path:nationalIdPath,
+
     verification_status:"pending",
     is_available:false
+
    });
 
   if(insertError)throw insertError;
@@ -389,17 +673,30 @@ $("submitButton").onclick=async()=>{
   $("applicationPanel").classList.add("hidden");
   $("resultPanel").classList.remove("hidden");
 
+  $("resultMessage").textContent=
+   "Your tutor application has been submitted successfully. Your profile will be reviewed by an administrator before appearing publicly.";
+
  }catch(e){
 
-  console.error(e);
+  console.error("Tutor registration error:",e);
 
-  message("applicationMessage",
-   "Submission failed: "+e.message,true);
+  showMessage(
+   "applicationMessage",
+   "Submission failed: "+e.message+
+   ". Please contact Study Hub Zim support if the problem continues.",
+   true
+  );
 
   $("submitButton").disabled=false;
   $("submitButton").textContent="SUBMIT APPLICATION";
+
  }
-}
+
+};
+
+/* ======================================
+   8. START PAGE
+====================================== */
 
 initialise();
 
