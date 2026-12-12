@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutor Management - Study Hub Zim</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:20px;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(145deg,#020817,#071d32);
+ color:white;font-family:Arial,sans-serif;
+}
+.container{width:100%;max-width:650px;text-align:center}
+h1{color:#12d9ed;font-size:27px}
+.subtitle{color:#b9d7eb;line-height:1.6}
+.panel{
+ margin-top:22px;padding:24px;
+ background:#0b2035;border:1px solid #176b91;
+ border-radius:16px;text-align:left;
+}
+.option{
+ display:block;margin-top:17px;padding:20px;
+ background:#102d47;border:1px solid #167db1;
+ border-radius:12px;color:white;text-decoration:none;
+ transition:.2s;
+}
+.option:hover{background:#12436a}
+.option h2{margin:0 0 9px;color:#12d9ed;font-size:19px}
+.option p{margin:0;color:#c3d9e9;font-size:14px;line-height:1.6}
+.back{
+ display:inline-block;margin-top:24px;
+ color:#75d8ff;text-decoration:none;
+}
+</style>
+</head>
+<body>
+<div class="container">
+ <h1>STUDY HUB ZIM</h1>
+ <h2>Tutor Management</h2>
+ <p class="subtitle">
+ Welcome to the Study Hub Zim Tutor Centre.
+ Choose what you would like to do.
+ </p>
+
+ <div class="panel">
+  <a class="option" href="./tutor-register.html">
+   <h2>📝 Tutor Registration</h2>
+   <p>
+    New to Study Hub Zim? Create your tutor account
+    and submit your application to become a registered tutor.
+   </p>
+  </a>
+
+  <a class="option" href="./tutor-profile.html">
+   <h2>👤 Tutor Profile Management</h2>
+   <p>
+    Already registered? Sign in to view and edit
+    your tutor profile and teaching information.
+   </p>
+  </a>
+ </div>
+
+ <a class="back" href="./index.html">← Back to Homepage</a>
+</div>
+</body>
+</html>
