@@ -3575,6 +3575,53 @@ async function loadTutorReviewsAdmin(){
    "Could not load tutor reviews: "+error.message;
  }
 }
+ /* =========================================
+   DELETE TUTOR REVIEW
+========================================= */
+
+async function deleteTutorReview(requestId){
+
+ if(!requestId){
+  alert("Review ID is missing.");
+  return;
+ }
+
+ const confirmed=confirm(
+  "Are you sure you want to permanently delete this student review?"
+ );
+
+ if(!confirmed)return;
+
+ const status=$("tutorReviewsStatus");
+
+ status.textContent="Deleting review...";
+
+ try{
+
+  const {data,error}=await db
+   .from("studyhub_tutor_reviews")
+   .delete()
+   .eq("request_id",requestId)
+   .select("request_id");
+
+  if(error)throw error;
+
+  if(!data||!data.length){
+   throw new Error(
+    "No review was deleted. Check Supabase DELETE permissions."
+   );
+  }
+
+  status.textContent="Review deleted successfully.";
+
+  await loadTutorReviewsAdmin();
+
+ }catch(error){
+
+  status.textContent=
+   "Could not delete review: "+error.message;
+ }
+}
 /* =====================================
    SUPPORT US ADMIN FUNCTIONS
 ===================================== */
