@@ -3210,7 +3210,8 @@ function actionNotice(k,i){
    "supportersAdmin",
   "supportSettingsAdmin",
     "tutorApplicationsPanel",
-  "registeredTutorsPanel"
+       "registeredTutorsPanel",
+     "tutorReviewsAdminPanel"
  ].forEach(id=>{
   const panel=$(id);
   if(panel) panel.style.display="none";
@@ -3238,7 +3239,10 @@ if(k==="tutor-management" && action==="Registered Tutors"){
 
  return;
 }
-
+if(k==="tutor-management" && action==="Tutor Reviews & Ratings"){
+ openTutorReviewsAdmin();
+ return;
+   }
 if(k==="payments" && action==="Enable Paid Subscriptions"){
   $("subscriptionAdminPanel").style.display="block";
   loadSubscriptionSettings();
@@ -3405,7 +3409,172 @@ return;
  $("workspaceStatus").textContent=
   action+" selected. This module's live data workflow still needs to be connected.";
 }
+/* =========================================
+   TUTOR REVIEWS ADMIN
+========================================= */
 
+async function openTutorReviewsAdmin(){
+
+ let panel=$("tutorReviewsAdminPanel");
+
+ if(!panel){
+  panel=document.createElement("div");
+  panel.id="tutorReviewsAdminPanel";
+  panel.className="mini-panel";
+  panel.style.marginTop="15px";
+
+  panel.innerHTML=`
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+     <h2 style="color:#12d9ed">⭐ Tutor Reviews & Ratings</h2>
+     <p>Student ratings and feedback for registered tutors.</p>
+    </div>
+    <button id="refreshTutorReviews"
+     style="padding:10px 14px;background:#0753a4;color:white;border:1px solid #12d9ed;border-radius:8px">
+     ↻ Refresh Reviews
+    </button>
+   </div>
+
+   <div id="tutorReviewsStatus" class="status">
+    Loading tutor reviews...
+   </div>
+
+   <div id="tutorReviewsList"></div>
+  `;
+
+  $("workspaceActions").after(panel);
+
+  $("refreshTutorReviews").onclick=loadTutorReviewsAdmin;
+ }
+
+ panel.style.display="block";
+
+ await loadTutorReviewsAdmin();
+}
+
+
+async function loadTutorReviewsAdmin(){
+
+ const status=$("tutorReviewsStatus");
+ const list=$("tutorReviewsList");
+
+ status.textContent="Loading student reviews...";
+ list.replaceChildren();
+
+ try{
+
+  const {data:reviews,error}=await db
+   .from("studyhub_tutor_reviews")
+   .select("request_id,tutor_profile_id,rating,review,created_at")
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  if(!reviews||!reviews.length){
+   status.textContent="No tutor reviews have been submitted yet.";
+   return;
+  }
+
+  const tutorIds=[
+   ...new Set(reviews.map(r=>r.tutor_profile_id).filter(Boolean))
+  ];
+
+  let tutors=[];
+
+  if(tutorIds.length){
+
+   const {data,error:tutorError}=await db
+    .from("tutor_profiles")
+    .select("id,full_name")
+    .in("id",tutorIds);
+
+   if(tutorError)throw tutorError;
+
+   tutors=data||[];
+  }
+
+  const tutorNames={};
+
+  tutors.forEach(t=>{
+   tutorNames[t.id]=t.full_name||"Unnamed tutor";
+  });
+
+  const grouped={};
+
+  reviews.forEach(review=>{
+   const id=review.tutor_profile_id||"unknown";
+
+   if(!grouped[id])grouped[id]=[];
+
+   grouped[id].push(review);
+  });
+
+  Object.keys(grouped).forEach(tutorId=>{
+
+   const tutorReviews=grouped[tutorId];
+
+   const average=tutorReviews.reduce(
+    (sum,r)=>sum+Number(r.rating||0),0
+   )/tutorReviews.length;
+
+   const card=document.createElement("div");
+   card.className="store-section";
+   card.style.margin="12px 0";
+
+   const heading=document.createElement("h3");
+   heading.textContent=tutorNames[tutorId]||"Tutor profile unavailable";
+
+   const summary=document.createElement("p");
+   summary.style.color="#ffd34e";
+   summary.textContent=
+    "★".repeat(Math.round(average))+
+    "☆".repeat(5-Math.round(average))+
+    "  "+average.toFixed(1)+"/5 · "+
+    tutorReviews.length+" review(s)";
+
+   card.append(heading,summary);
+
+   tutorReviews.forEach(review=>{
+
+    const item=document.createElement("div");
+    item.style.padding="12px";
+    item.style.margin="9px 0";
+    item.style.background="#10263b";
+    item.style.borderRadius="9px";
+
+    const stars=document.createElement("p");
+    stars.style.color="#ffd34e";
+    stars.textContent=
+     "★".repeat(Number(review.rating||0))+
+     "☆".repeat(5-Number(review.rating||0));
+
+    const comment=document.createElement("p");
+    comment.textContent=review.review||"No written comment.";
+
+    const date=document.createElement("small");
+    date.style.color="#9fb6c9";
+    date.textContent=
+     "Submitted: "+
+     (review.created_at
+      ?new Date(review.created_at).toLocaleString()
+      :"Date unavailable");
+
+    item.append(stars,comment,date);
+    card.appendChild(item);
+   });
+
+   list.appendChild(card);
+  });
+
+  status.textContent=
+   reviews.length+" student review(s) loaded successfully.";
+
+ }catch(error){
+
+  status.textContent=
+   "Could not load tutor reviews: "+error.message;
+ }
+}
 /* =====================================
    SUPPORT US ADMIN FUNCTIONS
 ===================================== */
