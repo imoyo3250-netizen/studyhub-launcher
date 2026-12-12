@@ -1,0 +1,804 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020914">
+<title>Scholarships | MedStudy Hub</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#020914;
+ --panel:#07182b;
+ --panel2:#0a2037;
+ --blue:#087dff;
+ --cyan:#12d9ed;
+ --text:#f3f8ff;
+ --muted:#a8bfd5;
+ --line:#164e73;
+}
+body{
+ margin:0;
+ background:radial-gradient(ellipse at top,#0a2340 0%,#020914 55%,#000 100%);
+ color:var(--text);
+ font-family:Arial,Helvetica,sans-serif;
+ min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.topbar{
+ position:sticky;top:0;z-index:20;
+ display:flex;align-items:center;gap:14px;
+ padding:13px 20px;
+ background:#031020f2;
+ border-bottom:1px solid var(--line);
+ box-shadow:0 4px 20px #0008;
+}
+.brand{
+ font-size:21px;font-weight:900;
+ white-space:nowrap;
+ color:white;
+}
+.brand span{color:var(--cyan)}
+.top-search{
+ flex:1;max-width:650px;margin:auto;
+}
+.top-search input{
+ width:100%;padding:12px 16px;
+ border:1px solid #1675b6;
+ border-radius:10px;background:#071b30;
+ color:white;outline:none;
+}
+.home-link{
+ color:#bfefff;text-decoration:none;
+ font-size:13px;white-space:nowrap;
+}
+.page{
+ max-width:1450px;margin:auto;padding:20px;
+}
+.hero{
+ min-height:145px;padding:25px;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:20px;overflow:hidden;
+ border:1px solid #087dff;
+ border-radius:16px;
+ background:
+ radial-gradient(circle at 90% 20%,#087dff66,transparent 35%),
+ linear-gradient(110deg,#06172b,#0a3157);
+ box-shadow:0 0 25px #087dff22;
+}
+.hero h1{
+ margin:0 0 9px;font-size:clamp(25px,4vw,36px);
+ color:white;
+}
+.hero p{margin:0;color:#c6e6ff;line-height:1.5}
+.hero-icon{font-size:65px;filter:drop-shadow(0 0 15px #087dff)}
+.tabs{
+ display:flex;gap:9px;overflow-x:auto;
+ padding:17px 0 12px;
+}
+.tab{
+ flex-shrink:0;padding:11px 17px;
+ border:1px solid var(--line);
+ border-radius:10px;
+ color:#dceeff;background:#07182b;
+ font-weight:bold;
+}
+.tab.active{
+ background:linear-gradient(110deg,#087dff,#0753c9);
+ border-color:#12d9ed;
+ box-shadow:0 0 13px #087dff66;
+}
+.filters{
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:9px;margin:7px 0 17px;
+}
+.filters select{
+ min-width:0;width:100%;padding:12px 9px;
+ color:white;background:#071b30;
+ border:1px solid #315675;border-radius:9px;
+}
+.results-line{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;
+ color:var(--muted);font-size:13px;
+ margin:12px 0;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:17px;
+}
+.card{
+ min-width:0;overflow:hidden;
+ background:linear-gradient(145deg,#0a2037,#04101e);
+ border:1px solid #12629b;
+ border-radius:14px;
+ box-shadow:0 5px 18px #0006;
+}
+.card-image{
+ width:100%;aspect-ratio:1/1;
+ object-fit:cover;display:block;
+ background:#102b43;
+}
+.card-image-placeholder{
+ width:100%;aspect-ratio:1/1;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(140deg,#0b3155,#061323);
+ color:#12d9ed;font-size:55px;
+}
+.card-body{padding:13px}
+.badges{
+ display:flex;gap:7px;flex-wrap:wrap;
+ margin-bottom:9px;
+}
+.badge{
+ font-size:10px;font-weight:bold;
+ padding:5px 8px;border-radius:20px;
+ background:#123b58;color:#d8f5ff;
+}
+.badge.verified{background:#07552f;color:#c8ffdc}
+.badge.partial{background:#80500a;color:#fff0bd}
+.badge.funded{background:#3924a4;color:#eee6ff}
+.badge.unverified{background:#293c50;color:#d7e5f4}
+.card h2{
+ font-size:17px;line-height:1.3;
+ margin:0 0 6px;color:white;
+}
+.provider{font-size:12px;color:#b7d3e9;margin-bottom:11px}
+.meta{
+ display:grid;gap:7px;
+ font-size:12px;color:#d8eaff;
+}
+.meta div{display:flex;gap:8px;align-items:flex-start}
+.meta strong{color:#ffe35c}
+.card-actions{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;margin-top:13px;
+}
+.action{
+ display:flex;align-items:center;justify-content:center;
+ min-height:39px;padding:8px 7px;
+ text-align:center;text-decoration:none;
+ border:1px solid #1685bd;border-radius:8px;
+ background:#071b30;color:white;font-size:12px;font-weight:bold;
+}
+.action.apply{
+ background:linear-gradient(110deg,#087dff,#0753c9);
+ border-color:#12d9ed;
+}
+.action.whatsapp{
+ grid-column:1/-1;
+ background:linear-gradient(110deg,#075d36,#087b43);
+ border:1px solid #20dc79;
+ color:#eafff1;
+ box-shadow:0 0 12px #00bd6333;
+}
+.action:disabled,.action.disabled{
+ opacity:.5;pointer-events:none;
+}
+.empty{
+ padding:35px 15px;text-align:center;
+ border:1px dashed #315675;border-radius:12px;
+ color:var(--muted);grid-column:1/-1;
+}
+.status{
+ padding:13px;margin:12px 0;
+ border-radius:9px;background:#0a2037;
+ color:#c5e8ff;font-size:13px;
+}
+.status.error{color:#ffb5b5;border:1px solid #8a3434}
+.status.ok{color:#a8ffd0;border:1px solid #176b46}
+
+/* Scholarship details */
+.detail-overlay{
+ display:none;position:fixed;inset:0;z-index:100;
+ background:#000d;padding:12px;
+ overflow-y:auto;
+}
+.detail-panel{
+ max-width:850px;margin:20px auto;
+ background:#06172a;border:1px solid #1685bd;
+ border-radius:15px;overflow:hidden;
+ box-shadow:0 0 30px #087dff33;
+}
+.detail-head{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:14px 17px;background:#081f36;
+ border-bottom:1px solid var(--line);
+}
+.detail-head h2{margin:0;color:var(--cyan);font-size:19px}
+.close{
+ background:transparent;border:0;color:white;font-size:27px;
+}
+.detail-image{
+ width:100%;max-height:280px;object-fit:cover;
+ background:#102b43;
+}
+.detail-content{padding:19px}
+.detail-title{font-size:24px;margin:8px 0}
+.detail-provider{color:var(--muted);margin-bottom:15px}
+.detail-stats{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:8px;margin:15px 0;
+}
+.stat{
+ padding:12px 8px;text-align:center;
+ background:#0a2037;border:1px solid #164e73;
+ border-radius:9px;font-size:12px;
+}
+.stat small{display:block;color:var(--muted);margin-bottom:6px}
+.stat strong{color:#e8f6ff}
+.official-link{
+ display:block;padding:14px;margin:15px 0;
+ border:1px solid #1685bd;border-radius:10px;
+ background:#071e35;text-decoration:none;
+ overflow-wrap:anywhere;
+}
+.official-link strong{display:block;color:var(--cyan);margin-bottom:6px}
+.detail-section{
+ margin:13px 0;border:1px solid #164e73;
+ border-radius:9px;overflow:hidden;
+}
+.detail-section summary{
+ cursor:pointer;padding:13px;
+ background:#0a2037;font-weight:bold;color:#eaf7ff;
+}
+.detail-section .section-text{
+ padding:14px;color:#c8dced;
+ line-height:1.7;white-space:pre-wrap;
+ overflow-wrap:anywhere;font-size:14px;
+}
+.detail-bottom{
+ position:sticky;bottom:0;
+ display:grid;grid-template-columns:1.3fr 1fr;
+ gap:9px;padding:13px;
+ background:#06172af5;border-top:1px solid #164e73;
+}
+.detail-bottom .action{min-height:48px}
+.loading{
+ text-align:center;padding:35px;color:#b8d8f0;
+}
+@media(max-width:850px){
+ .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero-icon{font-size:45px}
+ .detail-stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+ .topbar{padding:11px;gap:8px}
+ .brand{font-size:16px}
+ .home-link{font-size:11px}
+ .page{padding:12px}
+ .hero{padding:17px;min-height:120px}
+ .hero-icon{font-size:35px}
+ .grid{gap:9px}
+ .card-body{padding:9px}
+ .card h2{font-size:14px}
+ .provider,.meta{font-size:10px}
+ .badge{font-size:9px;padding:4px 6px}
+ .action{font-size:10px;min-height:36px}
+ .card-actions{gap:5px}
+ .detail-content{padding:12px}
+ .detail-title{font-size:20px}
+}
+@media(max-width:350px){
+ .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <a class="home-link" href="./index.html">← Home</a>
+ <div class="brand">MedStudy <span>Hub</span></div>
+ <div class="top-search">
+  <input id="search" type="search"
+   placeholder="Search scholarships, providers, countries...">
+ </div>
+</header>
+
+<main class="page">
+
+ <section class="hero">
+  <div>
+   <h1>🎓 Scholarships</h1>
+   <p>Discover genuine scholarship opportunities for your studies in Zimbabwe and around the world.</p>
+  </div>
+  <div class="hero-icon">🌍</div>
+ </section>
+
+ <nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="all">All Scholarships</button>
+  <button class="tab" data-tab="Undergraduate">Undergraduate</button>
+  <button class="tab" data-tab="Postgraduate">Postgraduate</button>
+  <button class="tab" data-tab="Fully Funded">Fully Funded</button>
+  <button class="tab" data-tab="Partial">Partial Funding</button>
+  <button class="tab" data-tab="Zimbabwe">Zimbabwe Eligible</button>
+ </nav>
+
+ <section class="filters">
+  <select id="levelFilter">
+   <option value="">All Education Levels</option>
+  </select>
+  <select id="fieldFilter">
+   <option value="">All Fields of Study</option>
+  </select>
+  <select id="countryFilter">
+   <option value="">All Destinations</option>
+  </select>
+  <select id="fundingFilter">
+   <option value="">All Funding Types</option>
+  </select>
+  <select id="verificationFilter">
+   <option value="">All Verification</option>
+   <option value="verified">Verified</option>
+   <option value="partially_verified">Partially Verified</option>
+   <option value="unverified">Unverified</option>
+  </select>
+ </section>
+
+ <div class="results-line">
+  <span id="resultCount">Loading scholarships...</span>
+  <select id="sortFilter"
+   style="padding:8px;background:#071b30;color:white;border:1px solid #315675;border-radius:8px">
+   <option value="latest">Latest added</option>
+   <option value="deadline">Closing soon</option>
+  </select>
+ </div>
+
+ <div id="pageStatus" class="status">Loading approved scholarships...</div>
+ <section class="grid" id="scholarshipGrid"></section>
+
+</main>
+
+<div class="detail-overlay" id="detailOverlay">
+ <article class="detail-panel">
+  <header class="detail-head">
+   <h2>Scholarship Details</h2>
+   <button class="close" id="closeDetail" aria-label="Close">×</button>
+  </header>
+  <div id="detailContent"></div>
+ </article>
+</div>
+
+<script>
+"use strict";
+
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://igxmvgcqpcngkzrppqms.supabase.co";
+const SUPABASE_KEY = "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let scholarships = [];
+let defaultImageUrl = "";
+let whatsappNumber = "";
+let activeTab = "all";
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function safeUrl(value){
+  try{
+    const url = new URL(String(value || ""));
+    return ["https:","http:"].includes(url.protocol)
+      ? url.href : "";
+  }catch{
+    return "";
+  }
+}
+
+function pretty(value){
+  return String(value || "")
+    .replace(/_/g," ")
+    .replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+function listText(value){
+  return Array.isArray(value) ? value.join(", ") : (value || "");
+}
+
+function addOptions(id,values){
+  const select = $(id);
+  const unique = [...new Set(values.filter(Boolean).flat())]
+    .map(v=>String(v).trim())
+    .filter(Boolean)
+    .sort();
+
+  unique.forEach(value=>{
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+  });
+}
+
+async function loadScholarshipSettings(){
+  const {data,error} = await db
+    .from("studyhub_scholarship_settings")
+    .select("default_image_url,whatsapp_help_number")
+    .eq("id",1)
+    .maybeSingle();
+
+  if(error){
+    console.warn("Scholarship settings could not load:",error.message);
+    return;
+  }
+
+  defaultImageUrl = data?.default_image_url || "";
+  whatsappNumber = String(data?.whatsapp_help_number || "")
+    .replace(/[^0-9]/g,"");
+}
+
+async function loadScholarships(){
+
+  $("pageStatus").className = "status";
+  $("pageStatus").textContent = "Loading approved scholarships...";
+
+  try{
+
+    const {data,error} = await db
+      .from("studyhub_scholarships")
+      .select("*")
+      .eq("status","approved")
+      .order("created_at",{ascending:false});
+
+    if(error) throw error;
+
+    scholarships = data || [];
+
+    addOptions("levelFilter",
+      scholarships.flatMap(s=>s.education_levels || []));
+
+    addOptions("fieldFilter",
+      scholarships.flatMap(s=>s.field_of_study || []));
+
+    addOptions("countryFilter",
+      scholarships.map(s=>s.destination_country));
+
+    addOptions("fundingFilter",
+      scholarships.map(s=>s.funding_type));
+
+    $("pageStatus").style.display = "none";
+    renderScholarships();
+
+  }catch(error){
+
+    console.error("Scholarship loading error:",error);
+
+    $("pageStatus").className = "status error";
+    $("pageStatus").textContent =
+      "Could not load scholarships: " + error.message;
+  }
+}
+
+function whatsappLink(s){
+
+  if(!whatsappNumber) return "";
+
+  const message =
+    "Hello MedStudy Hub. I need application help with " +
+    (s.title || "a scholarship") +
+    ". Please help me check eligibility, prepare my application, " +
+    "write a motivation letter and prepare for an interview.";
+
+  return "https://wa.me/" +
+    whatsappNumber +
+    "?text=" +
+    encodeURIComponent(message);
+}
+
+function imageMarkup(s){
+
+  const src = safeUrl(s.image_url) || safeUrl(defaultImageUrl);
+
+  if(!src){
+    return '<div class="card-image-placeholder">🎓</div>';
+  }
+
+  return `
+    <img class="card-image"
+      src="${escapeHTML(src)}"
+      alt="${escapeHTML(s.title || "Scholarship")}"
+      loading="lazy"
+      onerror="this.outerHTML='<div class=&quot;card-image-placeholder&quot;>🎓</div>'">
+  `;
+}
+
+function cardMarkup(s){
+
+  const verified = s.eligibility_verification === "verified";
+  const partial = s.eligibility_verification === "partially_verified";
+  const funded = /full/i.test(s.funding_type || "");
+
+  const wa = whatsappLink(s);
+  const application = safeUrl(s.application_url);
+
+  return `
+    <article class="card">
+      ${imageMarkup(s)}
+
+      <div class="card-body">
+
+        <div class="badges">
+          <span class="badge ${verified ? "verified" : partial ? "partial" : "unverified"}">
+            ${verified ? "✓ Verified" : partial ? "⚠ Partially Verified" : "ⓘ Unverified"}
+          </span>
+          <span class="badge funded">
+            ${funded ? "Fully Funded" : escapeHTML(pretty(s.funding_type || "Funding details pending"))}
+          </span>
+        </div>
+
+        <h2>${escapeHTML(s.title || "Untitled scholarship")}</h2>
+
+        <div class="provider">
+          ${escapeHTML(s.provider_name || "Provider not specified")}
+        </div>
+
+        <div class="meta">
+          <div>🎓 ${escapeHTML(listText(s.education_levels) || "Level not specified")}</div>
+          <div>📍 ${escapeHTML(s.destination_country || "Destination not specified")}</div>
+          <div>💰 ${escapeHTML(s.funding_details || s.funding_type || "Funding details pending")}</div>
+          <div>📅 Deadline: <strong>${escapeHTML(s.application_deadline || "Not specified")}</strong></div>
+        </div>
+
+        <div class="card-actions">
+          <button class="action"
+            data-details="${escapeHTML(s.id)}">
+            View Details
+          </button>
+
+          <a class="action apply ${application ? "" : "disabled"}"
+            href="${application || "#"}"
+            ${application ? 'target="_blank" rel="noopener noreferrer"' : ""}>
+            Apply Now ↗
+          </a>
+
+          <a class="action whatsapp ${wa ? "" : "disabled"}"
+            href="${wa || "#"}"
+            ${wa ? 'target="_blank" rel="noopener noreferrer"' : ""}
+            ${!wa ? 'aria-disabled="true" title="WhatsApp number not configured yet"' : ""}>
+            ☎ Contact Us on WhatsApp for Application Help
+          </a>
+        </div>
+
+      </div>
+    </article>
+  `;
+}
+
+function matchesTab(s){
+
+  if(activeTab === "all") return true;
+
+  if(activeTab === "Undergraduate"){
+    return (s.education_levels || []).some(x=>/undergraduate/i.test(x));
+  }
+
+  if(activeTab === "Postgraduate"){
+    return (s.education_levels || []).some(x=>/postgraduate|master|phd|doctoral/i.test(x));
+  }
+
+  if(activeTab === "Fully Funded"){
+    return /full/i.test(s.funding_type || "");
+  }
+
+  if(activeTab === "Partial"){
+    return /partial/i.test(s.funding_type || "");
+  }
+
+  if(activeTab === "Zimbabwe"){
+    return (s.eligible_nationalities || [])
+      .some(x=>/zimbabwe/i.test(x));
+  }
+
+  return true;
+}
+
+function renderScholarships(){
+
+  const search = $("search").value.trim().toLowerCase();
+  const level = $("levelFilter").value;
+  const field = $("fieldFilter").value;
+  const country = $("countryFilter").value;
+  const funding = $("fundingFilter").value;
+  const verification = $("verificationFilter").value;
+
+  let filtered = scholarships.filter(s=>{
+
+    const searchable = [
+      s.title,s.provider_name,s.description,s.eligibility,
+      s.destination_country,s.funding_type,
+      ...(s.education_levels || []),
+      ...(s.field_of_study || []),
+      ...(s.eligible_nationalities || [])
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(search) &&
+      (!level || (s.education_levels || []).includes(level)) &&
+      (!field || (s.field_of_study || []).includes(field)) &&
+      (!country || s.destination_country === country) &&
+      (!funding || s.funding_type === funding) &&
+      (!verification || s.eligibility_verification === verification) &&
+      matchesTab(s);
+  });
+
+  if($("sortFilter").value === "deadline"){
+    filtered.sort((a,b)=>
+      (a.application_deadline || "9999-12-31")
+        .localeCompare(b.application_deadline || "9999-12-31"));
+  }
+
+  $("resultCount").textContent =
+    filtered.length + " scholarship(s) found";
+
+  const grid = $("scholarshipGrid");
+
+  if(!filtered.length){
+    grid.innerHTML =
+      '<div class="empty">No scholarships match your search. Try changing your filters.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(cardMarkup).join("");
+
+  grid.querySelectorAll("[data-details]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const scholarship = scholarships.find(
+        s=>String(s.id) === button.dataset.details
+      );
+      if(scholarship) openDetails(scholarship);
+    });
+  });
+}
+
+function detailSection(title,value,open=false){
+
+  const content = Array.isArray(value)
+    ? value.join("\n")
+    : String(value || "Information not provided.");
+
+  return `
+    <details class="detail-section" ${open ? "open" : ""}>
+      <summary>${escapeHTML(title)}</summary>
+      <div class="section-text">${escapeHTML(content)}</div>
+    </details>
+  `;
+}
+
+function openDetails(s){
+
+  const application = safeUrl(s.application_url);
+  const source = safeUrl(s.source_url);
+  const wa = whatsappLink(s);
+
+  const image = safeUrl(s.image_url) || safeUrl(defaultImageUrl);
+
+  $("detailContent").innerHTML = `
+
+    ${image
+      ? `<img class="detail-image" src="${escapeHTML(image)}" alt="${escapeHTML(s.title)}">`
+      : '<div class="card-image-placeholder">🎓</div>'}
+
+    <div class="detail-content">
+
+      <div class="badges">
+        <span class="badge ${s.eligibility_verification === "verified" ? "verified" : s.eligibility_verification === "partially_verified" ? "partial" : "unverified"}">
+          ${escapeHTML(pretty(s.eligibility_verification || "unverified"))}
+        </span>
+        <span class="badge funded">
+          ${escapeHTML(pretty(s.funding_type || "Funding not specified"))}
+        </span>
+      </div>
+
+      <h1 class="detail-title">${escapeHTML(s.title || "Scholarship")}</h1>
+      <div class="detail-provider">${escapeHTML(s.provider_name || "Provider not specified")}</div>
+
+      <div class="detail-stats">
+        <div class="stat"><small>Education</small><strong>${escapeHTML(listText(s.education_levels) || "Not specified")}</strong></div>
+        <div class="stat"><small>Destination</small><strong>${escapeHTML(s.destination_country || "Not specified")}</strong></div>
+        <div class="stat"><small>Funding</small><strong>${escapeHTML(pretty(s.funding_type || "Not specified"))}</strong></div>
+        <div class="stat"><small>Deadline</small><strong>${escapeHTML(s.application_deadline || "Not specified")}</strong></div>
+      </div>
+
+      <a class="official-link ${application ? "" : "disabled"}"
+        ${application ? `href="${escapeHTML(application)}" target="_blank" rel="noopener noreferrer"` : ""}>
+        <strong>↗ Official Application Link</strong>
+        ${escapeHTML(application || "Official application link not available")}
+      </a>
+
+      ${detailSection("Full Description",s.description,true)}
+      ${detailSection("Eligibility Requirements",s.eligibility)}
+      ${detailSection("Eligible Nationalities",s.eligible_nationalities)}
+      ${detailSection("Education Levels",s.education_levels)}
+      ${detailSection("Fields of Study",s.field_of_study)}
+      ${detailSection("Destination Country",s.destination_country)}
+      ${detailSection("Funding Details",s.funding_details)}
+      ${detailSection("Application Deadline",s.application_deadline)}
+      ${detailSection("Verification Status",pretty(s.eligibility_verification || "unverified"))}
+      ${detailSection("Verification Notes",s.verification_notes)}
+      ${detailSection("Official Source",source || "Source link not available")}
+
+    </div>
+
+    <div class="detail-bottom">
+      <a class="action whatsapp ${wa ? "" : "disabled"}"
+        href="${wa || "#"}"
+        ${wa ? 'target="_blank" rel="noopener noreferrer"' : ""}>
+        ☎ Contact Us on WhatsApp for Application Help
+      </a>
+
+      <a class="action apply ${application ? "" : "disabled"}"
+        href="${application || "#"}"
+        ${application ? 'target="_blank" rel="noopener noreferrer"' : ""}>
+        Apply Now ↗
+      </a>
+    </div>
+  `;
+
+  $("detailOverlay").style.display = "block";
+  document.body.style.overflow = "hidden";
+}
+
+function closeDetails(){
+  $("detailOverlay").style.display = "none";
+  document.body.style.overflow = "";
+}
+
+$("closeDetail").addEventListener("click",closeDetails);
+
+$("detailOverlay").addEventListener("click",event=>{
+  if(event.target === $("detailOverlay")) closeDetails();
+});
+
+$("search").addEventListener("input",renderScholarships);
+
+[
+ "levelFilter","fieldFilter","countryFilter",
+ "fundingFilter","verificationFilter","sortFilter"
+].forEach(id=>{
+  $(id).addEventListener("change",renderScholarships);
+});
+
+$("tabs").querySelectorAll(".tab").forEach(button=>{
+  button.addEventListener("click",()=>{
+    activeTab = button.dataset.tab;
+
+    $("tabs").querySelectorAll(".tab")
+      .forEach(tab=>tab.classList.remove("active"));
+
+    button.classList.add("active");
+    renderScholarships();
+  });
+});
+
+async function startScholarships(){
+  await loadScholarshipSettings();
+  await loadScholarships();
+}
+
+startScholarships();
+</script>
+
+</body>
+</html>
