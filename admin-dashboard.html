@@ -3559,8 +3559,19 @@ async function loadTutorReviewsAdmin(){
       ?new Date(review.created_at).toLocaleString()
       :"Date unavailable");
 
-    item.append(stars,comment,date);
-    card.appendChild(item);
+        const deleteButton=document.createElement("button");
+
+     deleteButton.textContent="🗑 Delete Review";
+
+     deleteButton.style.cssText=
+      "margin-top:10px;padding:9px 14px;background:#b42323;color:white;border:none;border-radius:7px;cursor:pointer;font-weight:bold";
+
+     deleteButton.onclick=()=>{
+      deleteTutorReview(review.request_id);
+     };
+
+     item.append(stars,comment,date,deleteButton);
+     card.appendChild(item);
    });
 
    list.appendChild(card);
