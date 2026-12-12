@@ -108,6 +108,44 @@ button:disabled{opacity:.5}
   CREATE ACCOUNT
  </button>
 
+ <p class="small" style="text-align:center;margin-top:18px">
+  Already have a Study Hub Zim account?
+ </p>
+
+ <button id="showSignInButton" type="button">
+  SIGN IN INSTEAD
+ </button>
+
+</section>
+
+<section class="panel hidden" id="existingLoginPanel">
+
+ <h2>Sign In to Study Hub Zim</h2>
+ <p class="small">
+  Use your existing student account to continue with tutor registration.
+ </p>
+
+ <label>Email Address</label>
+ <input id="existingEmail" type="email" autocomplete="email">
+
+ <label>Password</label>
+ <input id="existingPassword" type="password"
+  autocomplete="current-password">
+
+ <div id="existingLoginMessage" class="message hidden"></div>
+
+ <button id="existingLoginButton" type="button">
+  SIGN IN AND CONTINUE
+ </button>
+
+ <p class="small" style="text-align:center;margin-top:18px">
+  Don't have an account yet?
+ </p>
+
+ <button id="backToCreateButton" type="button">
+  CREATE ACCOUNT INSTEAD
+ </button>
+
 </section>
 
 <section id="applicationPanel" class="hidden">
