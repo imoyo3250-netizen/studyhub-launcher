@@ -131,7 +131,6 @@ footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
  </div>
 
  <section id="browseSection">
-
   <div class="panel">
    <h2>Search for a Tutor</h2>
 
@@ -174,9 +173,7 @@ footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
  <section id="requestsSection" class="hidden">
   <div class="panel">
    <h2>My Tutor Requests</h2>
-   <p class="muted">
-    Follow the status of your tutoring applications.
-   </p>
+   <p class="muted">Follow the status of your tutoring applications.</p>
    <div id="requestResults"></div>
   </div>
  </section>
@@ -184,9 +181,7 @@ footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
  <section id="tutorsSection" class="hidden">
   <div class="panel">
    <h2>My Tutors</h2>
-   <p class="muted">
-    Tutors who have accepted your tutoring requests.
-   </p>
+   <p class="muted">Tutors who have accepted your tutoring requests.</p>
    <div id="myTutorResults"></div>
   </div>
  </section>
@@ -199,6 +194,7 @@ footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
     Text messages expire 48 hours after sending.
    </p>
    <div id="conversationList"></div>
+
    <div id="chatPanel" class="hidden">
     <hr>
     <h3 id="chatHeading">Conversation</h3>
@@ -316,7 +312,6 @@ async function signIn(){
  $("loginButton").textContent="SIGNING IN...";
 
  try{
-
   const {data,error}=await db.auth.signInWithPassword({
    email,password
   });
@@ -327,11 +322,8 @@ async function signIn(){
   await startApplication();
 
  }catch(error){
-
   showMessage("authMessage",error.message,"error");
-
  }finally{
-
   $("loginButton").disabled=false;
   $("loginButton").textContent="SIGN IN";
  }
@@ -430,11 +422,11 @@ async function loadTutors(){
  showMessage("browseMessage","Loading approved tutors...");
 
  try{
-
   const {data,error}=await db
    .from("tutor_profiles")
    .select(`
     id,
+    user_id,
     full_name,
     profile_picture,
     biography,
@@ -460,11 +452,9 @@ async function loadTutors(){
 
   tutors=data||[];
   renderTutors(tutors);
-
   $("browseMessage").classList.add("hidden");
 
  }catch(error){
-
   showMessage(
    "browseMessage",
    "Could not load tutors: "+error.message,
@@ -497,10 +487,9 @@ function renderTutors(list){
   const card=document.createElement("article");
   card.className="tutor-card";
 
-  const photo=tutor.profile_picture||"";
-
   card.innerHTML=`
-   <img src="${escapeHTML(photo)}" alt="Tutor photograph"
+   <img src="${escapeHTML(tutor.profile_picture||"")}"
+    alt="Tutor photograph"
     onerror="this.style.display='none'">
 
    <h3>${escapeHTML(tutor.full_name)}</h3>
@@ -604,8 +593,6 @@ async function showTutorProfile(id){
     <div>
      <h2>${escapeHTML(t.full_name)}</h2>
      <p class="muted">Approved Study Hub Zim Tutor</p>
-     <p class="star">★★★★★</p>
-     <p class="muted">Ratings will appear here when reviews are submitted.</p>
     </div>
    </div>
 
@@ -656,7 +643,6 @@ async function showTutorProfile(id){
     href="https://wa.me/${escapeHTML(String(t.whatsapp).replace(/[^0-9]/g,""))}">WHATSAPP TUTOR</a>`:""}
 
    <button id="requestTutorButton">REQUEST THIS TUTOR</button>
-
    <div id="profileMessage" class="status hidden"></div>
   </div>
 
@@ -693,6 +679,16 @@ async function sendTutorRequest(tutor){
   return;
  }
 
+ if(!tutor.user_id){
+  showMessage(
+   "profileMessage",
+   "The tutor account ID is missing. Please contact support.",
+   "error"
+  );
+  button.disabled=false;
+  return;
+ }
+
  const message=prompt(
   "Briefly tell the tutor what subject or assistance you need:"
  );
@@ -709,7 +705,6 @@ async function sendTutorRequest(tutor){
  }
 
  try{
-
   const {error}=await db
    .from("studyhub_tutor_requests")
    .insert({
@@ -731,11 +726,8 @@ async function sendTutorRequest(tutor){
   await loadRequests();
 
  }catch(error){
-
   showMessage("profileMessage",error.message,"error");
-
  }finally{
-
   button.disabled=false;
  }
 }
@@ -750,7 +742,6 @@ async function loadRequests(){
  container.innerHTML="Loading your requests...";
 
  try{
-
   const {data,error}=await db
    .from("studyhub_tutor_requests")
    .select(`
@@ -793,7 +784,6 @@ async function loadRequests(){
   });
 
  }catch(error){
-
   container.textContent="Could not load requests: "+error.message;
  }
 }
@@ -808,7 +798,6 @@ async function loadMyTutors(){
  container.innerHTML="Loading your tutors...";
 
  try{
-
   const {data,error}=await db
    .from("studyhub_tutor_requests")
    .select(`
@@ -857,7 +846,6 @@ async function loadMyTutors(){
   });
 
  }catch(error){
-
   container.textContent="Could not load tutors: "+error.message;
  }
 }
@@ -931,7 +919,6 @@ async function submitReview(request,tutor){
  }
 
  try{
-
   const {error}=await db
    .from("studyhub_tutor_reviews")
    .upsert({
@@ -948,7 +935,6 @@ async function submitReview(request,tutor){
   alert("Your review has been saved.");
 
  }catch(error){
-
   alert("Review could not be saved: "+error.message);
  }
 }
@@ -1061,7 +1047,6 @@ $("sendMessageButton").onclick=async()=>{
  $("sendMessageButton").disabled=true;
 
  try{
-
   const {error}=await db
    .from("studyhub_tutor_messages")
    .insert({
@@ -1078,11 +1063,8 @@ $("sendMessageButton").onclick=async()=>{
   await loadMessages();
 
  }catch(error){
-
   showMessage("chatStatus",error.message,"error");
-
  }finally{
-
   $("sendMessageButton").disabled=false;
  }
 };
