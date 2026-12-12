@@ -6332,6 +6332,8 @@ async function openScholarshipManagement(){
   }
 }
 
+// CODE 14: SCHOLARSHIP EDIT AND DELETE MANAGEMENT
+
 function renderScholarshipManagement(){
 
   const list = $("scholarshipManageList");
@@ -6367,7 +6369,8 @@ function renderScholarshipManagement(){
 
     const title = document.createElement("h3");
     title.textContent = s.title || "Untitled scholarship";
-    title.style.cssText = "margin:0 0 8px;color:#fff;font-size:15px";
+    title.style.cssText =
+      "margin:0 0 8px;color:#fff;font-size:15px";
 
     const details = document.createElement("p");
     details.style.cssText =
@@ -6379,10 +6382,161 @@ function renderScholarshipManagement(){
       " | Country: " + (s.destination_country || "-") +
       " | Deadline: " + (s.application_deadline || "-");
 
-    card.append(title,details);
+    const actions = document.createElement("div");
+
+    actions.style.cssText =
+      "display:flex;gap:8px;flex-wrap:wrap;margin-top:12px";
+
+    const edit = document.createElement("button");
+
+    edit.textContent = "✏ Edit";
+    edit.className = "user-table-action";
+
+    edit.onclick = () => editScholarship(s);
+
+    const remove = document.createElement("button");
+
+    remove.textContent = "🗑 Delete";
+    remove.className = "user-table-action danger";
+
+    remove.onclick = () => deleteScholarship(s);
+
+    actions.append(edit,remove);
+    card.append(title,details,actions);
+
     list.appendChild(card);
 
   });
+}
+
+
+// EDIT SCHOLARSHIP
+
+async function editScholarship(s){
+
+  const title = prompt("Scholarship title:",s.title || "");
+  if(title === null) return;
+
+  const provider = prompt("Provider name:",s.provider_name || "");
+  if(provider === null) return;
+
+  const description = prompt("Description:",s.description || "");
+  if(description === null) return;
+
+  const eligibility = prompt("Eligibility:",s.eligibility || "");
+  if(eligibility === null) return;
+
+  const deadline = prompt(
+    "Application deadline (YYYY-MM-DD):",
+    s.application_deadline || ""
+  );
+  if(deadline === null) return;
+
+  const applicationUrl = prompt(
+    "Official application URL:",
+    s.application_url || ""
+  );
+  if(applicationUrl === null) return;
+
+  const status = prompt(
+    "Status: pending, approved, rejected or expired",
+    s.status || "pending"
+  );
+  if(status === null) return;
+
+  const allowedStatuses = [
+    "pending","approved","rejected","expired"
+  ];
+
+  if(!allowedStatuses.includes(status.trim().toLowerCase())){
+    alert("Invalid status. No changes were saved.");
+    return;
+  }
+
+  if(deadline.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(deadline.trim())){
+    alert("Enter the deadline in YYYY-MM-DD format.");
+    return;
+  }
+
+  const statusBox = $("scholarshipManageStatus");
+
+  statusBox.className = "status";
+  statusBox.textContent = "Saving scholarship changes...";
+
+  try{
+
+    const {error} = await db
+      .from("studyhub_scholarships")
+      .update({
+        title:title.trim(),
+        provider_name:provider.trim(),
+        description:description.trim(),
+        eligibility:eligibility.trim(),
+        application_deadline:deadline.trim() || null,
+        application_url:applicationUrl.trim() || null,
+        status:status.trim().toLowerCase(),
+        updated_at:new Date().toISOString()
+      })
+      .eq("id",s.id);
+
+    if(error) throw error;
+
+    statusBox.className = "status ok";
+    statusBox.textContent = "Scholarship updated successfully.";
+
+    await openScholarshipManagement();
+
+  }catch(error){
+
+    console.error("Scholarship edit error:",error);
+
+    statusBox.className = "status error";
+    statusBox.textContent =
+      "Could not update scholarship: " + error.message;
+  }
+}
+
+
+// DELETE SCHOLARSHIP
+
+async function deleteScholarship(s){
+
+  const confirmed = confirm(
+    "PERMANENT SCHOLARSHIP DELETION\n\n" +
+    "Are you sure you want to delete:\n\n" +
+    (s.title || "Untitled scholarship") +
+    "\n\nThis action cannot be undone."
+  );
+
+  if(!confirmed) return;
+
+  const statusBox = $("scholarshipManageStatus");
+
+  statusBox.className = "status";
+  statusBox.textContent = "Deleting scholarship...";
+
+  try{
+
+    const {error} = await db
+      .from("studyhub_scholarships")
+      .delete()
+      .eq("id",s.id);
+
+    if(error) throw error;
+
+    statusBox.className = "status ok";
+    statusBox.textContent = "Scholarship deleted successfully.";
+
+    await openScholarshipManagement();
+
+  }catch(error){
+
+    console.error("Scholarship deletion error:",error);
+
+    statusBox.className = "status error";
+    statusBox.textContent =
+      "Could not delete scholarship: " + error.message;
+  }
 }
 init();
 </script>
