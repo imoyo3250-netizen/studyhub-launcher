@@ -5,61 +5,183 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#02040a">
-<title>Tutor Dashboard - Study Hub Zim</title>
+<title>Tutor Management | Study Hub Zim</title>
 
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:radial-gradient(ellipse at top,#071727,#02060c 55%,#000);
- color:white;font-family:Arial,sans-serif;min-height:100vh
+ margin:0;
+ background:radial-gradient(ellipse at top,#071727,#02060c 55%,#000);
+ color:#fff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
 }
+
 header{
- padding:22px 15px;text-align:center;
- background:#071321;border-bottom:1px solid #176b91
+ padding:24px 15px;
+ text-align:center;
+ background:#071321;
+ border-bottom:1px solid #087fff;
+ box-shadow:0 4px 22px #007bff20;
 }
-header h1{color:#12d9ed;margin:0 0 7px}
-main{max-width:1000px;margin:auto;padding:16px}
+
+header h1{
+ color:#12d9ed;
+ margin:0 0 7px;
+ letter-spacing:2px;
+}
+
+main{
+ max-width:1000px;
+ margin:auto;
+ padding:16px;
+}
+
 .panel{
- background:#0b1d31;border:1px solid #164c70;
- border-radius:13px;padding:18px;margin:14px 0
+ background:linear-gradient(145deg,#0b1d31,#071323);
+ border:1px solid #164c70;
+ border-radius:13px;
+ padding:18px;
+ margin:14px 0;
+ box-shadow:0 5px 20px #0005;
 }
+
 h2,h3{color:#12d9ed}
-input{
- width:100%;padding:13px;margin:8px 0 14px;
- border:1px solid #31516c;border-radius:8px;
- background:#061323;color:white;font:inherit
+
+input,textarea{
+ width:100%;
+ padding:13px;
+ margin:8px 0 14px;
+ border:1px solid #31516c;
+ border-radius:8px;
+ background:#061323;
+ color:white;
+ font:inherit;
 }
-label{font-size:13px;font-weight:bold}
+
+input:focus,textarea:focus{
+ outline:none;
+ border-color:#12d9ed;
+ box-shadow:0 0 8px #12d9ed40;
+}
+
+textarea{resize:vertical}
+
+input[type="checkbox"]{
+ width:auto;
+ margin-right:8px;
+ accent-color:#12d9ed;
+}
+
+label{
+ font-size:13px;
+ font-weight:bold;
+ color:#d8eaff;
+}
+
 button,.button{
- display:inline-block;padding:11px 15px;margin:5px 3px;
- border:1px solid #087fff;border-radius:8px;
- background:#073d82;color:white;font-weight:bold;
- cursor:pointer;text-decoration:none
+ display:inline-block;
+ padding:11px 15px;
+ margin:5px 3px;
+ border:1px solid #087fff;
+ border-radius:8px;
+ background:#073d82;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+ text-decoration:none;
 }
-button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#092d40;border-color:#287e9e;color:#00d9ed}
-.danger{background:#481c24;border-color:#a43b4b}
+
+button:hover{
+ background:#0754a8;
+ box-shadow:0 0 12px #087fff55;
+}
+
+button:disabled{
+ opacity:.5;
+ cursor:not-allowed;
+}
+
+.secondary{
+ background:#092d40;
+ border-color:#287e9e;
+ color:#00d9ed;
+}
+
+.danger{
+ background:#481c24;
+ border-color:#a43b4b;
+}
+
 .status{
- padding:12px;border-radius:8px;background:#102b40;
- margin:10px 0;overflow-wrap:anywhere;line-height:1.5
+ padding:12px;
+ border-radius:8px;
+ background:#102b40;
+ margin:10px 0;
+ overflow-wrap:anywhere;
+ line-height:1.5;
 }
-.error{background:#481c24;color:#ffd0d0}
-.success{background:#10402e;color:#b7ffdb}
+
+.error{
+ background:#481c24;
+ color:#ffd0d0;
+}
+
+.success{
+ background:#10402e;
+ color:#b7ffdb;
+}
+
 .hidden{display:none!important}
-.muted{color:#9fb6c9;font-size:13px;line-height:1.6}
+
+.muted{
+ color:#9fb6c9;
+ font-size:13px;
+ line-height:1.6;
+}
+
 .request{
- background:#10263b;border:1px solid #24516d;
- border-radius:10px;padding:15px;margin:12px 0
+ background:#10263b;
+ border:1px solid #24516d;
+ border-radius:10px;
+ padding:15px;
+ margin:12px 0;
 }
+
 .badge{
- display:inline-block;padding:5px 9px;border-radius:15px;
- background:#173b56;color:#8eeaff;font-size:12px;font-weight:bold
+ display:inline-block;
+ padding:5px 9px;
+ border-radius:15px;
+ background:#173b56;
+ color:#8eeaff;
+ font-size:12px;
+ font-weight:bold;
 }
-footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
+
+.section-title{
+ border-bottom:1px solid #164c70;
+ padding-bottom:10px;
+ margin-bottom:15px;
+}
+
+footer{
+ text-align:center;
+ color:#8298ad;
+ padding:20px;
+ font-size:12px;
+}
+
+@media(max-width:600px){
+ main{padding:10px}
+ .panel{padding:14px}
+ button{max-width:100%}
+}
 </style>
 </head>
 
 <body>
+
 <header>
  <h1>STUDY HUB ZIM</h1>
  <p class="muted">Tutor Management Centre</p>
@@ -67,8 +189,10 @@ footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
 
 <main>
 
+<!-- SIGN IN -->
+
 <section class="panel" id="loginPanel">
- <h2>Tutor Sign In</h2>
+ <h2>TUTOR SIGN IN</h2>
  <p class="muted">Sign in using your existing tutor account.</p>
 
  <label>Email address</label>
@@ -81,32 +205,109 @@ footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
  <div id="loginMessage" class="status hidden"></div>
 </section>
 
+<!-- DASHBOARD -->
+
 <section id="dashboard" class="hidden">
 
  <div class="panel">
   <h2 id="welcome">Welcome, Tutor</h2>
   <p id="profileStatus" class="muted"></p>
-  <button class="secondary" id="refreshButton">REFRESH REQUESTS</button>
+
+  <button class="secondary" id="refreshButton">REFRESH DASHBOARD</button>
   <button class="danger" id="logoutButton">SIGN OUT</button>
  </div>
 
+ <!-- PROFILE EDITOR -->
+
  <div class="panel">
-  <h2>Incoming Student Requests</h2>
+  <h2 class="section-title">MY TUTOR PROFILE</h2>
+
+  <p class="muted">
+   Keep your teaching information up to date.
+   Your public tutor profile uses these details.
+  </p>
+
+  <label>Full name</label>
+  <input id="editFullName">
+
+  <label>Phone number</label>
+  <input id="editPhone" type="tel">
+
+  <label>WhatsApp number</label>
+  <input id="editWhatsapp" type="tel">
+
+  <label>Qualifications</label>
+  <input id="editQualifications">
+
+  <label>Teaching experience</label>
+  <textarea id="editExperience" rows="3"></textarea>
+
+  <label>Subjects (separate with commas)</label>
+  <input id="editSubjects">
+
+  <label>Education category</label>
+  <input id="editEducation">
+
+  <label>Teaching mode</label>
+  <input id="editMode" placeholder="Online, in-person or both">
+
+  <label>Teaching location / town</label>
+  <input id="editLocation">
+
+  <label>Google Maps location link</label>
+  <input id="editMaps" type="url">
+
+  <label>Hourly rate (USD)</label>
+  <input id="editHourly" type="number" min="0" step="0.01">
+
+  <label>Monthly rate (USD)</label>
+  <input id="editMonthly" type="number" min="0" step="0.01">
+
+  <label>Biography</label>
+  <textarea id="editBiography" rows="4"></textarea>
+
+  <label>
+   <input id="editAvailable" type="checkbox">
+   I am currently available for students
+  </label>
+
+  <br>
+
+  <button id="saveTutorProfile">SAVE PROFILE</button>
+
+  <div id="profileSaveMessage" class="status hidden"></div>
+ </div>
+
+ <!-- INCOMING REQUESTS -->
+
+ <div class="panel">
+  <h2 class="section-title">INCOMING STUDENT REQUESTS</h2>
+
   <p class="muted">
    Review requests from students interested in your tutoring services.
   </p>
+
   <div id="requestList">Loading requests...</div>
  </div>
 
+ <!-- STUDENTS -->
+
  <div class="panel">
-  <h2>My Students</h2>
-  <p class="muted">Students whose tutoring requests you have accepted.</p>
+  <h2 class="section-title">MY STUDENTS</h2>
+
+  <p class="muted">
+   Students whose tutoring requests you have accepted.
+  </p>
+
   <div id="studentList">Loading students...</div>
  </div>
 
 </section>
 
-<footer>STUDY HUB ZIM · Learning today. Leading tomorrow.</footer>
+<footer>
+ STUDY HUB ZIM · Learning today. Leading tomorrow.
+</footer>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -217,7 +418,7 @@ async function startDashboard(){
 
  const {data:tutor,error:tutorError}=await db
   .from("tutor_profiles")
-  .select("id,full_name,verification_status,is_available")
+  .select("id,user_id,full_name,verification_status,is_available,phone,whatsapp,qualifications,teaching_experience,subjects,education_category,teaching_mode,teaching_location,google_maps_url,hourly_rate,monthly_rate,biography")
   .eq("user_id",currentUser.id)
   .maybeSingle();
 
@@ -233,22 +434,164 @@ async function startDashboard(){
  $("loginPanel").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
 
- $("welcome").textContent="Welcome, "+(tutor.full_name||profile.username||"Tutor");
+ $("welcome").textContent=
+  "Welcome, "+(tutor.full_name||profile.username||"Tutor");
 
- $("profileStatus").textContent=
-  "Application: "+String(tutor.verification_status).toUpperCase()+
-  " · Availability: "+(tutor.is_available?"Available":"Unavailable");
+ updateProfileStatus();
 
  if(tutor.verification_status!=="approved"){
   $("requestList").innerHTML=
    '<p class="muted">Your application must be approved before students can send you requests.</p>';
+
   $("studentList").innerHTML=
    '<p class="muted">Your accepted students will appear here after approval.</p>';
+
+  $("saveTutorProfile").disabled=true;
+
+  showMessage(
+   "profileSaveMessage",
+   "Profile editing is available after administrator approval.",
+   "error"
+  );
+
   return;
  }
 
+ $("saveTutorProfile").disabled=false;
+
+ loadTutorEditor();
+
  await loadRequests();
  await loadStudents();
+}
+
+function updateProfileStatus(){
+ $("profileStatus").textContent=
+  "Application: "+String(tutorProfile.verification_status).toUpperCase()+
+  " · Availability: "+
+  (tutorProfile.is_available?"Available":"Unavailable");
+}
+
+/* LOAD PROFILE INTO FORM */
+
+function loadTutorEditor(){
+
+ const p=tutorProfile;
+
+ $("editFullName").value=p.full_name||"";
+ $("editPhone").value=p.phone||"";
+ $("editWhatsapp").value=p.whatsapp||"";
+ $("editQualifications").value=p.qualifications||"";
+ $("editExperience").value=p.teaching_experience||"";
+ $("editSubjects").value=
+  Array.isArray(p.subjects)?p.subjects.join(", "):"";
+ $("editEducation").value=p.education_category||"";
+ $("editMode").value=p.teaching_mode||"";
+ $("editLocation").value=p.teaching_location||"";
+ $("editMaps").value=p.google_maps_url||"";
+ $("editHourly").value=p.hourly_rate??"";
+ $("editMonthly").value=p.monthly_rate??"";
+ $("editBiography").value=p.biography||"";
+ $("editAvailable").checked=!!p.is_available;
+}
+
+/* SAVE PROFILE */
+
+async function saveTutorProfile(){
+
+ if(!tutorProfile||tutorProfile.verification_status!=="approved"){
+  showMessage(
+   "profileSaveMessage",
+   "Only approved tutors can edit their profiles.",
+   "error"
+  );
+  return;
+ }
+
+ const button=$("saveTutorProfile");
+ button.disabled=true;
+
+ try{
+
+  const hourly=$("editHourly").value.trim();
+  const monthly=$("editMonthly").value.trim();
+
+  const updates={
+   full_name:$("editFullName").value.trim(),
+   phone:$("editPhone").value.trim(),
+   whatsapp:$("editWhatsapp").value.trim(),
+   qualifications:$("editQualifications").value.trim(),
+   teaching_experience:$("editExperience").value.trim(),
+   subjects:$("editSubjects").value.split(",").map(s=>s.trim()).filter(Boolean),
+   education_category:$("editEducation").value.trim(),
+   teaching_mode:$("editMode").value.trim(),
+   teaching_location:$("editLocation").value.trim(),
+   google_maps_url:$("editMaps").value.trim(),
+   hourly_rate:hourly===""?null:Number(hourly),
+   monthly_rate:monthly===""?null:Number(monthly),
+   biography:$("editBiography").value.trim(),
+   is_available:$("editAvailable").checked
+  };
+
+  if(!updates.full_name){
+   throw new Error("Please enter your full name.");
+  }
+
+  if(
+   (hourly!==""&&(!Number.isFinite(updates.hourly_rate)||updates.hourly_rate<0))||
+   (monthly!==""&&(!Number.isFinite(updates.monthly_rate)||updates.monthly_rate<0))
+  ){
+   throw new Error("Please enter valid non-negative rates.");
+  }
+
+  if(updates.google_maps_url){
+   let mapUrl;
+   try{
+    mapUrl=new URL(updates.google_maps_url);
+   }catch{
+    throw new Error("Please enter a valid Google Maps URL.");
+   }
+
+   if(!["https:","http:"].includes(mapUrl.protocol)){
+    throw new Error("The Google Maps link must be an HTTP or HTTPS link.");
+   }
+  }
+
+  const {data,error}=await db
+   .from("tutor_profiles")
+   .update(updates)
+   .eq("id",tutorProfile.id)
+   .eq("user_id",currentUser.id)
+   .select("id")
+   .maybeSingle();
+
+  if(error)throw error;
+
+  if(!data){
+   throw new Error("Profile was not updated. Check your permissions.");
+  }
+
+  tutorProfile={...tutorProfile,...updates};
+
+  $("welcome").textContent="Welcome, "+tutorProfile.full_name;
+
+  updateProfileStatus();
+
+  showMessage(
+   "profileSaveMessage",
+   "Your tutor profile was saved successfully.",
+   "success"
+  );
+
+ }catch(error){
+  showMessage(
+   "profileSaveMessage",
+   "Could not save profile: "+error.message,
+   "error"
+  );
+ }finally{
+  button.disabled=false;
+ }
 }
 
 /* LOAD INCOMING REQUESTS */
@@ -259,6 +602,7 @@ async function loadRequests(){
  container.textContent="Loading incoming requests...";
 
  try{
+
   const {data,error}=await db
    .from("studyhub_tutor_requests")
    .select("id,student_id,request_message,status,created_at")
@@ -270,7 +614,8 @@ async function loadRequests(){
   const pending=(data||[]).filter(r=>r.status==="pending");
 
   if(!pending.length){
-   container.innerHTML='<p class="muted">You have no pending student requests.</p>';
+   container.innerHTML=
+    '<p class="muted">You have no pending student requests.</p>';
    return;
   }
 
@@ -301,6 +646,7 @@ async function loadRequests(){
     decline.disabled=true;
 
     try{
+
      const {error}=await db.rpc(
       "update_tutor_request_status",
       {
@@ -357,6 +703,7 @@ async function loadStudents(){
  container.textContent="Loading students...";
 
  try{
+
   const {data,error}=await db
    .from("studyhub_tutor_requests")
    .select("id,student_id,request_message,created_at")
@@ -367,13 +714,15 @@ async function loadStudents(){
   if(error)throw error;
 
   if(!data||!data.length){
-   container.innerHTML='<p class="muted">You do not have accepted students yet.</p>';
+   container.innerHTML=
+    '<p class="muted">You do not have accepted students yet.</p>';
    return;
   }
 
   container.innerHTML="";
 
   data.forEach(request=>{
+
    const item=document.createElement("div");
    item.className="request";
 
@@ -396,9 +745,33 @@ async function loadStudents(){
 
 $("loginButton").onclick=signIn;
 
+$("saveTutorProfile").onclick=saveTutorProfile;
+
 $("refreshButton").onclick=async()=>{
- await loadRequests();
- await loadStudents();
+ try{
+  const {data,error}=await db
+   .from("tutor_profiles")
+   .select("id,user_id,full_name,verification_status,is_available,phone,whatsapp,qualifications,teaching_experience,subjects,education_category,teaching_mode,teaching_location,google_maps_url,hourly_rate,monthly_rate,biography")
+   .eq("user_id",currentUser.id)
+   .maybeSingle();
+
+  if(error)throw error;
+  if(!data)throw new Error("Tutor profile not found.");
+
+  tutorProfile=data;
+
+  $("welcome").textContent="Welcome, "+(data.full_name||"Tutor");
+  updateProfileStatus();
+
+  if(data.verification_status==="approved"){
+   loadTutorEditor();
+   await loadRequests();
+   await loadStudents();
+  }
+
+ }catch(error){
+  alert("Could not refresh dashboard: "+error.message);
+ }
 };
 
 $("logoutButton").onclick=async()=>{
@@ -417,10 +790,12 @@ $("logoutButton").onclick=async()=>{
    currentUser=data.session.user;
    await startDashboard();
   }
+
  }catch(error){
   showMessage("loginMessage",error.message,"error");
  }
 })();
 </script>
+
 </body>
 </html>
