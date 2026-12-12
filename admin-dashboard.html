@@ -5669,12 +5669,18 @@ async function loadRegisteredTutors(){
 
   const userIds=data.map(t=>t.user_id).filter(Boolean);
 
-  const {data:profiles,error:profileError}=await db
-   .from("profiles")
-   .select("id,account_status")
-   .in("id",userIds);
+    // Load account statuses through the protected admin RPC.
+  const {data:profiles,error:profileError}=await db.rpc(
+   "get_studyhub_users"
+  );
 
   if(profileError)throw profileError;
+
+  const profileMap={};
+
+  (profiles||[]).forEach(p=>{
+   profileMap[p.user_id||p.id]=p;
+  });
 
   const profileMap={};
 
@@ -5946,7 +5952,6 @@ async function changeTutorSuspension(tutor,suspend){
 
   const newStatus=suspend?"suspended":"active";
 
-  // Update account status through the protected RPC.
   const {error:statusError}=await db.rpc(
    "set_studyhub_account_status",
    {
@@ -5957,39 +5962,29 @@ async function changeTutorSuspension(tutor,suspend){
 
   if(statusError)throw statusError;
 
-  // Update tutor availability.
+  // Account status has now been changed successfully.
+  // Update tutor availability separately.
   const {error:tutorError}=await db
    .from("tutor_profiles")
    .update({is_available:!suspend})
    .eq("id",tutor.id);
 
+  await loadRegisteredTutors();
+
   if(tutorError){
-
-   // Restore the previous account status if availability fails.
-   const previousStatus=
-    String(tutor.account_status||"active").toLowerCase();
-
-   const {error:rollbackError}=await db.rpc(
-    "set_studyhub_account_status",
-    {
-     p_target_user_id:tutor.user_id,
-     p_new_status:previousStatus
-    }
-   );
-
-   if(rollbackError){
-    console.error("Account-status rollback failed:",rollbackError);
-   }
-
-   throw tutorError;
+   console.error("Tutor availability update error:",tutorError);
+   status.className="status error";
+   status.textContent=
+    "Account "+newStatus+
+    ", but tutor availability could not be updated: "+
+    tutorError.message;
+   return;
   }
 
   status.className="status ok";
   status.textContent=
    tutor.full_name+" was successfully "+
    (suspend?"suspended":"reactivated")+".";
-
-  await loadRegisteredTutors();
 
  }catch(error){
 
@@ -5999,7 +5994,6 @@ async function changeTutorSuspension(tutor,suspend){
    "Could not "+action+" tutor: "+error.message;
  }
 }
-
 init();
 </script>
 
