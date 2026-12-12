@@ -3246,6 +3246,19 @@ if(k==="scholarships" && action==="Run Scholarship Detection"){
   const panel=$(id);
   if(panel) panel.style.display="none";
  });
+ // CODE 15A: OPEN ADD SCHOLARSHIP FORM
+if(k==="scholarships" && action==="Add Scholarship"){
+
+  const existingPanel = $("scholarshipManagementPanel");
+
+  if(existingPanel){
+    existingPanel.style.display = "none";
+  }
+
+  openAddScholarshipForm();
+
+  return;
+}
  // CODE 12: OPEN SCHOLARSHIP MANAGEMENT
 if(k==="scholarships" && action==="Manage Scholarships"){
 
