@@ -6551,6 +6551,187 @@ async function deleteScholarship(s){
       "Could not delete scholarship: " + error.message;
   }
 }
+ // CODE 15B: ADD SCHOLARSHIP FORM
+
+function openAddScholarshipForm(){
+
+  let panel = $("addScholarshipPanel");
+
+  if(!panel){
+
+    panel = document.createElement("div");
+    panel.id = "addScholarshipPanel";
+
+    panel.style.cssText =
+      "margin-top:15px;padding:16px;border:1px solid #1685bd;border-radius:12px;background:#061523";
+
+    $("workspaceActions").after(panel);
+  }
+
+  panel.style.display = "block";
+
+  panel.innerHTML = `
+    <h2 style="color:#12d9ed">＋ Add Scholarship</h2>
+
+    <p style="color:#9bb0c5;font-size:12px">
+      Add a new educational opportunity. All new entries are saved as pending.
+    </p>
+
+    <form id="addScholarshipForm">
+
+      <label>Scholarship title *</label>
+      <input id="asTitle" required placeholder="Scholarship name">
+
+      <label>Provider / Organisation *</label>
+      <input id="asProvider" required placeholder="Organisation name">
+
+      <label>Description</label>
+      <textarea id="asDescription" rows="4"
+        placeholder="Describe the opportunity"></textarea>
+
+      <label>Eligibility requirements</label>
+      <textarea id="asEligibility" rows="3"
+        placeholder="Who can apply?"></textarea>
+
+      <label>Eligible nationalities</label>
+      <input id="asNationalities"
+        placeholder="Zimbabwean, Zambian, Malawian">
+
+      <label>Education levels</label>
+      <select id="asLevels" multiple size="7"
+        style="width:100%;padding:10px;background:#0a1a2b;color:white;border:1px solid #315675;border-radius:8px">
+        <option>Primary</option>
+        <option>O-Level</option>
+        <option>A-Level</option>
+        <option>Diploma & Certificate</option>
+        <option>Undergraduate</option>
+        <option>Postgraduate</option>
+        <option>Other Opportunities</option>
+      </select>
+      <small style="color:#9bb0c5">Hold Ctrl (or use multi-select on your phone) to select multiple levels.</small>
+
+      <label>Fields of study</label>
+      <select id="asFields" multiple size="8"
+        style="width:100%;padding:10px;background:#0a1a2b;color:white;border:1px solid #315675;border-radius:8px">
+        <option>Medicine & Health</option>
+        <option>Science & Technology</option>
+        <option>Engineering</option>
+        <option>Law & Governance</option>
+        <option>Business & Economics</option>
+        <option>Education & Teaching</option>
+        <option>Agriculture & Environment</option>
+        <option>Other Fields</option>
+      </select>
+
+      <label>Country where studies take place</label>
+      <input id="asDestination" placeholder="e.g. United Kingdom">
+
+      <label>Funding type</label>
+      <select id="asFunding">
+        <option value="">Select funding type</option>
+        <option>Full funding</option>
+        <option>Partial funding</option>
+        <option>Tuition support</option>
+        <option>Stipend</option>
+        <option>School fees assistance</option>
+        <option>Other</option>
+      </select>
+
+      <label>Funding details</label>
+      <textarea id="asFundingDetails" rows="3"
+        placeholder="What does the scholarship cover?"></textarea>
+
+      <label>Application deadline</label>
+      <input id="asDeadline" type="date">
+
+      <label>Official application link</label>
+      <input id="asApplication" type="url"
+        placeholder="https://...">
+
+      <label>Source / Official information link</label>
+      <input id="asSource" type="url"
+        placeholder="https://...">
+
+      <div id="addScholarshipStatus" class="status">
+        Complete the scholarship details.
+      </div>
+
+      <button type="submit" class="store-publish">
+        Save Scholarship as Pending
+      </button>
+
+    </form>
+  `;
+
+  const form = $("addScholarshipForm");
+
+  form.addEventListener("submit", async function(event){
+
+    event.preventDefault();
+
+    const status = $("addScholarshipStatus");
+
+    const selectedValues = id =>
+      Array.from($(id).selectedOptions).map(o => o.value);
+
+    const nationalities = $("asNationalities")
+      .value.split(",")
+      .map(v => v.trim())
+      .filter(Boolean);
+
+    const record = {
+      title:$("asTitle").value.trim(),
+      provider_name:$("asProvider").value.trim(),
+      description:$("asDescription").value.trim(),
+      eligibility:$("asEligibility").value.trim(),
+      eligible_nationalities:nationalities,
+      eligibility_verification:"unverified",
+      education_levels:selectedValues("asLevels"),
+      field_of_study:selectedValues("asFields"),
+      destination_country:$("asDestination").value.trim(),
+      funding_type:$("asFunding").value,
+      funding_details:$("asFundingDetails").value.trim(),
+      application_deadline:$("asDeadline").value || null,
+      application_url:$("asApplication").value.trim() || null,
+      source_url:$("asSource").value.trim() || null,
+      status:"pending",
+      discovery_method:"manual",
+      verification_notes:"Manually added. Awaiting administrator verification."
+    };
+
+    status.className = "status";
+    status.textContent = "Saving scholarship...";
+
+    try{
+
+      const {error} = await db
+        .from("studyhub_scholarships")
+        .insert(record);
+
+      if(error) throw error;
+
+      status.className = "status ok";
+      status.textContent =
+        "Scholarship saved successfully as pending.";
+
+      form.reset();
+
+    }catch(error){
+
+      console.error("Add scholarship error:",error);
+
+      status.className = "status error";
+      status.textContent =
+        "Could not save scholarship: " + error.message;
+    }
+
+  });
+
+  panel.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
 init();
 </script>
 
