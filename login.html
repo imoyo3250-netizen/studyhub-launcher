@@ -179,6 +179,99 @@ const db=window.supabase.createClient(
   }
  }
 );
+ 
+/* ======================================
+   STUDY HUB ZIM PHONE PUSH REGISTRATION
+====================================== */
+
+const STUDYHUB_VAPID_PUBLIC_KEY =
+ "BMACTz4sAu2mt7EDbfI6LDqSJjpQnvzueYkiFyzWcj85EQI0ouQv_BfW0PiBtHkf8N6cl8kxHw9EYqGTeu0-1PE";
+
+function urlBase64ToUint8Array(base64String){
+
+ const padding="=".repeat((4-base64String.length%4)%4);
+ const base64=(base64String+padding)
+  .replace(/-/g,"+")
+  .replace(/_/g,"/");
+
+ const raw=atob(base64);
+
+ return Uint8Array.from(
+  [...raw].map(char=>char.charCodeAt(0))
+ );
+}
+
+async function registerStudyHubPush(userId,askPermission=false){
+
+ try{
+
+  if(
+   !("serviceWorker" in navigator)||
+   !("PushManager" in window)||
+   !("Notification" in window)
+  ){
+   return;
+  }
+
+  let permission=Notification.permission;
+
+  if(permission==="default"&&askPermission){
+   permission=await Notification.requestPermission();
+  }
+
+  if(permission!=="granted")return;
+
+  await navigator.serviceWorker.register("./sw.js");
+
+  const registration=await navigator.serviceWorker.ready;
+
+  let subscription=await registration.pushManager.getSubscription();
+
+  if(!subscription){
+
+   subscription=await registration.pushManager.subscribe({
+    userVisibleOnly:true,
+    applicationServerKey:
+     urlBase64ToUint8Array(STUDYHUB_VAPID_PUBLIC_KEY)
+   });
+
+  }
+
+  const details=subscription.toJSON();
+
+  if(
+   !details.endpoint||
+   !details.keys||
+   !details.keys.p256dh||
+   !details.keys.auth
+  ){
+   return;
+  }
+
+  const {error}=await db
+   .from("studyhub_push_subscriptions")
+   .upsert({
+    user_id:userId,
+    endpoint:details.endpoint,
+    p256dh:details.keys.p256dh,
+    auth:details.keys.auth,
+    updated_at:new Date().toISOString()
+   },{
+    onConflict:"endpoint"
+   });
+
+  if(error){
+   console.error("Push subscription save failed:",error);
+  }
+
+ }catch(error){
+
+  console.error("Phone notification registration failed:",error);
+
+ }
+
+}
+
 
 /* ======================================
    2. PAGE SETTINGS
