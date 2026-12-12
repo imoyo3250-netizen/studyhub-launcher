@@ -5682,12 +5682,6 @@ async function loadRegisteredTutors(){
    profileMap[p.user_id||p.id]=p;
   });
 
-  const profileMap={};
-
-  (profiles||[]).forEach(p=>{
-   profileMap[p.id]=p;
-  });
-
   registeredTutorsCache=data.map(t=>({
    ...t,
    account_status:
