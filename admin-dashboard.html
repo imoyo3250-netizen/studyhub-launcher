@@ -6740,6 +6740,748 @@ function openAddScholarshipForm(){
     block:"start"
   });
 }
+ 
+/* =========================================================
+   CODE 19: COMPLETE SCHOLARSHIP ADMIN SYSTEM
+   - Approval and rejection
+   - Permanent default image
+   - Individual scholarship images
+   - Automatic old-image cleanup
+   - WhatsApp help number settings
+   - Scholarship deletion
+   ========================================================= */
+
+// 1. GET IMAGE PATH FROM SUPABASE PUBLIC URL
+function scholarshipImagePath(url){
+
+  if(!url) return null;
+
+  const marker =
+    "/storage/v1/object/public/scholarship-images/";
+
+  const position = url.indexOf(marker);
+
+  if(position < 0) return null;
+
+  try{
+    return decodeURIComponent(
+      url.substring(position + marker.length).split("?")[0]
+    );
+  }catch(error){
+    return null;
+  }
+}
+
+
+// 2. DELETE IMAGE FROM STORAGE
+async function removeScholarshipStorageImage(url){
+
+  if(!url) return true;
+
+  const path = scholarshipImagePath(url);
+
+  if(!path) return false;
+
+  const {error} = await db.storage
+    .from("scholarship-images")
+    .remove([path]);
+
+  if(error){
+    console.error("Image cleanup failed:",error);
+    return false;
+  }
+
+  return true;
+}
+
+
+// 3. UPLOAD IMAGE
+async function saveScholarshipStorageImage(file,path){
+
+  if(!file || !file.type.startsWith("image/")){
+    throw new Error("Please select a valid image.");
+  }
+
+  const {error} = await db.storage
+    .from("scholarship-images")
+    .upload(path,file);
+
+  if(error) throw error;
+
+  const {data} = db.storage
+    .from("scholarship-images")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+
+// 4. DELETE SCHOLARSHIP AND ITS CUSTOM IMAGE
+// Overrides the earlier scholarship delete function.
+async function deleteScholarship(s){
+
+  if(!s || !s.id) return;
+
+  if(!confirm(
+    "Permanently delete this scholarship and its custom image?"
+  )){
+    return;
+  }
+
+  try{
+
+    const {error} = await db
+      .from("studyhub_scholarships")
+      .delete()
+      .eq("id",s.id);
+
+    if(error) throw error;
+
+    const cleaned =
+      await removeScholarshipStorageImage(s.image_url);
+
+    alert(cleaned
+      ? "Scholarship and custom image deleted."
+      : "Scholarship deleted. Its old image needs storage cleanup.");
+
+    if(typeof openScholarshipManagement === "function"){
+      await openScholarshipManagement();
+    }
+
+  }catch(error){
+
+    console.error("Scholarship deletion error:",error);
+
+    alert("Could not delete scholarship: " + error.message);
+  }
+}
+
+
+// 5. MAIN APPROVAL PANEL
+async function openScholarshipApprovalPanel(){
+
+  let panel = $("scholarshipApprovalPanel");
+
+  if(!panel){
+
+    panel = document.createElement("div");
+    panel.id = "scholarshipApprovalPanel";
+
+    panel.style.cssText =
+      "margin-top:15px;padding:15px;border:1px solid #1685bd;border-radius:12px;background:#061523";
+
+    $("workspaceActions").after(panel);
+  }
+
+  panel.style.display = "block";
+
+  panel.innerHTML = `
+    <h2 style="color:#12d9ed">✓ Approve Scholarships</h2>
+
+    <p style="color:#9bb0c5;font-size:12px">
+      Review and approve opportunities before publishing them.
+    </p>
+
+    <section style="padding:14px;margin:12px 0;background:#0a2033;border-radius:10px">
+
+      <h3 style="color:white">Permanent Default Scholarship Image</h3>
+
+      <p style="color:#9bb0c5;font-size:12px">
+        Upload once. All scholarships without custom images use this image.
+      </p>
+
+      <img id="scholarshipDefaultPreview"
+        alt="Default scholarship image"
+        style="display:none;width:150px;aspect-ratio:1/1;object-fit:cover;border-radius:9px;margin:10px 0">
+
+      <input type="file"
+        id="scholarshipDefaultImage"
+        accept="image/*"
+        style="display:block;width:100%;color:white;margin:10px 0">
+
+      <button id="uploadScholarshipDefault"
+        class="store-publish" type="button">
+        Upload / Replace Default Image
+      </button>
+
+      <div id="scholarshipDefaultStatus" class="status">
+        Loading default image...
+      </div>
+
+    </section>
+
+
+    <section style="padding:14px;margin:12px 0;background:#0a2033;border-radius:10px">
+
+      <h3 style="color:white">WhatsApp Application Help Number</h3>
+
+      <p style="color:#9bb0c5;font-size:12px">
+        Set the default WhatsApp number students will contact for scholarship help.
+        Enter the number with country code, for example 263771234567.
+        Do not include the + sign.
+      </p>
+
+      <label style="display:block;color:white;margin:10px 0 5px">
+        Default WhatsApp number
+      </label>
+
+      <input
+        id="scholarshipWhatsAppNumber"
+        type="tel"
+        placeholder="263771234567"
+        style="width:100%;padding:11px;background:#0a1a2b;color:white;border:1px solid #315675;border-radius:8px"
+      >
+
+      <button id="saveScholarshipWhatsApp"
+        class="store-publish" type="button">
+        Save Default WhatsApp Number
+      </button>
+
+      <div id="scholarshipWhatsAppStatus" class="status">
+        Loading saved WhatsApp number...
+      </div>
+
+    </section>
+
+
+    <div id="scholarshipApprovalStatus" class="status">
+      Loading pending scholarships...
+    </div>
+
+    <div id="scholarshipApprovalList"></div>
+  `;
+
+
+  const status = $("scholarshipApprovalStatus");
+  const list = $("scholarshipApprovalList");
+
+  const defaultStatus = $("scholarshipDefaultStatus");
+  const defaultPreview = $("scholarshipDefaultPreview");
+
+  const whatsappInput = $("scholarshipWhatsAppNumber");
+  const whatsappStatus = $("scholarshipWhatsAppStatus");
+
+  let defaultImageUrl = null;
+
+
+  // 6. LOAD SAVED SCHOLARSHIP SETTINGS
+  async function loadScholarshipSettings(){
+
+    try{
+
+      const {data,error} = await db
+        .from("studyhub_scholarship_settings")
+        .select("*")
+        .eq("id",1)
+        .maybeSingle();
+
+      if(error) throw error;
+
+      defaultImageUrl = data?.default_image_url || null;
+
+      if(defaultImageUrl){
+
+        defaultPreview.src = defaultImageUrl;
+        defaultPreview.style.display = "block";
+
+        defaultStatus.className = "status ok";
+        defaultStatus.textContent =
+          "Permanent default image is saved.";
+
+      }else{
+
+        defaultPreview.style.display = "none";
+        defaultStatus.textContent =
+          "No default image uploaded yet.";
+      }
+
+      whatsappInput.value =
+        data?.whatsapp_help_number || "";
+
+      whatsappStatus.className = "status ok";
+      whatsappStatus.textContent =
+        data?.whatsapp_help_number
+          ? "Saved default WhatsApp number loaded."
+          : "No default WhatsApp number has been saved yet.";
+
+    }catch(error){
+
+      console.error("Scholarship settings error:",error);
+
+      defaultStatus.className = "status error";
+      defaultStatus.textContent =
+        "Could not load settings: " + error.message;
+
+      whatsappStatus.className = "status error";
+      whatsappStatus.textContent =
+        "Could not load WhatsApp settings: " + error.message;
+    }
+  }
+
+
+  // 7. SAVE THE DEFAULT WHATSAPP NUMBER
+  $("saveScholarshipWhatsApp").onclick = async function(){
+
+    const button = $("saveScholarshipWhatsApp");
+
+    const number = whatsappInput.value
+      .replace(/[\s()+-]/g,"")
+      .trim();
+
+    if(!/^[0-9]{8,15}$/.test(number)){
+      whatsappStatus.className = "status error";
+      whatsappStatus.textContent =
+        "Enter a valid international number using digits only.";
+      return;
+    }
+
+    button.disabled = true;
+    whatsappStatus.textContent = "Saving WhatsApp number...";
+
+    try{
+
+      const {error} = await db
+        .from("studyhub_scholarship_settings")
+        .update({
+          whatsapp_help_number:number,
+          updated_at:new Date().toISOString()
+        })
+        .eq("id",1);
+
+      if(error) throw error;
+
+      whatsappInput.value = number;
+
+      whatsappStatus.className = "status ok";
+      whatsappStatus.textContent =
+        "Default WhatsApp number saved successfully.";
+
+    }catch(error){
+
+      console.error("WhatsApp number save error:",error);
+
+      whatsappStatus.className = "status error";
+      whatsappStatus.textContent =
+        "Could not save number: " + error.message;
+
+    }finally{
+
+      button.disabled = false;
+    }
+  };
+
+
+  // 8. UPLOAD OR REPLACE THE DEFAULT IMAGE
+  $("uploadScholarshipDefault").onclick = async function(){
+
+    const file = $("scholarshipDefaultImage").files[0];
+
+    const button = $("uploadScholarshipDefault");
+
+    if(!file){
+      defaultStatus.textContent = "Choose an image first.";
+      return;
+    }
+
+    button.disabled = true;
+    defaultStatus.textContent = "Uploading new default image...";
+
+    let newUrl = null;
+
+    try{
+
+      const oldUrl = defaultImageUrl;
+
+      newUrl = await saveScholarshipStorageImage(
+        file,
+        "default/scholarship-default-" + Date.now()
+      );
+
+      const {error} = await db
+        .from("studyhub_scholarship_settings")
+        .update({
+          default_image_url:newUrl,
+          updated_at:new Date().toISOString()
+        })
+        .eq("id",1);
+
+      if(error) throw error;
+
+      defaultImageUrl = newUrl;
+
+      defaultPreview.src = newUrl;
+      defaultPreview.style.display = "block";
+
+      const cleaned =
+        await removeScholarshipStorageImage(oldUrl);
+
+      defaultStatus.className = "status ok";
+
+      defaultStatus.textContent = cleaned
+        ? "Default image saved. Previous image deleted."
+        : "Default image saved. Previous storage file needs cleanup.";
+
+      $("scholarshipDefaultImage").value = "";
+
+      await loadPendingScholarships();
+
+    }catch(error){
+
+      console.error("Default image upload error:",error);
+
+      if(newUrl){
+        await removeScholarshipStorageImage(newUrl);
+      }
+
+      defaultStatus.className = "status error";
+      defaultStatus.textContent =
+        "Upload failed: " + error.message;
+
+    }finally{
+
+      button.disabled = false;
+    }
+  };
+
+
+  // 9. LOAD PENDING SCHOLARSHIPS
+  async function loadPendingScholarships(){
+
+    list.replaceChildren();
+
+    status.className = "status";
+    status.textContent = "Loading pending scholarships...";
+
+    try{
+
+      const {data,error} = await db
+        .from("studyhub_scholarships")
+        .select("*")
+        .eq("status","pending")
+        .order("created_at",{ascending:false});
+
+      if(error) throw error;
+
+      if(!data || !data.length){
+
+        status.className = "status ok";
+        status.textContent = "No pending scholarships.";
+        return;
+      }
+
+      status.className = "status ok";
+      status.textContent =
+        data.length + " scholarship(s) awaiting approval.";
+
+      data.forEach(s => {
+
+        const card = document.createElement("div");
+
+        card.style.cssText =
+          "padding:14px;margin:12px 0;border:1px solid #164e73;border-radius:10px;background:#0a2033;overflow-wrap:anywhere";
+
+        const title = document.createElement("h3");
+
+        title.textContent = s.title || "Untitled scholarship";
+        title.style.color = "white";
+
+        const details = document.createElement("p");
+
+        details.style.cssText =
+          "color:#b9d7eb;font-size:12px;line-height:1.8;white-space:pre-wrap";
+
+        details.textContent =
+          "Provider: " + (s.provider_name || "-") +
+          "\nDescription: " + (s.description || "-") +
+          "\nEligibility: " + (s.eligibility || "-") +
+          "\nEligible nationalities: " +
+          ((s.eligible_nationalities || []).join(", ") || "Not verified") +
+          "\nVerification: " + (s.eligibility_verification || "unverified") +
+          "\nEducation: " + ((s.education_levels || []).join(", ") || "-") +
+          "\nFields: " + ((s.field_of_study || []).join(", ") || "-") +
+          "\nDestination: " + (s.destination_country || "-") +
+          "\nFunding: " + (s.funding_type || "-") +
+          "\nFunding details: " + (s.funding_details || "-") +
+          "\nDeadline: " + (s.application_deadline || "-") +
+          "\nApplication: " + (s.application_url || "-") +
+          "\nSource: " + (s.source_url || "-") +
+          "\nVerification notes: " + (s.verification_notes || "-");
+
+
+        // 10. DISPLAY CUSTOM IMAGE OR DEFAULT IMAGE
+        const image = document.createElement("img");
+
+        image.style.cssText =
+          "width:150px;aspect-ratio:1/1;object-fit:cover;border-radius:9px;display:block;margin:12px 0";
+
+        image.alt = "Scholarship image";
+
+        const displayImage =
+          s.image_url || defaultImageUrl;
+
+        if(displayImage){
+          image.src = displayImage;
+        }else{
+          image.style.display = "none";
+        }
+
+
+        // 11. UPLOAD OR REPLACE CUSTOM IMAGE
+        const fileInput = document.createElement("input");
+
+        fileInput.type = "file";
+        fileInput.accept = "image/*";
+
+        fileInput.style.cssText =
+          "display:block;width:100%;color:white;margin:10px 0";
+
+        const uploadButton = document.createElement("button");
+
+        uploadButton.type = "button";
+        uploadButton.className = "user-table-action";
+        uploadButton.textContent = "Upload / Replace Custom Image";
+
+
+        uploadButton.onclick = async function(){
+
+          const file = fileInput.files[0];
+
+          if(!file){
+            alert("Choose an image first.");
+            return;
+          }
+
+          uploadButton.disabled = true;
+          uploadButton.textContent = "Uploading...";
+
+          let newUrl = null;
+
+          try{
+
+            const oldUrl = s.image_url;
+
+            newUrl = await saveScholarshipStorageImage(
+              file,
+              "scholarships/" + s.id + "-" + Date.now()
+            );
+
+            const {error} = await db
+              .from("studyhub_scholarships")
+              .update({image_url:newUrl})
+              .eq("id",s.id);
+
+            if(error) throw error;
+
+            s.image_url = newUrl;
+
+            const cleaned =
+              await removeScholarshipStorageImage(oldUrl);
+
+            alert(cleaned
+              ? "New image saved. Previous image deleted."
+              : "New image saved. Previous storage file needs cleanup.");
+
+            await loadPendingScholarships();
+
+          }catch(error){
+
+            if(newUrl){
+              await removeScholarshipStorageImage(newUrl);
+            }
+
+            alert("Image upload failed: " + error.message);
+
+            uploadButton.disabled = false;
+            uploadButton.textContent =
+              "Upload / Replace Custom Image";
+          }
+        };
+
+
+        // 12. REMOVE CUSTOM IMAGE AND REVERT TO DEFAULT
+        const removeImage = document.createElement("button");
+
+        removeImage.type = "button";
+        removeImage.className = "user-table-action";
+        removeImage.textContent = "Remove Custom Image";
+
+
+        removeImage.onclick = async function(){
+
+          if(!s.image_url){
+            alert("This scholarship already uses the default image.");
+            return;
+          }
+
+          if(!confirm(
+            "Remove this custom image and use the default image?"
+          )){
+            return;
+          }
+
+          removeImage.disabled = true;
+
+          try{
+
+            const oldUrl = s.image_url;
+
+            const {error} = await db
+              .from("studyhub_scholarships")
+              .update({image_url:null})
+              .eq("id",s.id);
+
+            if(error) throw error;
+
+            s.image_url = null;
+
+            const cleaned =
+              await removeScholarshipStorageImage(oldUrl);
+
+            alert(cleaned
+              ? "Custom image deleted. Default image will be used."
+              : "Custom image removed from the record, but storage cleanup failed.");
+
+            await loadPendingScholarships();
+
+          }catch(error){
+
+            alert("Could not remove image: " + error.message);
+            removeImage.disabled = false;
+          }
+        };
+
+
+        // 13. APPROVE SCHOLARSHIP
+        const approve = document.createElement("button");
+
+        approve.type = "button";
+        approve.className = "store-publish";
+        approve.textContent = "✓ Approve";
+
+
+        approve.onclick = async function(){
+
+          if(!confirm(
+            "Have you verified eligibility, nationality, funding, deadline and official application link?"
+          )){
+            return;
+          }
+
+          approve.disabled = true;
+
+          try{
+
+            const {error} = await db
+              .from("studyhub_scholarships")
+              .update({
+                status:"approved",
+                updated_at:new Date().toISOString()
+              })
+              .eq("id",s.id);
+
+            if(error) throw error;
+
+            await loadPendingScholarships();
+
+          }catch(error){
+
+            alert("Approval failed: " + error.message);
+            approve.disabled = false;
+          }
+        };
+
+
+        // 14. REJECT SCHOLARSHIP AND DELETE CUSTOM IMAGE
+        const reject = document.createElement("button");
+
+        reject.type = "button";
+        reject.className = "user-table-action";
+        reject.textContent = "Reject";
+
+
+        reject.onclick = async function(){
+
+          if(!confirm(
+            "Reject this scholarship and delete its custom image?"
+          )){
+            return;
+          }
+
+          reject.disabled = true;
+
+          try{
+
+            const oldUrl = s.image_url;
+
+            const {error} = await db
+              .from("studyhub_scholarships")
+              .update({
+                status:"rejected",
+                image_url:null,
+                updated_at:new Date().toISOString()
+              })
+              .eq("id",s.id);
+
+            if(error) throw error;
+
+            const cleaned =
+              await removeScholarshipStorageImage(oldUrl);
+
+            alert(cleaned
+              ? "Scholarship rejected and custom image deleted."
+              : "Scholarship rejected. Old storage file needs cleanup.");
+
+            await loadPendingScholarships();
+
+          }catch(error){
+
+            alert("Rejection failed: " + error.message);
+            reject.disabled = false;
+          }
+        };
+
+
+        const buttons = document.createElement("div");
+
+        buttons.style.cssText =
+          "display:flex;gap:8px;flex-wrap:wrap;margin-top:12px";
+
+        buttons.append(approve,reject);
+
+        card.append(
+          title,
+          details,
+          image,
+          fileInput,
+          uploadButton,
+          removeImage,
+          buttons
+        );
+
+        list.appendChild(card);
+      });
+
+    }catch(error){
+
+      console.error("Scholarship approval error:",error);
+
+      status.className = "status error";
+      status.textContent =
+        "Could not load scholarships: " + error.message;
+    }
+  }
+
+
+  // 15. INITIALISE THE PANEL
+  await loadScholarshipSettings();
+  await loadPendingScholarships();
+
+  panel.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
 init();
 </script>
 
