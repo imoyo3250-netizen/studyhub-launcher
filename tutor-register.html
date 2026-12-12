@@ -443,6 +443,76 @@ $("createAccountButton").onclick=async()=>{
   button.textContent="CREATE ACCOUNT";
  }
 };
+ /* ======================================
+   4B. SWITCH BETWEEN ACCOUNT OPTIONS
+====================================== */
+
+$("showSignInButton").onclick=()=>{
+
+ $("createAccountPanel").classList.add("hidden");
+ $("existingLoginPanel").classList.remove("hidden");
+
+ $("accountMessage").classList.add("hidden");
+};
+
+$("backToCreateButton").onclick=()=>{
+
+ $("existingLoginPanel").classList.add("hidden");
+ $("createAccountPanel").classList.remove("hidden");
+
+ $("existingLoginMessage").classList.add("hidden");
+};
+
+/* ======================================
+   4C. EXISTING STUDENT SIGN IN
+====================================== */
+
+$("existingLoginButton").onclick=async()=>{
+
+ const email=$("existingEmail").value.trim();
+ const password=$("existingPassword").value;
+
+ if(!email||!password){
+  showMessage(
+   "existingLoginMessage",
+   "Enter your email address and password.",
+   true
+  );
+  return;
+ }
+
+ const button=$("existingLoginButton");
+
+ button.disabled=true;
+ button.textContent="SIGNING IN...";
+
+ try{
+
+  const {data,error}=await db.auth.signInWithPassword({
+   email,
+   password
+  });
+
+  if(error)throw error;
+
+  currentUser=data.user;
+
+  await showApplication();
+
+ }catch(error){
+
+  showMessage(
+   "existingLoginMessage",
+   "Sign in failed: "+error.message,
+   true
+  );
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="SIGN IN AND CONTINUE";
+ }
+};
 
 /* ======================================
    5. SHOW APPLICATION
@@ -451,6 +521,7 @@ $("createAccountButton").onclick=async()=>{
 async function showApplication(){
 
  $("createAccountPanel").classList.add("hidden");
+$("existingLoginPanel").classList.add("hidden");
 
  const {data,error}=await db
   .from("tutor_profiles")
