@@ -1130,6 +1130,7 @@ function openConversation(request,tutor){
   "Conversation with "+(tutor?.full_name||"Tutor");
 
  loadMessages();
+loadChatFiles();
 }
 
 async function loadMessages(){
@@ -1173,6 +1174,185 @@ async function loadMessages(){
   container.appendChild(item);
  });
 }
+ 
+/* =====================================
+   SHARED FILES: UPLOAD AND DOWNLOAD
+===================================== */
+
+function formatFileSize(bytes){
+ if(bytes<1024)return bytes+" bytes";
+ if(bytes<1048576)return (bytes/1024).toFixed(1)+" KB";
+ return (bytes/1048576).toFixed(2)+" MB";
+}
+
+async function loadChatFiles(){
+
+ const container=$("chatFilesList");
+
+ if(!selectedRequest){
+  container.textContent="Open an accepted conversation first.";
+  return;
+ }
+
+ container.textContent="Loading shared files...";
+
+ try{
+  const {data,error}=await db
+   .from("studyhub_tutor_files")
+   .select("id,sender_id,file_name,storage_path,mime_type,size_bytes,created_at,expires_at")
+   .eq("request_id",selectedRequest.id)
+   .gt("expires_at",new Date().toISOString())
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  container.innerHTML="";
+
+  if(!data||!data.length){
+   container.innerHTML='<p class="muted">No active shared files yet.</p>';
+   return;
+  }
+
+  data.forEach(file=>{
+
+   const item=document.createElement("div");
+   item.className="message-item";
+
+   item.innerHTML=`
+    <strong>${escapeHTML(file.file_name)}</strong>
+    <p class="muted">
+     Size: ${formatFileSize(Number(file.size_bytes))}<br>
+     Uploaded: ${formatDate(file.created_at)}<br>
+     Expires: ${formatDate(file.expires_at)}
+    </p>
+    <button type="button" class="downloadChatFile secondary">
+     DOWNLOAD FILE
+    </button>
+   `;
+
+   const button=item.querySelector(".downloadChatFile");
+
+   button.onclick=async()=>{
+    button.disabled=true;
+    button.textContent="PREPARING DOWNLOAD...";
+
+    try{
+     const {data:linkData,error:linkError}=await db
+      .storage
+      .from("tutor-chat-books")
+      .createSignedUrl(file.storage_path,60,{
+       download:file.file_name
+      });
+
+     if(linkError)throw linkError;
+
+     window.open(linkData.signedUrl,"_blank","noopener");
+
+    }catch(error){
+     alert("Could not download file: "+error.message);
+    }finally{
+     button.disabled=false;
+     button.textContent="DOWNLOAD FILE";
+    }
+   };
+
+   container.appendChild(item);
+  });
+
+ }catch(error){
+  container.textContent="Could not load shared files: "+error.message;
+ }
+}
+
+$("uploadChatFileButton").onclick=async()=>{
+
+ const input=$("chatFileInput");
+ const file=input.files[0];
+
+ if(!selectedRequest){
+  showMessage("chatFileStatus","Open an accepted conversation first.","error");
+  return;
+ }
+
+ if(!file){
+  showMessage("chatFileStatus","Please select a file first.","error");
+  return;
+ }
+
+ if(file.size>104857600){
+  showMessage("chatFileStatus","File exceeds the 100 MB limit.","error");
+  return;
+ }
+
+ if(file.size===0){
+  showMessage("chatFileStatus","The selected file is empty.","error");
+  return;
+ }
+
+ const button=$("uploadChatFileButton");
+ button.disabled=true;
+ button.textContent="UPLOADING...";
+
+ try{
+
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const uniqueName=crypto.randomUUID()+"-"+safeName;
+
+  const storagePath=
+   selectedRequest.id+"/"+currentUser.id+"/"+uniqueName;
+
+  const {error:uploadError}=await db
+   .storage
+   .from("tutor-chat-books")
+   .upload(storagePath,file,{
+    upsert:false,
+    contentType:file.type||"application/octet-stream"
+   });
+
+  if(uploadError)throw uploadError;
+
+  const {error:recordError}=await db
+   .from("studyhub_tutor_files")
+   .insert({
+    request_id:selectedRequest.id,
+    sender_id:currentUser.id,
+    file_name:file.name,
+    storage_path:storagePath,
+    mime_type:file.type||"application/octet-stream",
+    size_bytes:file.size
+   });
+
+  if(recordError){
+   throw new Error(
+    "The file reached storage, but its record could not be saved: "+
+    recordError.message
+   );
+  }
+
+  input.value="";
+
+  showMessage(
+   "chatFileStatus",
+   "File uploaded successfully. It will expire 24 hours after upload.",
+   "success"
+  );
+
+  await loadChatFiles();
+
+ }catch(error){
+
+  showMessage(
+   "chatFileStatus",
+   "Upload failed: "+error.message,
+   "error"
+  );
+
+ }finally{
+  button.disabled=false;
+  button.textContent="UPLOAD FILE";
+ }
+};
+
 
 $("sendMessageButton").onclick=async()=>{
 
