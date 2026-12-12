@@ -737,6 +737,90 @@ async function sendTutorRequest(tutor){
 ===================================== */
 
 
+async function loadRequests(){
+
+ const container=$("requestResults");
+ container.innerHTML="Loading your requests...";
+
+ try{
+  const {data,error}=await db
+   .from("studyhub_tutor_requests")
+   .select(`
+    id,
+    tutor_profile_id,
+    tutor_user_id,
+    request_message,
+    status,
+    created_at
+   `)
+   .eq("student_id",currentUser.id)
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  requests=data||[];
+
+  if(!requests.length){
+   container.innerHTML='<p class="muted">You have not sent any tutor requests yet.</p>';
+   return;
+  }
+
+  container.innerHTML="";
+
+  requests.forEach(request=>{
+
+   const tutor=tutors.find(t=>t.id===request.tutor_profile_id);
+
+   const item=document.createElement("div");
+   item.className="message-item";
+
+   item.innerHTML=`
+    <h3>${escapeHTML(tutor?.full_name||"Tutor")}</h3>
+    <p class="details">${escapeHTML(request.request_message||"")}</p>
+    <p class="details"><strong>Status:</strong> ${escapeHTML(request.status.toUpperCase())}</p>
+    <p class="muted">Sent: ${formatDate(request.created_at)}</p>
+    ${request.status==="pending"
+      ?'<button class="cancelRequestButton secondary">CANCEL REQUEST</button>'
+      :''}
+   `;
+
+   const cancelButton=item.querySelector(".cancelRequestButton");
+
+   if(cancelButton){
+    cancelButton.onclick=async()=>{
+     if(!confirm("Are you sure you want to cancel this tutor request?"))return;
+
+     cancelButton.disabled=true;
+
+     try{
+      const {error}=await db.rpc(
+       "update_tutor_request_status",
+       {
+        p_request_id:request.id,
+        p_new_status:"cancelled"
+       }
+      );
+
+      if(error)throw error;
+
+      alert("Your request has been cancelled.");
+      await loadRequests();
+
+     }catch(error){
+      alert("Could not cancel request: "+error.message);
+      cancelButton.disabled=false;
+     }
+    };
+   }
+
+   container.appendChild(item);
+  });
+
+ }catch(error){
+  container.textContent="Could not load requests: "+error.message;
+ }
+}
+
 async function loadMyTutors(){
 
  const container=$("myTutorResults");
