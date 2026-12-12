@@ -52,18 +52,13 @@ button:disabled{opacity:.5}
 .hidden{display:none}
 .small{font-size:12px;color:#a8bfd2;line-height:1.6}
 .preview{
- display:block;
- width:130px;height:130px;
- object-fit:cover;
- border-radius:50%;
- border:3px solid #16d9f5;
- margin:12px auto;
+ display:block;width:130px;height:130px;
+ object-fit:cover;border-radius:50%;
+ border:3px solid #16d9f5;margin:12px auto;
 }
 .map-help{
- display:block;
- color:#16d9f5;
- font-size:12px;
- margin-top:8px;
+ display:block;color:#16d9f5;
+ font-size:12px;margin-top:8px;
 }
 @media(max-width:550px){
  body{padding:10px}
@@ -78,9 +73,7 @@ button:disabled{opacity:.5}
 <header>
  <h1>STUDY HUB ZIM</h1>
  <h3>Tutor Registration</h3>
- <p class="small">
- Apply to become a registered tutor on Study Hub Zim.
- </p>
+ <p class="small">Apply to become a registered tutor.</p>
 </header>
 
 <section class="panel hidden" id="loginPanel">
@@ -94,7 +87,6 @@ button:disabled{opacity:.5}
  <input id="loginPassword" type="password" autocomplete="current-password">
 
  <div id="loginMessage" class="message hidden"></div>
-
  <button id="loginButton" type="button">SIGN IN</button>
 </section>
 
@@ -119,12 +111,13 @@ button:disabled{opacity:.5}
  <input id="profilePhoto" type="file"
   accept="image/jpeg,image/png" required>
 
- <img id="photoPreview" class="preview hidden" alt="Tutor profile photograph preview">
+ <img id="photoPreview" class="preview hidden"
+  alt="Tutor profile photograph preview">
 
  <p class="small">
- Upload a clear photograph of yourself showing your face.
+ Upload a clear photograph showing your face.
  JPG or PNG only. Maximum size 5 MB.
- This photograph will be displayed on your public tutor profile
+ Your photograph will appear on your public tutor profile
  after administrator approval.
  </p>
 </div>
@@ -258,7 +251,6 @@ const db=window.supabase.createClient(
 const $=id=>document.getElementById(id);
 
 function showMessage(id,text,error=false){
-
  const el=$(id);
  el.textContent=text;
  el.className="message"+(error?" error":"");
@@ -282,22 +274,16 @@ $("profilePhoto").addEventListener("change",()=>{
  }
 
  if(!["image/jpeg","image/png"].includes(file.type)){
-  showMessage(
-   "applicationMessage",
-   "Profile photograph must be JPG or PNG.",
-   true
-  );
+  showMessage("applicationMessage",
+   "Profile photograph must be JPG or PNG.",true);
   $("profilePhoto").value="";
   preview.classList.add("hidden");
   return;
  }
 
  if(file.size>5*1024*1024){
-  showMessage(
-   "applicationMessage",
-   "Profile photograph must be smaller than 5 MB.",
-   true
-  );
+  showMessage("applicationMessage",
+   "Profile photograph must be smaller than 5 MB.",true);
   $("profilePhoto").value="";
   preview.classList.add("hidden");
   return;
@@ -305,7 +291,6 @@ $("profilePhoto").addEventListener("change",()=>{
 
  preview.src=URL.createObjectURL(file);
  preview.classList.remove("hidden");
-
 });
 
 /* ======================================
@@ -341,11 +326,8 @@ $("loginButton").onclick=async()=>{
  const password=$("loginPassword").value;
 
  if(!email||!password){
-  showMessage(
-   "loginMessage",
-   "Enter your email and password.",
-   true
-  );
+  showMessage("loginMessage",
+   "Enter your email and password.",true);
   return;
  }
 
@@ -369,9 +351,7 @@ $("loginButton").onclick=async()=>{
  }finally{
 
   $("loginButton").disabled=false;
-
  }
-
 };
 
 /* ======================================
@@ -389,38 +369,30 @@ async function showApplication(){
   .maybeSingle();
 
  if(error){
-
   $("loginPanel").classList.remove("hidden");
   showMessage("loginMessage",error.message,true);
   return;
-
  }
 
  if(data){
-
   $("resultPanel").classList.remove("hidden");
-
   $("resultMessage").textContent=
    "Your application status: "+
    String(data.verification_status).toUpperCase();
-
   return;
-
  }
 
  $("email").value=currentUser.email||"";
  $("applicationPanel").classList.remove("hidden");
-
 }
 
 /* ======================================
-   6. GOOGLE MAPS LINK VALIDATION
+   6. GOOGLE MAPS VALIDATION
 ====================================== */
 
 function validGoogleMapsLink(value){
 
  try{
-
   const url=new URL(value);
   const host=url.hostname.toLowerCase();
 
@@ -428,16 +400,12 @@ function validGoogleMapsLink(value){
    host==="maps.app.goo.gl"||
    host==="goo.gl"||
    host==="google.com"||
-   host.endsWith(".google.com")||
-   host==="maps.google.com"
+   host.endsWith(".google.com")
   );
 
  }catch(e){
-
   return false;
-
  }
-
 }
 
 /* ======================================
@@ -454,9 +422,7 @@ $("submitButton").onclick=async()=>{
  const category=$("category").value;
 
  const subjects=$("subjects").value
-  .split(",")
-  .map(x=>x.trim())
-  .filter(Boolean);
+  .split(",").map(x=>x.trim()).filter(Boolean);
 
  const location=$("location").value.trim();
  const googleMaps=$("googleMaps").value.trim();
@@ -468,123 +434,62 @@ $("submitButton").onclick=async()=>{
  const photo=$("profilePhoto").files[0];
  const nationalId=$("nationalId").files[0];
 
- /* REQUIRED FIELD VALIDATION */
-
  if(
-  !fullName||
-  !phone||
-  !whatsapp||
-  !qualification||
-  !experience||
-  !category||
-  !subjects.length||
-  !location||
-  !googleMaps||
-  !photo||
-  !nationalId
+  !fullName||!phone||!whatsapp||
+  !qualification||!experience||!category||
+  !subjects.length||!location||!googleMaps||
+  !photo||!nationalId
  ){
-
-  showMessage(
-   "applicationMessage",
-   "Complete all required fields, including your photograph, Maps link and National ID.",
-   true
-  );
+  showMessage("applicationMessage",
+   "Complete all required fields, including your photograph, Maps link and National ID.",true);
   return;
-
  }
-
- /* GOOGLE MAPS VALIDATION */
 
  if(!validGoogleMapsLink(googleMaps)){
-
-  showMessage(
-   "applicationMessage",
-   "Enter a valid Google Maps sharing link.",
-   true
-  );
+  showMessage("applicationMessage",
+   "Enter a valid Google Maps sharing link.",true);
   return;
-
  }
 
- /* PHOTO VALIDATION */
-
  if(!["image/jpeg","image/png"].includes(photo.type)){
-
-  showMessage(
-   "applicationMessage",
-   "Your profile photograph must be JPG or PNG.",
-   true
-  );
+  showMessage("applicationMessage",
+   "Your profile photograph must be JPG or PNG.",true);
   return;
-
  }
 
  if(photo.size>5*1024*1024){
-
-  showMessage(
-   "applicationMessage",
-   "Your profile photograph must be smaller than 5 MB.",
-   true
-  );
+  showMessage("applicationMessage",
+   "Your profile photograph must be smaller than 5 MB.",true);
   return;
-
  }
 
- /* NATIONAL ID VALIDATION */
-
  if(nationalId.size>5*1024*1024){
-
-  showMessage(
-   "applicationMessage",
-   "Your National ID document must be smaller than 5 MB.",
-   true
-  );
+  showMessage("applicationMessage",
+   "Your National ID must be smaller than 5 MB.",true);
   return;
-
  }
 
  if(![
-  "image/jpeg",
-  "image/png",
-  "application/pdf"
+  "image/jpeg","image/png","application/pdf"
  ].includes(nationalId.type)){
-
-  showMessage(
-   "applicationMessage",
-   "National ID must be JPG, PNG or PDF.",
-   true
-  );
+  showMessage("applicationMessage",
+   "National ID must be JPG, PNG or PDF.",true);
   return;
-
  }
-
- /* RATE VALIDATION */
 
  if(
   !Number.isFinite(hourly)||hourly<0||
   !Number.isFinite(monthly)||monthly<0
  ){
-
-  showMessage(
-   "applicationMessage",
-   "Enter valid teaching rates.",
-   true
-  );
+  showMessage("applicationMessage",
+   "Enter valid teaching rates.",true);
   return;
-
  }
 
- /* DECLARATION */
-
  if(!$("declaration").checked){
-
-  showMessage(
-   "applicationMessage",
-   "Please confirm your declaration.",
-   true
-  );
+  showMessage("applicationMessage",
+   "Please confirm your declaration.",true);
   return;
-
  }
 
  $("submitButton").disabled=true;
@@ -600,8 +505,7 @@ $("submitButton").onclick=async()=>{
   const photoExtension=
    photo.type==="image/png"?"png":"jpg";
 
-  photoPath=
-   currentUser.id+"/"+
+  photoPath=currentUser.id+"/"+
    crypto.randomUUID()+"."+photoExtension;
 
   const {error:photoError}=await db.storage
@@ -613,13 +517,18 @@ $("submitButton").onclick=async()=>{
 
   if(photoError)throw photoError;
 
+  /* GENERATE PUBLIC PHOTO URL */
+
+  const photoUrl=db.storage
+   .from("tutor-profile-photos")
+   .getPublicUrl(photoPath).data.publicUrl;
+
   /* UPLOAD PRIVATE NATIONAL ID */
 
   const idExtension=
    nationalId.name.split(".").pop().toLowerCase();
 
-  nationalIdPath=
-   currentUser.id+"/"+
+  nationalIdPath=currentUser.id+"/"+
    crypto.randomUUID()+"."+idExtension;
 
   const {error:idError}=await db.storage
@@ -661,6 +570,8 @@ $("submitButton").onclick=async()=>{
     monthly_rate:monthly,
 
     profile_photo_path:photoPath,
+    profile_picture:photoUrl,
+
     national_id_path:nationalIdPath,
 
     verification_status:"pending",
@@ -680,18 +591,13 @@ $("submitButton").onclick=async()=>{
 
   console.error("Tutor registration error:",e);
 
-  showMessage(
-   "applicationMessage",
+  showMessage("applicationMessage",
    "Submission failed: "+e.message+
-   ". Please contact Study Hub Zim support if the problem continues.",
-   true
-  );
+   ". Please contact Study Hub Zim support if the problem continues.",true);
 
   $("submitButton").disabled=false;
   $("submitButton").textContent="SUBMIT APPLICATION";
-
  }
-
 };
 
 /* ======================================
