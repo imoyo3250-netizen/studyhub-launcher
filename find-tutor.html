@@ -200,6 +200,25 @@ footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
     <h3 id="chatHeading">Conversation</h3>
     <div id="chatMessages"></div>
     <label>Write a message</label>
+    
+<div id="chatMessages"></div>
+
+<div class="panel">
+ <h3>Shared Files</h3>
+ <p class="muted">
+  Upload notes, PDFs and other learning materials.
+  Files expire 24 hours after upload. Maximum size: 100 MB.
+ </p>
+
+ <label>Select a file</label>
+ <input id="chatFileInput" type="file">
+
+ <button id="uploadChatFileButton">UPLOAD FILE</button>
+
+ <div id="chatFileStatus" class="status hidden"></div>
+ <div id="chatFilesList"></div>
+</div>
+
 
     <label>Write a message</label>
     <textarea id="messageText" maxlength="3000"
