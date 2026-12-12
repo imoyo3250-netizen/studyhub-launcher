@@ -5946,19 +5946,18 @@ async function changeTutorSuspension(tutor,suspend){
 
   const newStatus=suspend?"suspended":"active";
 
-  const {data:profile,error:profileError}=await db
-   .from("profiles")
-   .update({account_status:newStatus})
-   .eq("id",tutor.user_id)
-   .select("id")
-   .maybeSingle();
+  // Update account status through the protected RPC.
+  const {error:statusError}=await db.rpc(
+   "set_studyhub_account_status",
+   {
+    p_target_user_id:tutor.user_id,
+    p_new_status:newStatus
+   }
+  );
 
-  if(profileError)throw profileError;
+  if(statusError)throw statusError;
 
-  if(!profile){
-   throw new Error("Tutor account profile was not updated.");
-  }
-
+  // Update tutor availability.
   const {error:tutorError}=await db
    .from("tutor_profiles")
    .update({is_available:!suspend})
@@ -5966,16 +5965,29 @@ async function changeTutorSuspension(tutor,suspend){
 
   if(tutorError){
 
-   await db.from("profiles")
-    .update({account_status:tutor.account_status})
-    .eq("id",tutor.user_id);
+   // Restore the previous account status if availability fails.
+   const previousStatus=
+    String(tutor.account_status||"active").toLowerCase();
+
+   const {error:rollbackError}=await db.rpc(
+    "set_studyhub_account_status",
+    {
+     p_target_user_id:tutor.user_id,
+     p_new_status:previousStatus
+    }
+   );
+
+   if(rollbackError){
+    console.error("Account-status rollback failed:",rollbackError);
+   }
 
    throw tutorError;
   }
 
   status.className="status ok";
   status.textContent=
-   tutor.full_name+" was successfully "+(suspend?"suspended":"reactivated")+".";
+   tutor.full_name+" was successfully "+
+   (suspend?"suspended":"reactivated")+".";
 
   await loadRegisteredTutors();
 
@@ -5987,7 +5999,6 @@ async function changeTutorSuspension(tutor,suspend){
    "Could not "+action+" tutor: "+error.message;
  }
 }
-
 
 init();
 </script>
