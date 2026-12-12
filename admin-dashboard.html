@@ -7441,12 +7441,26 @@ async function openScholarshipApprovalPanel(){
         };
 
 
-        const buttons = document.createElement("div");
+        
+// CODE 23A: WORD-STYLE SCHOLARSHIP EDIT BUTTON
 
-        buttons.style.cssText =
-          "display:flex;gap:8px;flex-wrap:wrap;margin-top:12px";
+const edit = document.createElement("button");
 
-        buttons.append(approve,reject);
+edit.type = "button";
+edit.className = "user-table-action";
+edit.textContent = "✏ Edit Scholarship";
+
+edit.onclick = function(){
+  editScholarshipFull(s,loadPendingScholarships);
+};
+
+const buttons = document.createElement("div");
+
+buttons.style.cssText =
+  "display:flex;gap:8px;flex-wrap:wrap;margin-top:12px";
+
+buttons.append(edit,approve,reject);
+
 
         card.append(
           title,
@@ -7481,6 +7495,442 @@ async function openScholarshipApprovalPanel(){
     block:"start"
   });
 }
+ 
+// CODE 23B: MEDSTUDY HUB WORD-STYLE SCHOLARSHIP EDITOR
+
+async function editScholarshipFull(s,onSaved){
+
+  const oldModal = document.getElementById("scholarshipWordEditor");
+
+  if(oldModal) oldModal.remove();
+
+  const fields = [
+    ["Scholarship Title","title","text"],
+    ["Provider","provider_name","text"],
+    ["Description","description","text"],
+    ["Eligibility Requirements","eligibility","text"],
+    ["Eligible Nationalities","eligible_nationalities","array"],
+    ["Eligibility Verification","eligibility_verification","text"],
+    ["Education Levels","education_levels","array"],
+    ["Fields of Study","field_of_study","array"],
+    ["Destination Country","destination_country","text"],
+    ["Funding Type","funding_type","text"],
+    ["Funding Details","funding_details","text"],
+    ["Application Deadline","application_deadline","text"],
+    ["Official Application URL","application_url","text"],
+    ["Source URL","source_url","text"],
+    ["Verification Notes","verification_notes","text"]
+  ];
+
+  const modal = document.createElement("div");
+  modal.id = "scholarshipWordEditor";
+
+  modal.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    background:rgba(0,5,18,.94);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px;
+  `;
+
+  const theme = `
+    --ms-blue:#1685ff;
+    --ms-cyan:#12d9ed;
+    --ms-navy:#061523;
+  `;
+
+  modal.innerHTML = `
+    <style>
+      #scholarshipWordEditor * {
+        box-sizing:border-box;
+      }
+
+      #scholarshipWordEditor .ms-editor-shell {
+        ${theme}
+        width:100%;
+        max-width:1050px;
+        height:94vh;
+        display:flex;
+        flex-direction:column;
+        background:#061523;
+        border:1px solid #1685bd;
+        border-radius:15px;
+        overflow:hidden;
+        box-shadow:0 0 30px rgba(18,217,237,.12);
+      }
+
+      #scholarshipWordEditor .ms-editor-header {
+        padding:16px;
+        background:#081d32;
+        border-bottom:1px solid #164e73;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:10px;
+      }
+
+      #scholarshipWordEditor .ms-editor-header h2 {
+        color:#12d9ed;
+        margin:0;
+        font-size:19px;
+      }
+
+      #scholarshipWordEditor .ms-editor-header p {
+        color:#a8c4d9;
+        margin:5px 0 0;
+        font-size:12px;
+      }
+
+      #scholarshipWordEditor .ms-toolbar {
+        display:flex;
+        flex-wrap:wrap;
+        gap:6px;
+        padding:10px;
+        background:#0a2033;
+        border-bottom:1px solid #164e73;
+      }
+
+      #scholarshipWordEditor .ms-toolbar button {
+        background:#102e49;
+        color:white;
+        border:1px solid #315675;
+        border-radius:6px;
+        padding:8px 11px;
+        cursor:pointer;
+      }
+
+      #scholarshipWordEditor .ms-toolbar button:hover {
+        background:#14517a;
+      }
+
+      #scholarshipWordEditor .ms-document-scroll {
+        flex:1;
+        overflow:auto;
+        padding:18px;
+        background:#dce7f2;
+      }
+
+      #scholarshipWordEditor .ms-document {
+        max-width:850px;
+        min-height:100%;
+        margin:auto;
+        padding:35px;
+        background:#fff;
+        color:#17243a;
+        border-radius:3px;
+        box-shadow:0 4px 20px rgba(0,0,0,.15);
+        font-family:Arial,sans-serif;
+        line-height:1.65;
+      }
+
+      #scholarshipWordEditor .ms-field {
+        margin-bottom:22px;
+      }
+
+      #scholarshipWordEditor .ms-field h3 {
+        background:#e6f1ff;
+        color:#07518b;
+        border-left:4px solid #1685ff;
+        padding:8px 11px;
+        margin:0 0 8px;
+        font-size:15px;
+      }
+
+      #scholarshipWordEditor .ms-value {
+        min-height:35px;
+        padding:8px 10px;
+        border:1px solid transparent;
+        border-radius:5px;
+        white-space:pre-wrap;
+        overflow-wrap:anywhere;
+        outline:none;
+      }
+
+      #scholarshipWordEditor .ms-value:hover {
+        border-color:#b7d5f5;
+      }
+
+      #scholarshipWordEditor .ms-value:focus {
+        border-color:#1685ff;
+        background:#f5faff;
+        box-shadow:0 0 0 2px rgba(22,133,255,.12);
+      }
+
+      #scholarshipWordEditor .ms-editor-footer {
+        padding:13px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:10px;
+        background:#081d32;
+        border-top:1px solid #164e73;
+      }
+
+      #scholarshipWordEditor .ms-save {
+        background:#0878ed;
+        color:white;
+        border:1px solid #12b9ff;
+        padding:11px 20px;
+        border-radius:8px;
+        font-weight:bold;
+        cursor:pointer;
+      }
+
+      #scholarshipWordEditor .ms-cancel {
+        background:#102e49;
+        color:white;
+        border:1px solid #52718c;
+        padding:11px 20px;
+        border-radius:8px;
+        cursor:pointer;
+      }
+
+      #scholarshipWordEditor .ms-close {
+        background:transparent;
+        border:0;
+        color:white;
+        font-size:25px;
+        cursor:pointer;
+      }
+
+      #scholarshipWordEditor .ms-status {
+        color:#12d9ed;
+        font-size:12px;
+      }
+
+      @media(max-width:600px){
+        #scholarshipWordEditor .ms-document {
+          padding:18px;
+        }
+        #scholarshipWordEditor .ms-document-scroll {
+          padding:8px;
+        }
+      }
+    </style>
+
+    <div class="ms-editor-shell">
+
+      <div class="ms-editor-header">
+        <div>
+          <h2>✏ Edit Scholarship</h2>
+          <p>Edit the original information directly in the document.</p>
+        </div>
+        <button class="ms-close" id="msEditorClose">×</button>
+      </div>
+
+      <div class="ms-toolbar">
+        <button type="button" data-command="undo">↶ Undo</button>
+        <button type="button" data-command="redo">↷ Redo</button>
+        <button type="button" data-command="bold"><b>B</b></button>
+        <button type="button" data-command="italic"><i>I</i></button>
+        <button type="button" data-command="underline"><u>U</u></button>
+        <button type="button" data-command="insertUnorderedList">• Bullets</button>
+        <button type="button" data-command="insertOrderedList">1. Numbering</button>
+      </div>
+
+      <div class="ms-document-scroll">
+        <div class="ms-document" id="msScholarshipDocument">
+        </div>
+      </div>
+
+      <div class="ms-editor-footer">
+        <div class="ms-status" id="msEditorStatus">
+          Ready to edit.
+        </div>
+
+        <div style="display:flex;gap:8px">
+          <button class="ms-cancel" id="msEditorCancel">
+            Cancel
+          </button>
+          <button class="ms-save" id="msEditorSave">
+            💾 Save Changes
+          </button>
+        </div>
+      </div>
+
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const documentArea =
+    modal.querySelector("#msScholarshipDocument");
+
+  const status =
+    modal.querySelector("#msEditorStatus");
+
+  function escapeHTML(value){
+    return String(value ?? "")
+      .replace(/&/g,"&amp;")
+      .replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;")
+      .replace(/'/g,"&#039;");
+  }
+
+  fields.forEach(([label,key,type]) => {
+
+    let value = s[key];
+
+    if(type === "array"){
+      value = Array.isArray(value)
+        ? value.join("\n")
+        : "";
+    }
+
+    const section = document.createElement("section");
+    section.className = "ms-field";
+
+    const heading = document.createElement("h3");
+    heading.textContent = label;
+
+    const content = document.createElement("div");
+    content.className = "ms-value";
+    content.contentEditable = "true";
+    content.dataset.field = key;
+    content.dataset.type = type;
+    content.innerHTML = escapeHTML(value || "");
+
+    section.append(heading,content);
+    documentArea.appendChild(section);
+  });
+
+  // Formatting toolbar
+  modal.querySelectorAll("[data-command]").forEach(button => {
+
+    button.addEventListener("mousedown",event => {
+      event.preventDefault();
+    });
+
+    button.addEventListener("click",() => {
+
+      document.execCommand(
+        button.dataset.command,
+        false,
+        null
+      );
+
+      documentArea.focus();
+    });
+  });
+
+  function closeEditor(){
+    if(modal.parentNode) modal.remove();
+  }
+
+  modal.querySelector("#msEditorClose").onclick = closeEditor;
+  modal.querySelector("#msEditorCancel").onclick = closeEditor;
+
+  // Save all scholarship information
+  modal.querySelector("#msEditorSave").onclick = async function(){
+
+    const saveButton = this;
+
+    saveButton.disabled = true;
+    status.textContent = "Saving scholarship information...";
+
+    const updates = {};
+
+    documentArea.querySelectorAll(".ms-value").forEach(element => {
+
+      const key = element.dataset.field;
+      const type = element.dataset.type;
+
+      const value = element.innerText.trim();
+
+      if(type === "array"){
+        updates[key] = value
+          .split(/\n/)
+          .map(item => item.trim())
+          .filter(Boolean);
+      }else{
+        updates[key] = value || null;
+      }
+    });
+
+    if(!updates.title){
+      status.textContent = "Scholarship title cannot be empty.";
+      saveButton.disabled = false;
+      return;
+    }
+
+    const validVerification = [
+      "verified",
+      "unverified",
+      "partially_verified",
+      "not_eligible"
+    ];
+
+    if(
+      updates.eligibility_verification &&
+      !validVerification.includes(
+        updates.eligibility_verification.toLowerCase()
+      )
+    ){
+      status.textContent =
+        "Verification must be: verified, unverified, partially_verified or not_eligible.";
+
+      saveButton.disabled = false;
+      return;
+    }
+
+    if(
+      updates.application_deadline &&
+      !/^\d{4}-\d{2}-\d{2}$/.test(updates.application_deadline)
+    ){
+      status.textContent =
+        "Deadline must use YYYY-MM-DD format.";
+
+      saveButton.disabled = false;
+      return;
+    }
+
+    updates.updated_at = new Date().toISOString();
+
+    try{
+
+      const {error} = await db
+        .from("studyhub_scholarships")
+        .update(updates)
+        .eq("id",s.id);
+
+      if(error) throw error;
+
+      Object.assign(s,updates);
+
+      status.textContent = "Scholarship updated successfully.";
+
+      if(typeof onSaved === "function"){
+        await onSaved();
+      }
+
+      setTimeout(closeEditor,700);
+
+    }catch(error){
+
+      console.error("Scholarship editor save error:",error);
+
+      status.textContent =
+        "Save failed: " + error.message;
+
+      saveButton.disabled = false;
+    }
+  };
+
+  modal.querySelector(".ms-editor-shell").addEventListener(
+    "click",
+    event => event.stopPropagation()
+  );
+
+  modal.addEventListener("click",event => {
+    if(event.target === modal) closeEditor();
+  });
+
+}
+
 
 init();
 </script>
