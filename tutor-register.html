@@ -76,18 +76,38 @@ button:disabled{opacity:.5}
  <p class="small">Apply to become a registered tutor.</p>
 </header>
 
-<section class="panel hidden" id="loginPanel">
- <h2>Sign in</h2>
- <p class="small">Use your existing Study Hub Zim account.</p>
+<section class="panel hidden" id="createAccountPanel">
 
- <label>Email</label>
- <input id="loginEmail" type="email" autocomplete="email">
+ <h2>Create Your Study Hub Zim Account</h2>
+ <p class="small">Create your student account to continue with tutor registration.</p>
+
+ <label>Full Name</label>
+ <input id="fullNameAccount" autocomplete="name" required>
+
+ <label>Education Level</label>
+ <select id="educationLevelAccount" required>
+  <option value="">Select your level</option>
+  <option value="O-Level">O-Level</option>
+  <option value="A-Level">A-Level</option>
+  <option value="University">University</option>
+ </select>
+
+ <label>Email Address</label>
+ <input id="emailAccount" type="email" required>
+
+ <label>Username</label>
+ <input id="usernameAccount" required>
 
  <label>Password</label>
- <input id="loginPassword" type="password" autocomplete="current-password">
+ <input id="passwordAccount" type="password"
+  minlength="6" required>
 
- <div id="loginMessage" class="message hidden"></div>
- <button id="loginButton" type="button">SIGN IN</button>
+ <div id="accountMessage" class="message hidden"></div>
+
+ <button id="createAccountButton" type="button">
+  CREATE ACCOUNT
+ </button>
+
 </section>
 
 <section id="applicationPanel" class="hidden">
@@ -294,7 +314,7 @@ $("profilePhoto").addEventListener("change",()=>{
 });
 
 /* ======================================
-   3. CHECK LOGIN
+   3. CHECK ACCOUNT
 ====================================== */
 
 async function initialise(){
@@ -302,13 +322,13 @@ async function initialise(){
  const {data,error}=await db.auth.getSession();
 
  if(error){
-  $("loginPanel").classList.remove("hidden");
-  showMessage("loginMessage",error.message,true);
+  $("createAccountPanel").classList.remove("hidden");
+  showMessage("accountMessage",error.message,true);
   return;
  }
 
  if(!data.session){
-  $("loginPanel").classList.remove("hidden");
+  $("createAccountPanel").classList.remove("hidden");
   return;
  }
 
@@ -317,40 +337,72 @@ async function initialise(){
 }
 
 /* ======================================
-   4. LOGIN
+   4. EXISTING STUDENT ACCOUNT REGISTRATION
 ====================================== */
 
-$("loginButton").onclick=async()=>{
+$("createAccountButton").onclick=async()=>{
 
- const email=$("loginEmail").value.trim();
- const password=$("loginPassword").value;
+ const fullName=$("fullNameAccount").value.trim();
+ const educationLevel=$("educationLevelAccount").value;
+ const email=$("emailAccount").value.trim();
+ const username=$("usernameAccount").value.trim();
+ const password=$("passwordAccount").value;
 
- if(!email||!password){
-  showMessage("loginMessage",
-   "Enter your email and password.",true);
+ if(!fullName||!educationLevel||!email||!username||!password){
+  showMessage("accountMessage","Complete all fields.",true);
   return;
  }
 
- $("loginButton").disabled=true;
+ if(password.length<6){
+  showMessage("accountMessage","Password must contain at least 6 characters.",true);
+  return;
+ }
+
+ const button=$("createAccountButton");
+ button.disabled=true;
+ button.textContent="CREATING ACCOUNT...";
 
  try{
 
-  const {data,error}=await db.auth.signInWithPassword({
-   email,password
+  const {data,error}=await db.auth.signUp({
+
+   email,
+   password,
+
+   options:{
+    data:{
+     username,
+     full_name:fullName,
+     account_type:"student",
+     education_level:educationLevel
+    }
+   }
+
   });
 
   if(error)throw error;
 
+  if(!data.session){
+
+   showMessage("accountMessage",
+    "Registration submitted. Please verify your email. Then sign in through the normal Study Hub Zim website and return here to complete your tutor application.");
+
+   return;
+  }
+
   currentUser=data.user;
+
   await showApplication();
 
  }catch(e){
 
-  showMessage("loginMessage",e.message,true);
+  showMessage("accountMessage",
+   "Account creation failed: "+e.message,true);
 
  }finally{
 
-  $("loginButton").disabled=false;
+  button.disabled=false;
+  button.textContent="CREATE ACCOUNT";
  }
 };
 
@@ -360,7 +412,7 @@ $("loginButton").onclick=async()=>{
 
 async function showApplication(){
 
- $("loginPanel").classList.add("hidden");
+ $("createAccountPanel").classList.add("hidden");
 
  const {data,error}=await db
   .from("tutor_profiles")
@@ -369,8 +421,8 @@ async function showApplication(){
   .maybeSingle();
 
  if(error){
-  $("loginPanel").classList.remove("hidden");
-  showMessage("loginMessage",error.message,true);
+  $("createAccountPanel").classList.remove("hidden");
+  showMessage("accountMessage",error.message,true);
   return;
  }
 
@@ -382,7 +434,11 @@ async function showApplication(){
   return;
  }
 
+ $("fullName").value=
+  currentUser.user_metadata?.full_name||"";
+
  $("email").value=currentUser.email||"";
+
  $("applicationPanel").classList.remove("hidden");
 }
 
