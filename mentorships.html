@@ -643,6 +643,7 @@ async function loadApprovedMentors(){
 
 /* LOAD STUDENT APPLICATIONS AND ENROLMENTS */
 
+
 async function loadMyMentorships(){
  const container=document.getElementById("myMentorshipContent");
 
@@ -715,7 +716,7 @@ async function loadMyMentorships(){
   if(mentorIds.length){
    const result=await mentorshipDB
     .from("studyhub_public_mentors")
-    .select("id,full_name,short_bio,areas_of_mentorship")
+    .select("id,full_name,short_bio,areas_of_mentorship,whatsapp_number")
     .in("id",mentorIds);
 
    if(result.error)throw result.error;
@@ -765,19 +766,49 @@ async function loadMyMentorships(){
     const programme=programmeMap[enrolment.programme_id];
     const mentor=mentorMap[enrolment.mentor_id];
 
+    const phone=String(mentor?.whatsapp_number||"").replace(/\D/g,"");
+
+    const whatsappLink=phone
+     ?`https://wa.me/${phone}?text=${encodeURIComponent("Hello "+(mentor?.full_name||"Mentor")+", I am enrolled in "+(programme?.title||"your mentorship programme")+" on Study Hub Zim. I would like to connect with you.")}`
+     :"";
+
     html+=`
      <article class="activity-card">
       <h3>${escapeMentorshipText(programme?.title||"Mentorship Programme")}</h3>
+
       <p><strong>Assigned mentor:</strong> ${
        mentor
         ?escapeMentorshipText(mentor.full_name)
         :"Not assigned yet"
       }</p>
+
       ${
        mentor&&mentor.short_bio
         ?'<p style="margin-top:7px">'+escapeMentorshipText(mentor.short_bio)+'</p>'
         :""
       }
+
+      ${
+       mentor&&phone
+        ?`
+         <p style="margin-top:10px">
+          <strong>Mentor WhatsApp:</strong>
+          ${escapeMentorshipText(mentor.whatsapp_number)}
+         </p>
+         <div class="card-actions" style="margin-top:12px">
+          <a class="primary"
+             href="${whatsappLink}"
+             target="_blank"
+             rel="noopener noreferrer">
+             <span>WhatsApp Your Mentor</span>
+          </a>
+         </div>
+        `
+        :mentor
+         ?'<p style="margin-top:10px">The mentor has not added a WhatsApp number yet.</p>'
+         :""
+      }
+
       <div class="meta">
        Enrolment status: ${statusBadge(enrolment.status)}<br>
        Enrolled: ${displayDate(enrolment.assigned_at)}
@@ -801,6 +832,7 @@ async function loadMyMentorships(){
    </div>`;
  }
 }
+
 
 /* MENTOR APPLICATION FORM */
 
