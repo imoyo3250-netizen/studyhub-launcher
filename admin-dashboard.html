@@ -4335,141 +4335,226 @@ if(k==="mentorships" && action==="Applications & Enrolment"){
 
  // CODE 16A: LOAD AND REVIEW MENTOR APPLICATIONS
 
- async function loadMentorApplications(){
+ // CODE 25: COMPLETE MENTOR MANAGEMENT
 
-  content.innerHTML=`
-   <h3 style="color:#12d9ed">Mentor Applications</h3>
-   <p style="color:#a8bfd5">Loading mentor applications...</p>
-  `;
+async function loadMentorApplications(){
 
-  try{
+ content.innerHTML=`
+  <h3 style="color:#12d9ed">Mentor Management</h3>
+  <p style="color:#a8bfd5">Manage applications, approvals and active mentors.</p>
+  <p style="color:#a8bfd5">Loading mentors...</p>
+ `;
 
-   const {data:mentors,error}=await db
-    .from("studyhub_mentors")
-    .select("*")
-    .order("created_at",{ascending:false});
+ try{
 
-   if(error) throw error;
+  const {data:mentors,error}=await db
+   .from("studyhub_mentors")
+   .select("*")
+   .order("created_at",{ascending:false});
 
-   if(!mentors || mentors.length===0){
-    content.innerHTML=`
-     <h3 style="color:#12d9ed">Mentor Applications</h3>
-     <p style="color:#a8bfd5">No mentor applications found.</p>
-    `;
-    return;
-   }
+  if(error)throw error;
 
-   const safe=value=>String(value??"").replace(/[&<>"']/g,char=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-   }[char]));
-
-   content.innerHTML=`
-    <h3 style="color:#12d9ed">Mentor Applications</h3>
-    <p style="color:#a8bfd5">Review and approve or reject people applying to become mentors.</p>
-    <div id="mentorshipMentorList" style="display:grid;gap:14px"></div>
-   `;
-
-   const list=$("mentorshipMentorList");
-
-   mentors.forEach(mentor=>{
-
-    const pending=mentor.approval_status==="pending";
-
-    const card=document.createElement("div");
-    card.style.cssText="padding:16px;border:1px solid #315675;border-radius:10px;background:#0a2038";
-
-    card.innerHTML=`
-     <h4 style="color:white;margin:0 0 10px">${safe(mentor.full_name||"Name not provided")}</h4>
-
-     <p style="color:#a8bfd5">Email: ${safe(mentor.email||"Not provided")}</p>
-     <p style="color:#a8bfd5">WhatsApp: ${safe(mentor.whatsapp_number||"Not provided")}</p>
-     <p style="color:#a8bfd5">Background: ${safe(mentor.background||"Not provided")}</p>
-     <p style="color:#a8bfd5">Areas: ${safe(Array.isArray(mentor.areas_of_mentorship)?mentor.areas_of_mentorship.join(", "):mentor.areas_of_mentorship||"Not provided")}</p>
-     <p style="color:#a8bfd5">Bio: ${safe(mentor.short_bio||"Not provided")}</p>
-
-     <p style="color:${pending?"#f5c76b":mentor.approval_status==="approved"?"#57df9b":"#ff8585"}">
-      Status: <strong>${safe(mentor.approval_status)}</strong>
-     </p>
-
-     ${pending?`
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-       <button type="button" data-mentor-review="${mentor.id}" data-decision="approved"
-        style="padding:10px 16px;border:0;border-radius:7px;background:#16834b;color:white;font-weight:bold">
-        Approve Mentor
-       </button>
-
-       <button type="button" data-mentor-review="${mentor.id}" data-decision="rejected"
-        style="padding:10px 16px;border:0;border-radius:7px;background:#a83242;color:white;font-weight:bold">
-        Reject
-       </button>
-      </div>
-     `:""}
-    `;
-
-    list.appendChild(card);
-   });
-
-   list.addEventListener("click",async event=>{
-
-    const button=event.target.closest("[data-mentor-review]");
-    if(!button) return;
-
-    const mentorId=button.dataset.mentorReview;
-    const decision=button.dataset.decision;
-
-    if(!confirm(`Are you sure you want to ${decision} this mentor application?`)) return;
-
-    const actionButtons=list.querySelectorAll("[data-mentor-review]");
-    actionButtons.forEach(item=>item.disabled=true);
-    button.textContent="Processing...";
-
-    try{
-
-     const {error:updateError}=await db
-      .from("studyhub_mentors")
-      .update({approval_status:decision})
-      .eq("id",mentorId)
-      .eq("approval_status","pending");
-
-     if(updateError) throw updateError;
-
-     alert(decision==="approved"?"Mentor approved successfully.":"Mentor application rejected.");
-
-     await loadMentorApplications();
-
-    }catch(updateError){
-
-     console.error("Mentor review error:",updateError);
-     alert("Could not update mentor application: "+(updateError.message||"Unknown error"));
-     actionButtons.forEach(item=>item.disabled=false);
-     button.textContent=decision==="approved"?"Approve Mentor":"Reject";
-    }
-   });
-
-  }catch(error){
-
-   console.error("Mentor applications error:",error);
-
-   content.innerHTML=`
-    <h3 style="color:#12d9ed">Mentor Applications</h3>
-    <p style="color:#ff8585">Could not load mentor applications.</p>
-    <p style="color:#a8bfd5">${safeMentorError(error)}</p>
-    <button type="button" id="retryMentorApplications"
-     style="padding:10px 15px;border:0;border-radius:7px;background:#0753a4;color:white">
-     Try Again
-    </button>
-   `;
-
-   $("retryMentorApplications")?.addEventListener("click",loadMentorApplications);
-  }
- }
-
- function safeMentorError(error){
-  return String(error?.message||"Unknown database error").replace(/[&<>"']/g,char=>({
+  const safe=value=>String(value??"").replace(/[&<>"']/g,char=>({
    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[char]));
- }
 
+  content.innerHTML=`
+   <h3 style="color:#12d9ed">Mentor Management</h3>
+   <p style="color:#a8bfd5">
+    Approve applications, deactivate mentors, reactivate them or permanently delete profiles.
+   </p>
+   <button type="button" id="refreshMentorManagement"
+    style="padding:10px 16px;background:#0753a4;color:white;border:0;border-radius:7px;margin:12px 0">
+    Refresh Mentors
+   </button>
+   <div id="mentorshipMentorList" style="display:grid;gap:14px"></div>
+  `;
+
+  const list=$("mentorshipMentorList");
+
+  if(!mentors||mentors.length===0){
+   list.innerHTML=`
+    <div style="padding:20px;background:#0a2038;border-radius:10px;color:#a8bfd5">
+     No mentor applications found.
+    </div>
+   `;
+  }
+
+  mentors.forEach(mentor=>{
+
+   const pending=mentor.approval_status==="pending";
+   const approved=mentor.approval_status==="approved";
+   const active=mentor.is_active!==false;
+
+   const card=document.createElement("div");
+
+   card.style.cssText=
+    "padding:17px;border:1px solid #315675;border-radius:12px;background:#0a2038";
+
+   card.innerHTML=`
+    <h4 style="color:white;margin:0 0 10px">
+     ${safe(mentor.full_name||"Name not provided")}
+    </h4>
+
+    <p style="color:#a8bfd5">Email: ${safe(mentor.email)}</p>
+    <p style="color:#a8bfd5">WhatsApp: ${safe(mentor.whatsapp_number)}</p>
+    <p style="color:#a8bfd5">Background: ${safe(mentor.background)}</p>
+    <p style="color:#a8bfd5">Areas: ${
+     safe(Array.isArray(mentor.areas_of_mentorship)
+      ?mentor.areas_of_mentorship.join(", ")
+      :mentor.areas_of_mentorship)
+    }</p>
+    <p style="color:#a8bfd5">Bio: ${safe(mentor.short_bio)}</p>
+
+    <p style="color:${pending?"#ffc857":approved?"#57df9b":"#ff8585"}">
+     Approval: <strong>${safe(mentor.approval_status)}</strong>
+    </p>
+
+    <p style="color:${active?"#57df9b":"#ff8585"}">
+     Directory status: <strong>${active?"ACTIVE":"INACTIVE"}</strong>
+    </p>
+
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+
+     ${pending?`
+      <button type="button"
+       data-mentor-action="approve"
+       data-mentor-id="${safe(mentor.id)}"
+       style="padding:10px 14px;background:#16834b;color:white;border:0;border-radius:7px">
+       Approve
+      </button>
+
+      <button type="button"
+       data-mentor-action="reject"
+       data-mentor-id="${safe(mentor.id)}"
+       style="padding:10px 14px;background:#a83242;color:white;border:0;border-radius:7px">
+       Reject
+      </button>
+     `:""}
+
+     ${approved?`
+      <button type="button"
+       data-mentor-action="${active?"deactivate":"activate"}"
+       data-mentor-id="${safe(mentor.id)}"
+       style="padding:10px 14px;background:${active?"#a66a12":"#16834b"};color:white;border:0;border-radius:7px">
+       ${active?"Deactivate Mentor":"Reactivate Mentor"}
+      </button>
+     `:""}
+
+     <button type="button"
+      data-mentor-action="delete"
+      data-mentor-id="${safe(mentor.id)}"
+      style="padding:10px 14px;background:#a83242;color:white;border:0;border-radius:7px">
+      Delete Mentor
+     </button>
+
+    </div>
+   `;
+
+   list.appendChild(card);
+  });
+
+  $("refreshMentorManagement").addEventListener(
+   "click",loadMentorApplications
+  );
+
+  list.addEventListener("click",async function(event){
+
+   const button=event.target.closest("[data-mentor-action]");
+   if(!button)return;
+
+   const mentorId=button.dataset.mentorId;
+   const action=button.dataset.mentorAction;
+
+   const messages={
+    approve:"Approve this mentor?",
+    reject:"Reject this mentor application?",
+    deactivate:"Deactivate this mentor? They will disappear from the student directory.",
+    activate:"Reactivate this mentor? They will reappear in the student directory.",
+    delete:"PERMANENTLY DELETE this mentor profile? This cannot be undone."
+   };
+
+   if(!confirm(messages[action]))return;
+
+   const buttons=list.querySelectorAll("button");
+   buttons.forEach(item=>item.disabled=true);
+
+   button.textContent="Processing...";
+
+   try{
+
+    let result;
+
+    if(action==="approve"||action==="reject"){
+
+     result=await db
+      .from("studyhub_mentors")
+      .update({approval_status:action==="approve"?"approved":"rejected"})
+      .eq("id",mentorId);
+
+    }else if(action==="deactivate"||action==="activate"){
+
+     result=await db
+      .from("studyhub_mentors")
+      .update({is_active:action==="activate"})
+      .eq("id",mentorId);
+
+    }else if(action==="delete"){
+
+     result=await db
+      .from("studyhub_mentors")
+      .delete()
+      .eq("id",mentorId);
+
+    }
+
+    if(result.error)throw result.error;
+
+    alert(
+     action==="approve"?"Mentor approved successfully.":
+     action==="reject"?"Mentor application rejected.":
+     action==="deactivate"?"Mentor deactivated successfully.":
+     action==="activate"?"Mentor reactivated successfully.":
+     "Mentor profile deleted."
+    );
+
+    await loadMentorApplications();
+
+   }catch(error){
+
+    console.error("Mentor management error:",error);
+
+    alert(
+     "Could not complete this action: "+
+     (error.message||"Unknown database error")+
+     "\n\nIf this mentor is assigned to a student, unassign the mentor before deleting."
+    );
+
+    buttons.forEach(item=>item.disabled=false);
+    button.textContent="Try Again";
+   }
+
+  });
+
+ }catch(error){
+
+  console.error("Mentor management loading error:",error);
+
+  content.innerHTML=`
+   <h3 style="color:#12d9ed">Mentor Management</h3>
+   <p style="color:#ff8585">Could not load mentors.</p>
+   <p style="color:#a8bfd5">${safeMentorError(error)}</p>
+   <button type="button" id="retryMentorApplications"
+    style="padding:10px 15px;background:#0753a4;color:white;border:0;border-radius:7px">
+    Try Again
+   </button>
+  `;
+
+  $("retryMentorApplications")?.addEventListener(
+   "click",loadMentorApplications
+  );
+ }
+}
 
  // CODE 17A: LOAD ENROLLED MENTORSHIP STUDENTS
 
