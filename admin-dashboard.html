@@ -5713,6 +5713,77 @@ async function changeAccountStatus(u) {
 
  }
 }
+ 
+async function deleteStudentAccount(u) {
+
+ if (!isMasterAdmin) {
+  showUserMessage("Master Admin access required.", "error");
+  return;
+ }
+
+ if (String(u.role || "").toLowerCase() !== "student") {
+  showUserMessage("Only student accounts can be deleted here.", "error");
+  return;
+ }
+
+ const name = u.username || u.full_name || "this student";
+
+ const confirmed = confirm(
+  "PERMANENT ACCOUNT DELETION\n\n" +
+  "You are about to permanently delete:\n" +
+  name + "\n\n" +
+  "This will delete the student's login account and associated personal records.\n\n" +
+  "This action CANNOT be undone.\n\n" +
+  "Do you want to continue?"
+ );
+
+ if (!confirmed) return;
+
+ const finalConfirmation = confirm(
+  "FINAL WARNING\n\nPermanently delete " + name + " and their associated personal data?"
+ );
+
+ if (!finalConfirmation) return;
+
+ showUserMessage("Deleting student account...");
+
+ try {
+
+  const { data, error } = await db.functions.invoke(
+   "admin-delete-student",
+   {
+    body: {
+     user_id: u.user_id
+    }
+   }
+  );
+
+  if (error) {
+   console.error("Student deletion error:", error);
+   showUserMessage(error.message || "Student deletion failed.", "error");
+   return;
+  }
+
+  if (!data || data.success !== true) {
+   showUserMessage(
+    data?.error || "The server did not confirm deletion.",
+    "error"
+   );
+   return;
+  }
+
+  showUserMessage("Student account permanently deleted.", "ok");
+
+  await loadUsers(userManagementMode === "status");
+
+ } catch (error) {
+
+  console.error("Student deletion error:", error);
+  showUserMessage("Unable to delete student account.", "error");
+
+ }
+}
+
 
 function exportUsers() {
 
