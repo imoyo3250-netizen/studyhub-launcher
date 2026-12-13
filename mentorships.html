@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,248 +8,985 @@
 
 <style>
 *{box-sizing:border-box}
-:root{--bg:#020914;--panel:#07182b;--blue:#087dff;--cyan:#12d9ed;--muted:#a8bfd5;--line:#164e73}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#0b2341 0%,#020914 55%,#000 100%);color:#f3f8ff;font-family:Arial,Helvetica,sans-serif}
+:root{
+ --bg:#020914;--panel:#07182b;--blue:#087dff;
+ --cyan:#12d9ed;--muted:#a8bfd5;--line:#164e73;
+ --green:#16c784;--red:#ff6262;--yellow:#ffc857
+}
+body{
+ margin:0;min-height:100vh;
+ background:radial-gradient(ellipse at top,#0b2341 0%,#020914 55%,#000 100%);
+ color:#f3f8ff;font-family:Arial,Helvetica,sans-serif
+}
 a{text-decoration:none;color:inherit}
-button{font:inherit;cursor:pointer}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;background:#031020f2;border-bottom:1px solid var(--line)}
-.brand{font-size:21px;font-weight:900}.brand span{color:var(--cyan)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.topbar{
+ position:sticky;top:0;z-index:20;display:flex;
+ align-items:center;justify-content:space-between;gap:12px;
+ padding:14px 22px;background:#031020f2;
+ border-bottom:1px solid var(--line)
+}
+.brand{font-size:21px;font-weight:900}
+.brand span{color:var(--cyan)}
 .home{color:#bfefff;font-size:13px}
 .user-state{font-size:12px;color:var(--muted)}
 .page{max-width:1250px;margin:auto;padding:22px}
-.hero{padding:30px;border:1px solid #534184;border-radius:18px;background:radial-gradient(circle at 90% 20%,#a83ca944,transparent 35%),linear-gradient(110deg,#11152e,#21183d 55%,#092b48);box-shadow:0 0 26px #7544c522;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.hero{
+ padding:30px;border:1px solid #534184;border-radius:18px;
+ background:radial-gradient(circle at 90% 20%,#a83ca944,transparent 35%),
+ linear-gradient(110deg,#11152e,#21183d 55%,#092b48);
+ box-shadow:0 0 26px #7544c522;display:flex;
+ align-items:center;justify-content:space-between;gap:20px
+}
 .hero h1{font-size:clamp(27px,4vw,39px);margin:0 0 10px}
 .hero p{max-width:690px;line-height:1.6;color:#d5d9f2;margin:0}
 .hero-icon{font-size:70px;filter:drop-shadow(0 0 16px #a54dff)}
 .actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0}
-.action{min-height:112px;padding:17px 12px;border:1px solid #315675;border-radius:14px;background:linear-gradient(145deg,#102943,#071321);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;transition:.2s;color:white}
+.action{
+ min-height:112px;padding:17px 12px;border:1px solid #315675;
+ border-radius:14px;background:linear-gradient(145deg,#102943,#071321);
+ text-align:center;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:9px;
+ transition:.2s;color:white;width:100%
+}
 .action:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 0 16px #087dff33}
-.action .ico{font-size:27px}.action strong{font-size:14px}
-.section{margin-top:27px}
+.action .ico{font-size:27px}
+.action strong{font-size:14px}
+.section{margin-top:30px;scroll-margin-top:85px}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}
 .section-head h2{margin:0;font-size:21px}
 .section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
 .guidance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
-.guide,.programme,.empty-panel{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#0a2037,#04101e);padding:17px;min-width:0}
+.guide,.programme,.empty-panel,.mentor-card,.activity-card{
+ border:1px solid var(--line);border-radius:14px;
+ background:linear-gradient(145deg,#0a2037,#04101e);
+ padding:17px;min-width:0
+}
 .guide .ico{font-size:28px}
-.guide h3,.programme h3{font-size:15px;margin:10px 0 7px}
-.guide p,.programme p{font-size:12px;line-height:1.55;color:var(--muted);margin:0}
-.programmes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.guide h3,.programme h3,.mentor-card h3{font-size:15px;margin:10px 0 7px}
+.guide p,.programme p,.mentor-card p,.activity-card p{
+ font-size:12px;line-height:1.6;color:var(--muted);margin:0
+}
+.programmes,.mentor-grid,.activity-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px
+}
 .programme{display:flex;gap:13px;align-items:flex-start}
 .programme .ico{font-size:27px}
 .programme h3{margin:2px 0 7px}
-.pill{display:inline-block;margin-top:11px;padding:5px 9px;border-radius:20px;background:#123b58;color:#bfefff;font-size:10px;font-weight:bold}
+.pill{
+ display:inline-block;margin-top:11px;padding:5px 9px;
+ border-radius:20px;background:#123b58;color:#bfefff;
+ font-size:10px;font-weight:bold
+}
 .empty-panel{text-align:center;padding:27px 18px;color:var(--muted);line-height:1.6}
 .empty-panel .big{font-size:34px;margin-bottom:8px}
-.primary{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:9px;font-weight:800;font-size:12px;border:1px solid #1685bd;background:linear-gradient(110deg,#087dff,#0753c9);color:white}
-.cta{margin-top:26px;padding:22px;border:1px solid #176b91;border-radius:15px;background:linear-gradient(110deg,#071c31,#102943);display:flex;align-items:center;justify-content:space-between;gap:15px}
+.primary,.secondary,.danger{
+ display:inline-flex;align-items:center;justify-content:center;
+ padding:11px 16px;border-radius:9px;font-weight:800;
+ font-size:12px;border:1px solid #1685bd;color:white
+}
+.primary{background:linear-gradient(110deg,#087dff,#0753c9)}
+.secondary{background:#102943;border-color:#315675}
+.danger{background:#511c2a;border-color:#9c3548}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.mentor-card{display:flex;gap:14px;align-items:flex-start}
+.mentor-photo{
+ width:76px;height:76px;flex:0 0 76px;border-radius:50%;
+ object-fit:cover;border:1px solid #1685bd;background:#102943
+}
+.mentor-photo-placeholder{
+ width:76px;height:76px;flex:0 0 76px;border-radius:50%;
+ display:grid;place-items:center;background:#123b58;font-size:30px
+}
+.mentor-card h3{margin:2px 0 7px}
+.mentor-card .areas{margin-top:9px;color:#bfefff;font-size:11px;line-height:1.6}
+.activity-card h3{font-size:15px;margin:0 0 8px}
+.activity-card .meta{font-size:11px;color:#bfefff;margin-top:10px;line-height:1.7}
+.status{
+ display:inline-block;padding:5px 9px;border-radius:20px;
+ font-size:10px;font-weight:bold;text-transform:uppercase;
+ background:#26374b;color:#d9e9f8
+}
+.status.approved,.status.active{background:#123c31;color:#7cf0bc}
+.status.rejected,.status.cancelled{background:#48202a;color:#ffaaaa}
+.status.pending{background:#4a3b1c;color:#ffdc80}
+.cta{
+ margin-top:30px;padding:22px;border:1px solid #176b91;
+ border-radius:15px;background:linear-gradient(110deg,#071c31,#102943);
+ display:flex;align-items:center;justify-content:space-between;gap:15px
+}
 .cta h2{margin:0 0 7px;font-size:19px}
 .cta p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
 footer{text-align:center;padding:28px 10px;color:#8298ad;font-size:11px}
-.notice{display:none;position:fixed;inset:0;z-index:50;background:#000c;padding:16px;align-items:center;justify-content:center}
-.notice-box{width:100%;max-width:430px;padding:22px;border:1px solid #1685bd;border-radius:15px;background:#07182b;box-shadow:0 0 25px #087dff33}
+.notice{
+ display:none;position:fixed;inset:0;z-index:50;background:#000c;
+ padding:16px;align-items:center;justify-content:center;overflow-y:auto
+}
+.notice.show{display:flex}
+.notice-box{
+ width:100%;max-width:520px;max-height:92vh;overflow-y:auto;
+ padding:22px;border:1px solid #1685bd;border-radius:15px;
+ background:#07182b;box-shadow:0 0 25px #087dff33
+}
 .notice-box h2{margin:0 0 9px;color:var(--cyan)}
-.notice-box p{color:#c6d8e8;line-height:1.6;font-size:14px}
-.notice-box button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:9px;background:#087dff;color:white;font-weight:bold}
-@media(max-width:850px){.actions,.guidance{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.notice-box p{color:#c6d8e8;line-height:1.6;font-size:13px}
+.notice-box label{
+ display:block;margin:13px 0 6px;font-size:12px;
+ color:#c6d8e8;font-weight:bold
+}
+.notice-box input,.notice-box textarea,.notice-box select{
+ width:100%;padding:12px;border:1px solid #315675;
+ border-radius:8px;background:#031020;color:white;outline:none
+}
+.notice-box textarea{min-height:95px;resize:vertical}
+.notice-box input:focus,.notice-box textarea:focus{border-color:var(--cyan)}
+.modal-actions{display:flex;gap:9px;margin-top:17px}
+.modal-actions button{flex:1}
+.message{
+ display:none;margin:12px 0;padding:11px;border-radius:8px;
+ font-size:12px;line-height:1.5;background:#102943;color:#d9e9f8
+}
+.message.show{display:block}
+.message.error{background:#48202a;color:#ffb9b9}
+.message.success{background:#123c31;color:#a5f5d2}
+.loading{padding:22px;text-align:center;color:var(--muted)}
+.cta button{white-space:nowrap}
+@media(max-width:850px){
+ .actions,.guidance{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:560px){
-.topbar{padding:12px}.brand{font-size:17px}
-.page{padding:12px}.hero{padding:20px}.hero-icon{font-size:42px}
-.actions{gap:8px}.action{min-height:98px;padding:12px 7px}
-.action strong{font-size:12px}.guidance{gap:8px}.guide{padding:12px}
-.programmes{grid-template-columns:1fr}
-.cta{align-items:flex-start;flex-direction:column}
-.section-head h2{font-size:18px}
+ .topbar{padding:12px}.brand{font-size:17px}
+ .page{padding:12px}.hero{padding:20px}.hero-icon{font-size:42px}
+ .actions{gap:8px}.action{min-height:98px;padding:12px 7px}
+ .action strong{font-size:12px}.guidance{gap:8px}.guide{padding:12px}
+ .programmes,.mentor-grid,.activity-grid{grid-template-columns:1fr}
+ .mentor-card{gap:10px;padding:12px}
+ .mentor-photo,.mentor-photo-placeholder{width:60px;height:60px;flex-basis:60px}
+ .cta{align-items:flex-start;flex-direction:column}
+ .section-head h2{font-size:18px}
+ .modal-actions{flex-direction:column}
 }
 </style>
 </head>
 
 <body>
 <header class="topbar">
-<a class="home" href="./index.html">← Home</a>
-<div class="brand">Study Hub <span>Zim</span></div>
-<div class="user-state">Mentorships</div>
+ <a class="home" href="./index.html">← Home</a>
+ <div class="brand">Study Hub <span>Zim</span></div>
+ <div class="user-state" id="userState">Mentorships</div>
 </header>
 
 <main class="page">
 
 <section class="hero">
-<div>
-<h1>🤝 Mentorships</h1>
-<p>Get guidance, advice and support from experienced students and professionals. Find the right guidance for your studies, career and personal development.</p>
-</div>
-<div class="hero-icon" aria-hidden="true">🎓</div>
+ <div>
+  <h1>🤝 Mentorships</h1>
+  <p>Get guidance, advice and support from experienced students and professionals. Find the right guidance for your studies, career and personal development.</p>
+ </div>
+ <div class="hero-icon" aria-hidden="true">🎓</div>
 </section>
 
 <nav class="actions" aria-label="Mentorship actions">
-<a class="action" href="#mentors">
-<span class="ico">🔎</span>
-<strong>Find a Mentor</strong>
-</a>
-
-<a class="action" href="#programmes">
-<span class="ico">📚</span>
-<strong>Browse Programmes</strong>
-</a>
-
-<a class="action" href="#myMentorships">
-<span class="ico">🗂️</span>
-<strong>My Mentorships</strong>
-</a>
-
-<button class="action" type="button" onclick="showNotice('Mentor registration will collect your name, background, areas of guidance, programme interests and WhatsApp number with country code. The administrator must approve your application.')">
-<span class="ico">🌟</span>
-<strong>Apply to be a Mentor</strong>
-</button>
+ <a class="action" href="#mentors">
+  <span class="ico">🔎</span><strong>Find a Mentor</strong>
+ </a>
+ <a class="action" href="#programmes">
+  <span class="ico">📚</span><strong>Browse Programmes</strong>
+ </a>
+ <a class="action" href="#myMentorships">
+  <span class="ico">🗂️</span><strong>My Mentorships</strong>
+ </a>
+ <button class="action" type="button" onclick="openMentorForm()">
+  <span class="ico">🌟</span><strong>Apply to be a Mentor</strong>
+ </button>
 </nav>
 
 <section class="section">
-<div class="section-head">
-<div>
-<h2>How We Can Help</h2>
-<p>Choose the kind of guidance you are looking for.</p>
-</div>
-</div>
-
-<div class="guidance">
-<article class="guide">
-<div class="ico">📖</div>
-<h3>Academic Guidance</h3>
-<p>Study strategies, subject support, exam preparation and learning habits.</p>
-</article>
-
-<article class="guide">
-<div class="ico">🧭</div>
-<h3>Career Guidance</h3>
-<p>Explore career paths, university choices and professional development.</p>
-</article>
-
-<article class="guide">
-<div class="ico">🚀</div>
-<h3>Personal Development</h3>
-<p>Build confidence, productivity, time management and personal growth.</p>
-</article>
-
-<article class="guide">
-<div class="ico">🤝</div>
-<h3>Peer Support</h3>
-<p>Learn from experienced students and connect with people who understand your journey.</p>
-</article>
-</div>
+ <div class="section-head">
+  <div>
+   <h2>How We Can Help</h2>
+   <p>Choose the kind of guidance you are looking for.</p>
+  </div>
+ </div>
+ <div class="guidance">
+  <article class="guide">
+   <div class="ico">📖</div><h3>Academic Guidance</h3>
+   <p>Study strategies, subject support, exam preparation and learning habits.</p>
+  </article>
+  <article class="guide">
+   <div class="ico">🧭</div><h3>Career Guidance</h3>
+   <p>Explore career paths, university choices and professional development.</p>
+  </article>
+  <article class="guide">
+   <div class="ico">🚀</div><h3>Personal Development</h3>
+   <p>Build confidence, productivity, time management and personal growth.</p>
+  </article>
+  <article class="guide">
+   <div class="ico">🤝</div><h3>Peer Support</h3>
+   <p>Learn from experienced students and connect with people who understand your journey.</p>
+  </article>
+ </div>
 </section>
 
 <section class="section" id="programmes">
-<div class="section-head">
-<div>
-<h2>Mentorship Programmes</h2>
-<p>Explore the types of mentorship offered on Study Hub Zim.</p>
-</div>
-</div>
-
-<div class="programmes">
-<article class="programme">
-<div class="ico">🩺</div>
-<div>
-<h3>Medical Student Mentorship</h3>
-<p>Guidance for students navigating medical school, study methods and academic life.</p>
-<span class="pill">University students</span>
-</div>
-</article>
-
-<article class="programme">
-<div class="ico">🎓</div>
-<div>
-<h3>Pre-Med Mentorship</h3>
-<p>Guidance for O-Level and A-Level learners interested in pursuing medicine.</p>
-<span class="pill">O-Level & A-Level</span>
-</div>
-</article>
-
-<article class="programme">
-<div class="ico">💼</div>
-<div>
-<h3>Career Mentorship</h3>
-<p>Explore career options, professional pathways and future opportunities.</p>
-<span class="pill">All levels</span>
-</div>
-</article>
-
-<article class="programme">
-<div class="ico">🌱</div>
-<div>
-<h3>Skills & Personal Growth</h3>
-<p>Develop communication, leadership, confidence and practical life skills.</p>
-<span class="pill">All levels</span>
-</div>
-</article>
-</div>
+ <div class="section-head">
+  <div>
+   <h2>Mentorship Programmes</h2>
+   <p>Browse available programmes and submit an application.</p>
+  </div>
+ </div>
+ <div class="programmes" id="liveMentorshipProgrammes">
+  <div class="empty-panel" style="grid-column:1/-1">Loading available programmes...</div>
+ </div>
 </section>
-
-<section class="section" id="mentors">
-<div class="section-head">
-<div>
-<h2>Find a Mentor</h2>
-<p>Approved mentors will appear here when the mentorship directory is connected.</p>
-</div>
-</div>
-
-<div class="empty-panel">
-<div class="big">👥</div>
-<strong>Mentor directory is being prepared</strong><br>
-Approved mentor profiles and their available programmes will be displayed here. Only approved mentors will be visible.
-</div>
+  <section class="section" id="mentors">
+ <div class="section-head">
+  <div>
+   <h2>Find a Mentor</h2>
+   <p>Explore profiles of mentors approved by Study Hub Zim administrators.</p>
+  </div>
+ </div>
+ <div class="mentor-grid" id="liveMentors">
+  <div class="empty-panel" style="grid-column:1/-1">Loading approved mentors...</div>
+ </div>
 </section>
 
 <section class="section" id="myMentorships">
-<div class="section-head">
-<div>
-<h2>My Mentorships</h2>
-<p>View your applications and assigned mentor.</p>
-</div>
-</div>
-
-<div class="empty-panel">
-<div class="big">🗂️</div>
-<strong>Your mentorship activity will appear here</strong><br>
-Once you apply and are enrolled, you will see your programme and assigned mentor here.
-</div>
+ <div class="section-head">
+  <div>
+   <h2>My Mentorships</h2>
+   <p>Track your applications, enrolments and assigned mentors.</p>
+  </div>
+  <button class="secondary" type="button" onclick="loadMyMentorships()">Refresh</button>
+ </div>
+ <div id="myMentorshipContent">
+  <div class="empty-panel">
+   <div class="big">🗂️</div>
+   Sign in to view your mentorship activity.
+   <div class="card-actions" style="justify-content:center">
+    <a class="primary" href="./login.html">Sign in</a>
+   </div>
+  </div>
+ </div>
 </section>
 
 <section class="cta">
-<div>
-<h2>Want to make a difference?</h2>
-<p>Experienced students and professionals can apply to become mentors. Approved mentors connect with students through WhatsApp.</p>
-</div>
-<button class="primary" type="button" onclick="showNotice('Mentor registration will collect your full name, email, professional or academic background, areas of mentorship, programme interests and WhatsApp number with country code. The administrator must approve your application.')">
-Become a Mentor
-</button>
+ <div>
+  <h2>Want to make a difference?</h2>
+  <p>Experienced students and professionals can apply to become mentors. All applications are reviewed by an administrator before approval.</p>
+ </div>
+ <button class="primary" type="button" onclick="openMentorForm()">Become a Mentor</button>
 </section>
 
 </main>
+
 <footer>STUDY HUB ZIM · Learning today. Leading tomorrow.</footer>
 
-<div class="notice" id="notice" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
-<div class="notice-box">
-<h2 id="noticeTitle">Coming next</h2>
-<p id="noticeText"></p>
-<button type="button" onclick="closeNotice()">GOT IT</button>
-</div>
+<!-- APPLICATION MODAL -->
+<div class="notice" id="applicationModal" role="dialog" aria-modal="true">
+ <div class="notice-box">
+  <h2>Apply for a Mentorship Programme</h2>
+  <p id="applicationProgrammeName">Complete the short application below.</p>
+  <form id="programmeApplicationForm">
+   <label for="applicationMessage">Why would you like to join this programme?</label>
+   <textarea id="applicationMessage" maxlength="1500" required placeholder="Tell us briefly what guidance you are looking for..."></textarea>
+   <div class="message" id="applicationMessageStatus"></div>
+   <div class="modal-actions">
+    <button class="primary" id="submitProgrammeApplication" type="submit">Submit Application</button>
+    <button class="secondary" type="button" onclick="closeModal('applicationModal')">Cancel</button>
+   </div>
+  </form>
+ </div>
 </div>
 
+<!-- MENTOR REGISTRATION MODAL -->
+<div class="notice" id="mentorModal" role="dialog" aria-modal="true">
+ <div class="notice-box">
+  <h2>Apply to Become a Mentor</h2>
+  <p>Submit your details for administrator review. Your profile will only appear in the public mentor directory after approval.</p>
+  <form id="mentorApplicationForm">
+   <label for="mentorFullName">Full name</label>
+   <input id="mentorFullName" maxlength="120" required placeholder="Your full name">
+
+   <label for="mentorEmail">Email address</label>
+   <input id="mentorEmail" type="email" maxlength="180" required placeholder="you@example.com">
+
+   <label for="mentorWhatsApp">WhatsApp number with country code</label>
+   <input id="mentorWhatsApp" maxlength="30" required placeholder="+263...">
+
+   <label for="mentorBackground">Academic or professional background</label>
+   <textarea id="mentorBackground" maxlength="1500" required placeholder="Describe your education, experience or professional background..."></textarea>
+
+   <label for="mentorAreas">Areas where you can provide mentorship</label>
+   <input id="mentorAreas" maxlength="500" required placeholder="e.g. Medicine, A-Level Biology, Career Guidance">
+
+   <label for="mentorBio">Short public biography</label>
+   <textarea id="mentorBio" maxlength="700" required placeholder="Introduce yourself to students..."></textarea>
+
+   <div class="message" id="mentorMessageStatus"></div>
+   <div class="modal-actions">
+    <button class="primary" id="submitMentorApplication" type="submit">Submit for Approval</button>
+    <button class="secondary" type="button" onclick="closeModal('mentorModal')">Cancel</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-function showNotice(message){
-document.getElementById("noticeText").textContent=message;
-document.getElementById("notice").style.display="flex";
+/* =========================================================
+   STUDY HUB ZIM - MENTORSHIPS
+   Supabase connection
+========================================================= */
+
+const MENTORSHIP_SUPABASE_URL =
+ "https://igxmvgcqpcngkzrppqms.supabase.co";
+
+const MENTORSHIP_SUPABASE_KEY =
+ "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+
+const mentorshipDB = window.supabase.createClient(
+ MENTORSHIP_SUPABASE_URL,
+ MENTORSHIP_SUPABASE_KEY,
+ {
+  auth:{
+   storage:window.sessionStorage,
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true
+  }
+ }
+);
+
+let selectedProgrammeId = null;
+
+/* GENERAL HELPERS */
+
+function escapeMentorshipText(value){
+ return String(value ?? "").replace(/[&<>"']/g,function(character){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#039;"
+  }[character];
+ });
 }
 
-function closeNotice(){
-document.getElementById("notice").style.display="none";
+function showMessage(elementId,message,type=""){
+ const element=document.getElementById(elementId);
+ if(!element)return;
+ element.textContent=message;
+ element.className="message show"+(type?" "+type:"");
 }
 
-document.getElementById("notice").addEventListener("click",function(e){
-if(e.target===this)closeNotice();
+function clearMessage(elementId){
+ const element=document.getElementById(elementId);
+ if(!element)return;
+ element.textContent="";
+ element.className="message";
+}
+
+function openModal(id){
+ document.getElementById(id).classList.add("show");
+}
+
+function closeModal(id){
+ document.getElementById(id).classList.remove("show");
+}
+
+async function getMentorshipSession(){
+ const {data,error}=await mentorshipDB.auth.getSession();
+ if(error)throw error;
+ return data.session;
+}
+
+function requireLogin(){
+ window.location.href="./login.html";
+}
+
+function statusBadge(status){
+ const safeStatus=String(status||"pending").toLowerCase();
+ const allowed=["pending","approved","rejected","active","completed","cancelled"];
+ const finalStatus=allowed.includes(safeStatus)?safeStatus:"pending";
+ return '<span class="status '+finalStatus+'">'+
+  escapeMentorshipText(finalStatus)+'</span>';
+}
+
+function displayDate(value){
+ if(!value)return "Not available";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "Not available";
+ return date.toLocaleDateString();
+}
+
+/* LOAD ACTIVE PROGRAMMES */
+
+async function loadLiveMentorshipProgrammes(){
+ const container=document.getElementById("liveMentorshipProgrammes");
+
+ container.innerHTML=
+  '<div class="empty-panel" style="grid-column:1/-1">Loading available programmes...</div>';
+
+ const {data,error}=await mentorshipDB
+  .from("studyhub_mentorship_programmes")
+  .select("id,title,description,category,target_level")
+  .eq("status","active")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  container.innerHTML=
+   '<div class="empty-panel" style="grid-column:1/-1">Unable to load programmes. Please refresh the page.</div>';
+  console.error("Programme loading error:",error);
+  return;
+ }
+
+ if(!data||data.length===0){
+  container.innerHTML=
+   '<div class="empty-panel" style="grid-column:1/-1"><div class="big">📚</div><strong>No active programmes yet</strong><br>New mentorship programmes will appear here when administrators publish them.</div>';
+  return;
+ }
+
+ container.innerHTML=data.map(function(programme){
+  return `
+   <article class="programme">
+    <div class="ico">🎓</div>
+    <div style="flex:1">
+     <h3>${escapeMentorshipText(programme.title)}</h3>
+     <p>${escapeMentorshipText(programme.description||"No description provided.")}</p>
+     <span class="pill">${escapeMentorshipText(programme.category||"Mentorship")}</span>
+     <span class="pill">${escapeMentorshipText(programme.target_level||"All levels")}</span>
+     <div class="card-actions">
+      <button class="primary apply-programme-button"
+       type="button"
+       data-programme-id="${escapeMentorshipText(programme.id)}"
+       data-programme-title="${escapeMentorshipText(programme.title)}">
+       Apply Now
+      </button>
+     </div>
+    </div>
+   </article>
+  `;
+ }).join("");
+}
+
+/* OPEN PROGRAMME APPLICATION */
+
+document.getElementById("liveMentorshipProgrammes")
+ .addEventListener("click",function(event){
+
+  const button=event.target.closest(".apply-programme-button");
+  if(!button)return;
+
+  selectedProgrammeId=button.dataset.programmeId;
+
+  document.getElementById("applicationProgrammeName").textContent=
+   "You are applying for: "+button.dataset.programmeTitle;
+
+  document.getElementById("applicationMessage").value="";
+  clearMessage("applicationMessageStatus");
+
+  openModal("applicationModal");
+ });
+
+/* SUBMIT PROGRAMME APPLICATION */
+
+document.getElementById("programmeApplicationForm")
+ .addEventListener("submit",async function(event){
+
+  event.preventDefault();
+
+  const button=document.getElementById("submitProgrammeApplication");
+  const message=document.getElementById("applicationMessage").value.trim();
+
+  if(!selectedProgrammeId){
+   showMessage("applicationMessageStatus","Please select a programme.","error");
+   return;
+  }
+
+  if(!message){
+   showMessage("applicationMessageStatus","Please explain why you want to join.","error");
+   return;
+  }
+
+  button.disabled=true;
+  button.textContent="Submitting...";
+
+  try{
+   const session=await getMentorshipSession();
+
+   if(!session){
+    requireLogin();
+    return;
+   }
+
+   const {error}=await mentorshipDB
+    .from("studyhub_mentorship_applications")
+    .insert({
+     student_id:session.user.id,
+     programme_id:selectedProgrammeId,
+     message:message,
+     status:"pending"
+    });
+
+   if(error)throw error;
+
+   showMessage(
+    "applicationMessageStatus",
+    "Your application has been submitted successfully. You can follow its progress under My Mentorships.",
+    "success"
+   );
+
+   button.textContent="Application Submitted";
+
+   await loadMyMentorships();
+
+   setTimeout(function(){
+    closeModal("applicationModal");
+    document.getElementById("myMentorships").scrollIntoView({behavior:"smooth"});
+   },1200);
+
+  }catch(error){
+   console.error("Programme application error:",error);
+   showMessage(
+    "applicationMessageStatus",
+    error.message||"Unable to submit your application. Please try again.",
+    "error"
+   );
+  }finally{
+   button.disabled=false;
+   if(button.textContent==="Submitting..."){
+    button.textContent="Submit Application";
+   }
+  }
+ });
+  /* LOAD APPROVED MENTORS */
+
+async function loadApprovedMentors(){
+ const container=document.getElementById("liveMentors");
+
+ container.innerHTML=
+  '<div class="empty-panel" style="grid-column:1/-1">Loading approved mentors...</div>';
+
+ const {data,error}=await mentorshipDB
+  .from("studyhub_public_mentors")
+  .select("id,full_name,background,areas_of_mentorship,short_bio,profile_photo_url")
+  .order("full_name",{ascending:true});
+
+ if(error){
+  console.error("Mentor directory error:",error);
+  container.innerHTML=
+   '<div class="empty-panel" style="grid-column:1/-1">Unable to load mentors. Please refresh the page.</div>';
+  return;
+ }
+
+ if(!data||data.length===0){
+  container.innerHTML=
+   '<div class="empty-panel" style="grid-column:1/-1"><div class="big">👥</div><strong>No approved mentors yet</strong><br>Approved mentor profiles will appear here.</div>';
+  return;
+ }
+
+ container.innerHTML=data.map(function(mentor){
+
+  const areas=Array.isArray(mentor.areas_of_mentorship)
+   ?mentor.areas_of_mentorship.join(", ")
+   :String(mentor.areas_of_mentorship||"");
+
+  const photo=mentor.profile_photo_url&&
+   /^https?:\/\//i.test(mentor.profile_photo_url)
+   ?'<img class="mentor-photo" src="'+
+     escapeMentorshipText(mentor.profile_photo_url)+
+     '" alt="Mentor profile photo" loading="lazy">'
+   :'<div class="mentor-photo-placeholder">👤</div>';
+
+  return `
+   <article class="mentor-card">
+    ${photo}
+    <div style="flex:1;min-width:0">
+     <h3>${escapeMentorshipText(mentor.full_name)}</h3>
+     <p>${escapeMentorshipText(mentor.short_bio||"No biography provided.")}</p>
+     <p style="margin-top:8px">${escapeMentorshipText(mentor.background||"")}</p>
+     <div class="areas"><strong>Mentorship areas:</strong><br>
+      ${escapeMentorshipText(areas||"Not specified")}
+     </div>
+    </div>
+   </article>
+  `;
+ }).join("");
+}
+
+/* LOAD STUDENT APPLICATIONS AND ENROLMENTS */
+
+async function loadMyMentorships(){
+ const container=document.getElementById("myMentorshipContent");
+
+ container.innerHTML=
+  '<div class="loading">Loading your mentorship activity...</div>';
+
+ try{
+  const session=await getMentorshipSession();
+
+  if(!session){
+   container.innerHTML=`
+    <div class="empty-panel">
+     <div class="big">🔐</div>
+     <strong>Please sign in to view your mentorships.</strong>
+     <div class="card-actions" style="justify-content:center">
+      <a class="primary" href="./login.html">Sign in</a>
+     </div>
+    </div>`;
+   return;
+  }
+
+  const studentId=session.user.id;
+
+  const [applicationsResult,enrolmentsResult]=await Promise.all([
+
+   mentorshipDB
+    .from("studyhub_mentorship_applications")
+    .select("id,programme_id,message,status,created_at")
+    .eq("student_id",studentId)
+    .order("created_at",{ascending:false}),
+
+   mentorshipDB
+    .from("studyhub_mentorship_enrolments")
+    .select("id,application_id,programme_id,mentor_id,status,assigned_at")
+    .eq("student_id",studentId)
+    .order("assigned_at",{ascending:false})
+
+  ]);
+
+  if(applicationsResult.error)throw applicationsResult.error;
+  if(enrolmentsResult.error)throw enrolmentsResult.error;
+
+  const applications=applicationsResult.data||[];
+  const enrolments=enrolmentsResult.data||[];
+
+  const programmeIds=[
+   ...new Set([
+    ...applications.map(item=>item.programme_id),
+    ...enrolments.map(item=>item.programme_id)
+   ])
+  ];
+
+  const mentorIds=[
+   ...new Set(enrolments.map(item=>item.mentor_id).filter(Boolean))
+  ];
+
+  let programmes=[];
+  let mentors=[];
+
+  if(programmeIds.length){
+   const result=await mentorshipDB
+    .from("studyhub_mentorship_programmes")
+    .select("id,title,category,target_level")
+    .in("id",programmeIds);
+
+   if(result.error)throw result.error;
+   programmes=result.data||[];
+  }
+
+  if(mentorIds.length){
+   const result=await mentorshipDB
+    .from("studyhub_public_mentors")
+    .select("id,full_name,short_bio,areas_of_mentorship")
+    .in("id",mentorIds);
+
+   if(result.error)throw result.error;
+   mentors=result.data||[];
+  }
+
+  const programmeMap={};
+  programmes.forEach(item=>programmeMap[item.id]=item);
+
+  const mentorMap={};
+  mentors.forEach(item=>mentorMap[item.id]=item);
+
+  let html="";
+
+  html+='<div class="section-head"><div><h2>My Applications</h2><p>Track the decisions on your applications.</p></div></div>';
+
+  if(!applications.length){
+   html+='<div class="empty-panel"><div class="big">📄</div>You have not applied for a mentorship programme yet. Browse the available programmes above to get started.</div>';
+  }else{
+   html+='<div class="activity-grid">';
+
+   applications.forEach(function(application){
+    const programme=programmeMap[application.programme_id];
+
+    html+=`
+     <article class="activity-card">
+      <h3>${escapeMentorshipText(programme?.title||"Mentorship Programme")}</h3>
+      <p>${escapeMentorshipText(application.message||"No application message.")}</p>
+      <div class="meta">
+       Application status: ${statusBadge(application.status)}<br>
+       Submitted: ${displayDate(application.created_at)}
+      </div>
+     </article>`;
+   });
+
+   html+="</div>";
+  }
+
+  html+='<div class="section-head" style="margin-top:25px"><div><h2>My Enrolments</h2><p>Programmes you have been accepted into.</p></div></div>';
+
+  if(!enrolments.length){
+   html+='<div class="empty-panel"><div class="big">🎓</div>You do not have an enrolment yet. Approved applications will appear here.</div>';
+  }else{
+   html+='<div class="activity-grid">';
+
+   enrolments.forEach(function(enrolment){
+    const programme=programmeMap[enrolment.programme_id];
+    const mentor=mentorMap[enrolment.mentor_id];
+
+    html+=`
+     <article class="activity-card">
+      <h3>${escapeMentorshipText(programme?.title||"Mentorship Programme")}</h3>
+      <p><strong>Assigned mentor:</strong> ${
+       mentor
+        ?escapeMentorshipText(mentor.full_name)
+        :"Not assigned yet"
+      }</p>
+      ${
+       mentor&&mentor.short_bio
+        ?'<p style="margin-top:7px">'+escapeMentorshipText(mentor.short_bio)+'</p>'
+        :""
+      }
+      <div class="meta">
+       Enrolment status: ${statusBadge(enrolment.status)}<br>
+       Enrolled: ${displayDate(enrolment.assigned_at)}
+      </div>
+     </article>`;
+   });
+
+   html+="</div>";
+  }
+
+  container.innerHTML=html;
+
+ }catch(error){
+  console.error("My mentorships error:",error);
+  container.innerHTML=`
+   <div class="empty-panel">
+    <div class="big">⚠️</div>
+    Unable to load your mentorship activity.
+    <p>${escapeMentorshipText(error.message||"Please try again.")}</p>
+    <button class="secondary" onclick="loadMyMentorships()">Try Again</button>
+   </div>`;
+ }
+}
+
+/* MENTOR APPLICATION FORM */
+
+async function openMentorForm(){
+ clearMessage("mentorMessageStatus");
+
+ try{
+  const session=await getMentorshipSession();
+
+  if(!session){
+   alert("Please sign in before applying to become a mentor.");
+   requireLogin();
+   return;
+  }
+
+  const {data:existing,error}=await mentorshipDB
+   .from("studyhub_mentors")
+   .select("id,full_name,email,whatsapp_number,background,areas_of_mentorship,short_bio,approval_status")
+   .eq("user_id",session.user.id)
+   .maybeSingle();
+
+  if(error)throw error;
+
+  if(existing){
+   document.getElementById("mentorFullName").value=existing.full_name||"";
+   document.getElementById("mentorEmail").value=existing.email||session.user.email||"";
+   document.getElementById("mentorWhatsApp").value=existing.whatsapp_number||"";
+   document.getElementById("mentorBackground").value=existing.background||"";
+
+   document.getElementById("mentorAreas").value=
+    Array.isArray(existing.areas_of_mentorship)
+     ?existing.areas_of_mentorship.join(", ")
+     :existing.areas_of_mentorship||"";
+
+   document.getElementById("mentorBio").value=existing.short_bio||"";
+
+   showMessage(
+    "mentorMessageStatus",
+    "You have already submitted a mentor application. Current status: "+
+     existing.approval_status+
+     ". You can update your profile details below, but only an administrator can approve or reject it.",
+    "success"
+   );
+
+  }else{
+   document.getElementById("mentorFullName").value="";
+   document.getElementById("mentorEmail").value=session.user.email||"";
+   document.getElementById("mentorWhatsApp").value="";
+   document.getElementById("mentorBackground").value="";
+   document.getElementById("mentorAreas").value="";
+   document.getElementById("mentorBio").value="";
+  }
+
+  openModal("mentorModal");
+
+ }catch(error){
+  console.error("Mentor form error:",error);
+  alert("Unable to open the mentor application: "+error.message);
+ }
+}
+
+document.getElementById("mentorApplicationForm")
+ .addEventListener("submit",async function(event){
+
+  event.preventDefault();
+
+  const button=document.getElementById("submitMentorApplication");
+
+  const fullName=document.getElementById("mentorFullName").value.trim();
+  const email=document.getElementById("mentorEmail").value.trim();
+  const whatsapp=document.getElementById("mentorWhatsApp").value.trim();
+  const background=document.getElementById("mentorBackground").value.trim();
+  const areas=document.getElementById("mentorAreas").value
+   .split(",").map(value=>value.trim()).filter(Boolean);
+  const bio=document.getElementById("mentorBio").value.trim();
+
+  if(!fullName||!email||!whatsapp||!background||!areas.length||!bio){
+   showMessage("mentorMessageStatus","Please complete all the required fields.","error");
+   return;
+  }
+
+  button.disabled=true;
+  button.textContent="Submitting...";
+
+  try{
+   const session=await getMentorshipSession();
+
+   if(!session){
+    requireLogin();
+    return;
+   }
+
+   const payload={
+    full_name:fullName,
+    email:email,
+    whatsapp_number:whatsapp,
+    background:background,
+    areas_of_mentorship:areas,
+    short_bio:bio
+   };
+
+   const {data:existing,error:lookupError}=await mentorshipDB
+    .from("studyhub_mentors")
+    .select("id,approval_status")
+    .eq("user_id",session.user.id)
+    .maybeSingle();
+
+   if(lookupError)throw lookupError;
+
+   let result;
+
+   if(existing){
+    result=await mentorshipDB
+     .from("studyhub_mentors")
+     .update(payload)
+     .eq("user_id",session.user.id);
+   }else{
+    result=await mentorshipDB
+     .from("studyhub_mentors")
+     .insert({
+      ...payload,
+      user_id:session.user.id,
+      approval_status:"pending"
+     });
+   }
+
+   if(result.error)throw result.error;
+
+   showMessage(
+    "mentorMessageStatus",
+    existing
+     ?"Your mentor profile details have been updated. Your approval status remains controlled by the administrator."
+     :"Your mentor application has been submitted successfully. An administrator must approve it before your profile appears in Find a Mentor.",
+    "success"
+   );
+
+   button.textContent="Submitted";
+
+   setTimeout(function(){
+    closeModal("mentorModal");
+   },1800);
+
+  }catch(error){
+   console.error("Mentor application submission error:",error);
+   showMessage(
+    "mentorMessageStatus",
+    error.message||"Unable to submit your mentor application. Please try again.",
+    "error"
+   );
+  }finally{
+   button.disabled=false;
+   if(button.textContent==="Submitting..."){
+    button.textContent="Submit for Approval";
+   }
+  }
 });
-</script>
 
+/* AUTHENTICATION STATE */
+
+async function updateMentorshipUserState(){
+ const label=document.getElementById("userState");
+
+ try{
+  const session=await getMentorshipSession();
+
+  label.textContent=session
+   ?("Signed in: "+(session.user.email||"Student"))
+   :"Not signed in";
+
+ }catch(error){
+  console.error("Session check error:",error);
+  label.textContent="Mentorships";
+ }
+}
+
+mentorshipDB.auth.onAuthStateChange(function(){
+ updateMentorshipUserState();
+});
+
+/* MODAL BEHAVIOUR */
+
+document.querySelectorAll(".notice").forEach(function(modal){
+ modal.addEventListener("click",function(event){
+  if(event.target===modal){
+   modal.classList.remove("show");
+  }
+ });
+});
+
+document.addEventListener("keydown",function(event){
+ if(event.key==="Escape"){
+  document.querySelectorAll(".notice.show").forEach(function(modal){
+   modal.classList.remove("show");
+  });
+ }
+});
+
+/* START PAGE */
+
+async function initialiseMentorshipPage(){
+ await Promise.all([
+  updateMentorshipUserState(),
+  loadLiveMentorshipProgrammes(),
+  loadApprovedMentors(),
+  loadMyMentorships()
+ ]);
+}
+
+initialiseMentorshipPage();
+
+</script>
 </body>
 </html>
