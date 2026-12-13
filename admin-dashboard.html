@@ -3472,6 +3472,101 @@ return;
 }
 
 
+// CODE 4: MENTORSHIP APPLICATIONS & ENROLMENT TABS
+if(k==="mentorships" && action==="Applications & Enrolment"){
+
+ const status=$("workspaceStatus");
+
+ status.className="status";
+ status.innerHTML=`
+  <div style="width:100%;text-align:left">
+   <h2 style="color:#12d9ed;margin:8px 0 15px">
+    Applications & Enrolment
+   </h2>
+
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+
+    <button type="button" data-mentorship-tab="students"
+     style="padding:11px 14px;border-radius:8px;border:1px solid #12d9ed;background:#0753a4;color:white;font-weight:bold">
+     Student Applications
+    </button>
+
+    <button type="button" data-mentorship-tab="mentors"
+     style="padding:11px 14px;border-radius:8px;border:1px solid #315675;background:#07182b;color:white;font-weight:bold">
+     Mentor Applications
+    </button>
+
+    <button type="button" data-mentorship-tab="enrolled"
+     style="padding:11px 14px;border-radius:8px;border:1px solid #315675;background:#07182b;color:white;font-weight:bold">
+     Enrolled Students
+    </button>
+
+   </div>
+
+   <div id="mentorshipTabContent"
+    style="padding:18px;border:1px solid #164e73;border-radius:12px;background:#07182b">
+
+    <h3 style="color:#12d9ed;margin-top:0">
+     Student Applications
+    </h3>
+
+    <p style="color:#a8bfd5">
+     Student mentorship applications will appear here.
+     Administrators will be able to review, approve or reject applications.
+    </p>
+
+    <p style="color:#f5c76b;font-size:12px">
+     Database connection pending.
+    </p>
+
+   </div>
+  </div>
+ `;
+
+ const tabButtons=status.querySelectorAll("[data-mentorship-tab]");
+ const content=$("mentorshipTabContent");
+
+ const tabInfo={
+  students:{
+   title:"Student Applications",
+   description:"Student mentorship applications will appear here. Administrators will be able to review, approve or reject applications."
+  },
+  mentors:{
+   title:"Mentor Applications",
+   description:"People applying to become mentors will appear here. Administrators will be able to review, approve or reject mentor applications."
+  },
+  enrolled:{
+   title:"Enrolled Students",
+   description:"Approved students, their mentorship programmes and their assigned mentors will appear here."
+  }
+ };
+
+ tabButtons.forEach(button=>{
+  button.addEventListener("click",()=>{
+   const selected=button.dataset.mentorshipTab;
+   const info=tabInfo[selected];
+
+   tabButtons.forEach(other=>{
+    other.style.background="#07182b";
+    other.style.borderColor="#315675";
+   });
+
+   button.style.background="#0753a4";
+   button.style.borderColor="#12d9ed";
+
+   content.innerHTML=`
+    <h3 style="color:#12d9ed;margin-top:0">${info.title}</h3>
+    <p style="color:#a8bfd5">${info.description}</p>
+    <p style="color:#f5c76b;font-size:12px">
+     Database connection pending.
+    </p>
+   `;
+  });
+ });
+
+ return;
+}
+
 
  $("workspaceStatus").className="status";
  $("workspaceStatus").textContent=
