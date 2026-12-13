@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020914">
+<title>Mentorships | StudyHub ZIM</title>
+
+<style>
+*{box-sizing:border-box}
+:root{--bg:#020914;--panel:#07182b;--blue:#087dff;--cyan:#12d9ed;--muted:#a8bfd5;--line:#164e73}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#0b2341 0%,#020914 55%,#000 100%);color:#f3f8ff;font-family:Arial,Helvetica,sans-serif}
+a{text-decoration:none;color:inherit}
+button{font:inherit;cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;background:#031020f2;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:900}.brand span{color:var(--cyan)}
+.home{color:#bfefff;font-size:13px}
+.user-state{font-size:12px;color:var(--muted)}
+.page{max-width:1250px;margin:auto;padding:22px}
+.hero{padding:30px;border:1px solid #534184;border-radius:18px;background:radial-gradient(circle at 90% 20%,#a83ca944,transparent 35%),linear-gradient(110deg,#11152e,#21183d 55%,#092b48);box-shadow:0 0 26px #7544c522;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.hero h1{font-size:clamp(27px,4vw,39px);margin:0 0 10px}
+.hero p{max-width:690px;line-height:1.6;color:#d5d9f2;margin:0}
+.hero-icon{font-size:70px;filter:drop-shadow(0 0 16px #a54dff)}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0}
+.action{min-height:112px;padding:17px 12px;border:1px solid #315675;border-radius:14px;background:linear-gradient(145deg,#102943,#071321);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;transition:.2s;color:white}
+.action:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 0 16px #087dff33}
+.action .ico{font-size:27px}.action strong{font-size:14px}
+.section{margin-top:27px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}
+.section-head h2{margin:0;font-size:21px}
+.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.guidance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.guide,.programme,.empty-panel{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#0a2037,#04101e);padding:17px;min-width:0}
+.guide .ico{font-size:28px}
+.guide h3,.programme h3{font-size:15px;margin:10px 0 7px}
+.guide p,.programme p{font-size:12px;line-height:1.55;color:var(--muted);margin:0}
+.programmes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.programme{display:flex;gap:13px;align-items:flex-start}
+.programme .ico{font-size:27px}
+.programme h3{margin:2px 0 7px}
+.pill{display:inline-block;margin-top:11px;padding:5px 9px;border-radius:20px;background:#123b58;color:#bfefff;font-size:10px;font-weight:bold}
+.empty-panel{text-align:center;padding:27px 18px;color:var(--muted);line-height:1.6}
+.empty-panel .big{font-size:34px;margin-bottom:8px}
+.primary{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:9px;font-weight:800;font-size:12px;border:1px solid #1685bd;background:linear-gradient(110deg,#087dff,#0753c9);color:white}
+.cta{margin-top:26px;padding:22px;border:1px solid #176b91;border-radius:15px;background:linear-gradient(110deg,#071c31,#102943);display:flex;align-items:center;justify-content:space-between;gap:15px}
+.cta h2{margin:0 0 7px;font-size:19px}
+.cta p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+footer{text-align:center;padding:28px 10px;color:#8298ad;font-size:11px}
+.notice{display:none;position:fixed;inset:0;z-index:50;background:#000c;padding:16px;align-items:center;justify-content:center}
+.notice-box{width:100%;max-width:430px;padding:22px;border:1px solid #1685bd;border-radius:15px;background:#07182b;box-shadow:0 0 25px #087dff33}
+.notice-box h2{margin:0 0 9px;color:var(--cyan)}
+.notice-box p{color:#c6d8e8;line-height:1.6;font-size:14px}
+.notice-box button{width:100%;margin-top:12px;padding:12px;border:0;border-radius:9px;background:#087dff;color:white;font-weight:bold}
+@media(max-width:850px){.actions,.guidance{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+.topbar{padding:12px}.brand{font-size:17px}
+.page{padding:12px}.hero{padding:20px}.hero-icon{font-size:42px}
+.actions{gap:8px}.action{min-height:98px;padding:12px 7px}
+.action strong{font-size:12px}.guidance{gap:8px}.guide{padding:12px}
+.programmes{grid-template-columns:1fr}
+.cta{align-items:flex-start;flex-direction:column}
+.section-head h2{font-size:18px}
+}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+<a class="home" href="./index.html">← Home</a>
+<div class="brand">Studyhub Zim <span>Hub</span></div>
+<div class="user-state">Mentorships</div>
+</header>
+
+<main class="page">
+
+<section class="hero">
+<div>
+<h1>🤝 Mentorships</h1>
+<p>Get guidance, advice and support from experienced students and professionals. Find the right guidance for your studies, career and personal development.</p>
+</div>
+<div class="hero-icon" aria-hidden="true">🎓</div>
+</section>
+
+<nav class="actions" aria-label="Mentorship actions">
+<a class="action" href="#mentors">
+<span class="ico">🔎</span>
+<strong>Find a Mentor</strong>
+</a>
+
+<a class="action" href="#programmes">
+<span class="ico">📚</span>
+<strong>Browse Programmes</strong>
+</a>
+
+<a class="action" href="#myMentorships">
+<span class="ico">🗂️</span>
+<strong>My Mentorships</strong>
+</a>
+
+<button class="action" type="button" onclick="showNotice('Mentor registration will collect your name, background, areas of guidance, programme interests and WhatsApp number with country code. The administrator must approve your application.')">
+<span class="ico">🌟</span>
+<strong>Apply to be a Mentor</strong>
+</button>
+</nav>
+
+<section class="section">
+<div class="section-head">
+<div>
+<h2>How We Can Help</h2>
+<p>Choose the kind of guidance you are looking for.</p>
+</div>
+</div>
+
+<div class="guidance">
+<article class="guide">
+<div class="ico">📖</div>
+<h3>Academic Guidance</h3>
+<p>Study strategies, subject support, exam preparation and learning habits.</p>
+</article>
+
+<article class="guide">
+<div class="ico">🧭</div>
+<h3>Career Guidance</h3>
+<p>Explore career paths, university choices and professional development.</p>
+</article>
+
+<article class="guide">
+<div class="ico">🚀</div>
+<h3>Personal Development</h3>
+<p>Build confidence, productivity, time management and personal growth.</p>
+</article>
+
+<article class="guide">
+<div class="ico">🤝</div>
+<h3>Peer Support</h3>
+<p>Learn from experienced students and connect with people who understand your journey.</p>
+</article>
+</div>
+</section>
+
+<section class="section" id="programmes">
+<div class="section-head">
+<div>
+<h2>Mentorship Programmes</h2>
+<p>Explore the types of mentorship offered on Study Hub Zim.</p>
+</div>
+</div>
+
+<div class="programmes">
+<article class="programme">
+<div class="ico">🩺</div>
+<div>
+<h3>Medical Student Mentorship</h3>
+<p>Guidance for students navigating medical school, study methods and academic life.</p>
+<span class="pill">University students</span>
+</div>
+</article>
+
+<article class="programme">
+<div class="ico">🎓</div>
+<div>
+<h3>Pre-Med Mentorship</h3>
+<p>Guidance for O-Level and A-Level learners interested in pursuing medicine.</p>
+<span class="pill">O-Level & A-Level</span>
+</div>
+</article>
+
+<article class="programme">
+<div class="ico">💼</div>
+<div>
+<h3>Career Mentorship</h3>
+<p>Explore career options, professional pathways and future opportunities.</p>
+<span class="pill">All levels</span>
+</div>
+</article>
+
+<article class="programme">
+<div class="ico">🌱</div>
+<div>
+<h3>Skills & Personal Growth</h3>
+<p>Develop communication, leadership, confidence and practical life skills.</p>
+<span class="pill">All levels</span>
+</div>
+</article>
+</div>
+</section>
+
+<section class="section" id="mentors">
+<div class="section-head">
+<div>
+<h2>Find a Mentor</h2>
+<p>Approved mentors will appear here when the mentorship directory is connected.</p>
+</div>
+</div>
+
+<div class="empty-panel">
+<div class="big">👥</div>
+<strong>Mentor directory is being prepared</strong><br>
+Approved mentor profiles and their available programmes will be displayed here. Only approved mentors will be visible.
+</div>
+</section>
+
+<section class="section" id="myMentorships">
+<div class="section-head">
+<div>
+<h2>My Mentorships</h2>
+<p>View your applications and assigned mentor.</p>
+</div>
+</div>
+
+<div class="empty-panel">
+<div class="big">🗂️</div>
+<strong>Your mentorship activity will appear here</strong><br>
+Once you apply and are enrolled, you will see your programme and assigned mentor here.
+</div>
+</section>
+
+<section class="cta">
+<div>
+<h2>Want to make a difference?</h2>
+<p>Experienced students and professionals can apply to become mentors. Approved mentors connect with students through WhatsApp.</p>
+</div>
+<button class="primary" type="button" onclick="showNotice('Mentor registration will collect your full name, email, professional or academic background, areas of mentorship, programme interests and WhatsApp number with country code. The administrator must approve your application.')">
+Become a Mentor
+</button>
+</section>
+
+</main>
+
+<footer>STUDYHUB ZIM· Learning today. Leading tomorrow.</footer>
+
+<div class="notice" id="notice" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+<div class="notice-box">
+<h2 id="noticeTitle">Coming next</h2>
+<p id="noticeText"></p>
+<button type="button" onclick="closeNotice()">GOT IT</button>
+</div>
+</div>
+
+<script>
+function showNotice(message){
+document.getElementById("noticeText").textContent=message;
+document.getElementById("notice").style.display="flex";
+}
+
+function closeNotice(){
+document.getElementById("notice").style.display="none";
+}
+
+document.getElementById("notice").addEventListener("click",function(e){
+if(e.target===this)closeNotice();
+});
+</script>
+
+</body>
+</html>
