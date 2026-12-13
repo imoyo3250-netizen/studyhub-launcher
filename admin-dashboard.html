@@ -3193,6 +3193,147 @@ async function changeCompetitionPublication(index,publish){
 
 async function actionNotice(k,i){
   const action=workspaces[k][2][i][1];
+ 
+ // CODE 18: ADD MENTORSHIP PROGRAMMES
+
+ if(k==="mentorships" && action==="Add Mentorship Programmes"){
+
+  const status=$("workspaceStatus");
+  status.className="status";
+
+  status.innerHTML=`
+   <div style="width:100%;max-width:750px;text-align:left">
+    <h2 style="color:#12d9ed;margin-top:8px">
+     Add Mentorship Programme
+    </h2>
+
+    <p style="color:#a8bfd5">
+     Create a programme that students can browse and apply to.
+    </p>
+
+    <form id="addMentorshipProgrammeForm"
+     style="display:grid;gap:14px">
+
+     <label style="color:white">
+      Programme title
+      <input id="mentorshipProgrammeTitle" required maxlength="150"
+       placeholder="e.g. Medical School Mentorship"
+       style="display:block;width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #315675;background:#07182b;color:white">
+     </label>
+
+     <label style="color:white">
+      Description
+      <textarea id="mentorshipProgrammeDescription" required rows="4"
+       placeholder="Explain what students will learn or receive..."
+       style="display:block;width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #315675;background:#07182b;color:white"></textarea>
+     </label>
+
+     <label style="color:white">
+      Category
+      <input id="mentorshipProgrammeCategory"
+       placeholder="e.g. Academic, Career, Medical"
+       style="display:block;width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #315675;background:#07182b;color:white">
+     </label>
+
+     <label style="color:white">
+      Target student level
+      <select id="mentorshipProgrammeLevel"
+       style="display:block;width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #315675;background:#07182b;color:white">
+       <option value="All levels">All levels</option>
+       <option value="University">University</option>
+       <option value="A-Level">A-Level</option>
+       <option value="O-Level">O-Level</option>
+      </select>
+     </label>
+
+     <label style="color:white">
+      Programme status
+      <select id="mentorshipProgrammeStatus"
+       style="display:block;width:100%;box-sizing:border-box;padding:12px;margin-top:6px;border-radius:8px;border:1px solid #315675;background:#07182b;color:white">
+       <option value="active">Active — visible to students</option>
+       <option value="inactive">Inactive — hidden from students</option>
+      </select>
+     </label>
+
+     <button type="submit"
+      style="padding:13px;border:0;border-radius:8px;background:#0753a4;color:white;font-weight:bold;cursor:pointer">
+      Save Mentorship Programme
+     </button>
+
+     <p id="mentorshipProgrammeFormStatus"
+      style="color:#a8bfd5"></p>
+    </form>
+   </div>
+  `;
+
+  const form=$("addMentorshipProgrammeForm");
+  const formStatus=$("mentorshipProgrammeFormStatus");
+
+  form.addEventListener("submit",async event=>{
+
+   event.preventDefault();
+
+   const title=$("mentorshipProgrammeTitle").value.trim();
+   const description=$("mentorshipProgrammeDescription").value.trim();
+   const category=$("mentorshipProgrammeCategory").value.trim();
+   const targetLevel=$("mentorshipProgrammeLevel").value;
+   const programmeStatus=$("mentorshipProgrammeStatus").value;
+
+   if(!title || !description){
+    formStatus.style.color="#ff8585";
+    formStatus.textContent="Please enter the programme title and description.";
+    return;
+   }
+
+   const submitButton=form.querySelector('button[type="submit"]');
+   submitButton.disabled=true;
+   submitButton.textContent="Saving programme...";
+
+   formStatus.style.color="#a8bfd5";
+   formStatus.textContent="Please wait...";
+
+   try{
+
+    const {data,error}=await db
+     .from("studyhub_mentorship_programmes")
+     .insert([{
+      title:title,
+      description:description,
+      category:category||null,
+      target_level:targetLevel,
+      status:programmeStatus
+     }])
+     .select()
+     .single();
+
+    if(error) throw error;
+
+    form.reset();
+
+    formStatus.style.color="#57df9b";
+    formStatus.textContent=
+     "Programme created successfully!";
+
+    alert("Mentorship programme created successfully.");
+
+   }catch(error){
+
+    console.error("Add mentorship programme error:",error);
+
+    formStatus.style.color="#ff8585";
+    formStatus.textContent=
+     "Could not save programme: "+(error.message||"Unknown error");
+
+   }finally{
+
+    submitButton.disabled=false;
+    submitButton.textContent="Save Mentorship Programme";
+   }
+  });
+
+  return;
+ }
+
  // CODE 4B: RUN SCHOLARSHIP DETECTION
 if(k==="scholarships" && action==="Run Scholarship Detection"){
 
