@@ -3472,12 +3472,14 @@ return;
 }
 
 
-// CODE 4: MENTORSHIP APPLICATIONS & ENROLMENT TABS
+
+// CODE 15: LIVE STUDENT MENTORSHIP APPLICATIONS
+
 if(k==="mentorships" && action==="Applications & Enrolment"){
 
  const status=$("workspaceStatus");
-
  status.className="status";
+
  status.innerHTML=`
   <div style="width:100%;text-align:left">
    <h2 style="color:#12d9ed;margin:8px 0 15px">
@@ -3485,7 +3487,6 @@ if(k==="mentorships" && action==="Applications & Enrolment"){
    </h2>
 
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
-
     <button type="button" data-mentorship-tab="students"
      style="padding:11px 14px;border-radius:8px;border:1px solid #12d9ed;background:#0753a4;color:white;font-weight:bold">
      Student Applications
@@ -3500,25 +3501,10 @@ if(k==="mentorships" && action==="Applications & Enrolment"){
      style="padding:11px 14px;border-radius:8px;border:1px solid #315675;background:#07182b;color:white;font-weight:bold">
      Enrolled Students
     </button>
-
    </div>
 
    <div id="mentorshipTabContent"
     style="padding:18px;border:1px solid #164e73;border-radius:12px;background:#07182b">
-
-    <h3 style="color:#12d9ed;margin-top:0">
-     Student Applications
-    </h3>
-
-    <p style="color:#a8bfd5">
-     Student mentorship applications will appear here.
-     Administrators will be able to review, approve or reject applications.
-    </p>
-
-    <p style="color:#f5c76b;font-size:12px">
-     Database connection pending.
-    </p>
-
    </div>
   </div>
  `;
@@ -3526,25 +3512,225 @@ if(k==="mentorships" && action==="Applications & Enrolment"){
  const tabButtons=status.querySelectorAll("[data-mentorship-tab]");
  const content=$("mentorshipTabContent");
 
- const tabInfo={
-  students:{
-   title:"Student Applications",
-   description:"Student mentorship applications will appear here. Administrators will be able to review, approve or reject applications."
-  },
-  mentors:{
-   title:"Mentor Applications",
-   description:"People applying to become mentors will appear here. Administrators will be able to review, approve or reject mentor applications."
-  },
-  enrolled:{
-   title:"Enrolled Students",
-   description:"Approved students, their mentorship programmes and their assigned mentors will appear here."
+ const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[char]));
+
+ async function loadStudentApplications(){
+
+  content.innerHTML=`
+   <h3 style="color:#12d9ed;margin-top:0">Student Applications</h3>
+   <p style="color:#a8bfd5">Loading applications...</p>
+  `;
+
+  try{
+
+   const {data:applications,error:appError}=await db
+    .from("studyhub_mentorship_applications")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+   if(appError) throw appError;
+
+   if(!applications || applications.length===0){
+    content.innerHTML=`
+     <h3 style="color:#12d9ed;margin-top:0">Student Applications</h3>
+     <p style="color:#a8bfd5">No student applications have been submitted yet.</p>
+    `;
+    return;
+   }
+
+   const studentIds=[...new Set(applications.map(app=>app.student_id))];
+   const programmeIds=[...new Set(applications.map(app=>app.programme_id))];
+
+   const [profilesResult,programmesResult]=await Promise.all([
+
+    db.from("profiles")
+     .select("id,full_name,username")
+     .in("id",studentIds),
+
+    db.from("studyhub_mentorship_programmes")
+     .select("id,title")
+     .in("id",programmeIds)
+
+   ]);
+
+   if(profilesResult.error) throw profilesResult.error;
+   if(programmesResult.error) throw programmesResult.error;
+
+   const profilesById={};
+   (profilesResult.data||[]).forEach(profile=>{
+    profilesById[profile.id]=profile;
+   });
+
+   const programmesById={};
+   (programmesResult.data||[]).forEach(programme=>{
+    programmesById[programme.id]=programme;
+   });
+
+   content.innerHTML=`
+    <h3 style="color:#12d9ed;margin-top:0">Student Applications</h3>
+    <p style="color:#a8bfd5">
+     Review applications submitted by students. Approving an application
+     automatically creates an enrolment without assigning a mentor yet.
+    </p>
+
+    <p style="color:#12d9ed">
+     Total applications: <strong>${applications.length}</strong>
+    </p>
+
+    <div id="mentorshipStudentApplicationList"
+     style="display:grid;gap:14px"></div>
+   `;
+
+   const list=$("mentorshipStudentApplicationList");
+
+   applications.forEach(app=>{
+
+    const student=profilesById[app.student_id]||{};
+    const programme=programmesById[app.programme_id]||{};
+
+    const studentName=student.full_name||student.username||"Student";
+    const programmeName=programme.title||"Programme unavailable";
+    const date=app.created_at
+     ?new Date(app.created_at).toLocaleString()
+     :"Date unavailable";
+
+    const isPending=app.status==="pending";
+
+    const card=document.createElement("div");
+
+    card.style.cssText=`
+     padding:16px;
+     border:1px solid #315675;
+     border-radius:10px;
+     background:#0a2038;
+    `;
+
+    card.innerHTML=`
+     <h4 style="color:white;margin:0 0 10px">
+      ${escapeHTML(studentName)}
+     </h4>
+
+     <p style="color:#12d9ed;margin:5px 0">
+      Programme: ${escapeHTML(programmeName)}
+     </p>
+
+     <p style="color:#a8bfd5;margin:5px 0">
+      Application date: ${escapeHTML(date)}
+     </p>
+
+     <p style="color:#a8bfd5;margin:10px 0">
+      Message: ${escapeHTML(app.message||"No message provided")}
+     </p>
+
+     <p style="color:${isPending?"#f5c76b":app.status==="approved"?"#57df9b":"#ff8585"}">
+      Status: <strong>${escapeHTML(app.status)}</strong>
+     </p>
+
+     ${
+      isPending
+      ?`
+       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button type="button" data-review-application="${app.id}"
+         data-decision="approved"
+         style="padding:10px 16px;border:0;border-radius:7px;background:#16834b;color:white;font-weight:bold">
+         Approve
+        </button>
+
+        <button type="button" data-review-application="${app.id}"
+         data-decision="rejected"
+         style="padding:10px 16px;border:0;border-radius:7px;background:#a83242;color:white;font-weight:bold">
+         Reject
+        </button>
+       </div>
+      `
+      :""
+     }
+    `;
+
+    list.appendChild(card);
+   });
+
+  }catch(error){
+
+   console.error("Student mentorship applications error:",error);
+
+   content.innerHTML=`
+    <h3 style="color:#12d9ed">Student Applications</h3>
+    <p style="color:#ff8585">
+     Could not load applications.
+    </p>
+    <p style="color:#a8bfd5">
+     ${escapeHTML(error.message||"Unknown database error")}
+    </p>
+    <button type="button" id="retryMentorshipApplications"
+     style="padding:10px 15px;border:0;border-radius:7px;background:#0753a4;color:white">
+     Try Again
+    </button>
+   `;
+
+   $("retryMentorshipApplications")?.addEventListener("click",loadStudentApplications);
   }
- };
+ }
+
+ content.addEventListener("click",async event=>{
+
+  const button=event.target.closest("[data-review-application]");
+
+  if(!button) return;
+
+  const applicationId=button.dataset.reviewApplication;
+  const decision=button.dataset.decision;
+
+  const decisionLabel=decision==="approved"?"approve":"reject";
+
+  if(!confirm(`Are you sure you want to ${decisionLabel} this application?`)){
+   return;
+  }
+
+  const buttons=content.querySelectorAll("[data-review-application]");
+  buttons.forEach(item=>item.disabled=true);
+
+  button.textContent="Processing...";
+
+  try{
+
+   const {error}=await db.rpc("admin_review_mentorship_application",{
+    p_application_id:applicationId,
+    p_decision:decision
+   });
+
+   if(error) throw error;
+
+   alert(
+    decision==="approved"
+    ?"Application approved. The student has been enrolled in the programme."
+    :"Application rejected successfully."
+   );
+
+   await loadStudentApplications();
+
+  }catch(error){
+
+   console.error("Application review error:",error);
+
+   alert("Could not review application: "+(error.message||"Unknown error"));
+
+   buttons.forEach(item=>item.disabled=false);
+   button.textContent=decision==="approved"?"Approve":"Reject";
+  }
+ });
 
  tabButtons.forEach(button=>{
+
   button.addEventListener("click",()=>{
+
    const selected=button.dataset.mentorshipTab;
-   const info=tabInfo[selected];
 
    tabButtons.forEach(other=>{
     other.style.background="#07182b";
@@ -3554,18 +3740,31 @@ if(k==="mentorships" && action==="Applications & Enrolment"){
    button.style.background="#0753a4";
    button.style.borderColor="#12d9ed";
 
-   content.innerHTML=`
-    <h3 style="color:#12d9ed;margin-top:0">${info.title}</h3>
-    <p style="color:#a8bfd5">${info.description}</p>
-    <p style="color:#f5c76b;font-size:12px">
-     Database connection pending.
-    </p>
-   `;
+   if(selected==="students"){
+    loadStudentApplications();
+   }else if(selected==="mentors"){
+    content.innerHTML=`
+     <h3 style="color:#12d9ed">Mentor Applications</h3>
+     <p style="color:#a8bfd5">
+      This tab will be connected in the next step.
+     </p>
+    `;
+   }else{
+    content.innerHTML=`
+     <h3 style="color:#12d9ed">Enrolled Students</h3>
+     <p style="color:#a8bfd5">
+      This tab will be connected in a later step.
+     </p>
+    `;
+   }
   });
  });
 
+ loadStudentApplications();
+
  return;
 }
+
 
 
  $("workspaceStatus").className="status";
