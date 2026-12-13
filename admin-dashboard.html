@@ -3865,6 +3865,167 @@ if(k==="mentorships" && action==="Applications & Enrolment"){
  }
 
 
+ // CODE 17A: LOAD ENROLLED MENTORSHIP STUDENTS
+
+ async function loadEnrolledStudents(){
+
+  content.innerHTML=`
+   <h3 style="color:#12d9ed">Enrolled Students</h3>
+   <p style="color:#a8bfd5">Loading enrolled students...</p>
+  `;
+
+  try{
+
+   const {data:enrolments,error}=await db
+    .from("studyhub_mentorship_enrolments")
+    .select("*")
+    .order("assigned_at",{ascending:false});
+
+   if(error) throw error;
+
+   if(!enrolments || enrolments.length===0){
+    content.innerHTML=`
+     <h3 style="color:#12d9ed">Enrolled Students</h3>
+     <p style="color:#a8bfd5">No students have been enrolled yet.</p>
+    `;
+    return;
+   }
+
+   const studentIds=[...new Set(enrolments.map(item=>item.student_id).filter(Boolean))];
+   const programmeIds=[...new Set(enrolments.map(item=>item.programme_id).filter(Boolean))];
+   const mentorIds=[...new Set(enrolments.map(item=>item.mentor_id).filter(Boolean))];
+
+   const [studentsResult,programmesResult,mentorsResult]=await Promise.all([
+
+    db.from("profiles")
+     .select("id,full_name,username")
+     .in("id",studentIds),
+
+    db.from("studyhub_mentorship_programmes")
+     .select("id,title")
+     .in("id",programmeIds),
+
+    mentorIds.length
+     ?db.from("studyhub_mentors")
+       .select("id,full_name")
+       .in("id",mentorIds)
+     :Promise.resolve({data:[],error:null})
+
+   ]);
+
+   if(studentsResult.error) throw studentsResult.error;
+   if(programmesResult.error) throw programmesResult.error;
+   if(mentorsResult.error) throw mentorsResult.error;
+
+   const studentsById={};
+   (studentsResult.data||[]).forEach(item=>{
+    studentsById[item.id]=item;
+   });
+
+   const programmesById={};
+   (programmesResult.data||[]).forEach(item=>{
+    programmesById[item.id]=item;
+   });
+
+   const mentorsById={};
+   (mentorsResult.data||[]).forEach(item=>{
+    mentorsById[item.id]=item;
+   });
+
+   content.innerHTML=`
+    <h3 style="color:#12d9ed;margin-top:0">Enrolled Students</h3>
+
+    <p style="color:#a8bfd5">
+     Students whose mentorship applications have been approved.
+    </p>
+
+    <p style="color:#12d9ed">
+     Total enrolments: <strong>${enrolments.length}</strong>
+    </p>
+
+    <div id="mentorshipEnrolledList" style="display:grid;gap:14px"></div>
+   `;
+
+   const list=$("mentorshipEnrolledList");
+
+   enrolments.forEach(enrolment=>{
+
+    const student=studentsById[enrolment.student_id]||{};
+    const programme=programmesById[enrolment.programme_id]||{};
+    const mentor=enrolment.mentor_id
+     ?mentorsById[enrolment.mentor_id]
+     :null;
+
+    const studentName=student.full_name||student.username||"Student";
+    const programmeName=programme.title||"Programme unavailable";
+    const mentorName=mentor?.full_name||"Not assigned yet";
+
+    const assignedDate=enrolment.assigned_at
+     ?new Date(enrolment.assigned_at).toLocaleString()
+     :"Date unavailable";
+
+    const card=document.createElement("div");
+
+    card.style.cssText=`
+     padding:16px;
+     border:1px solid #315675;
+     border-radius:10px;
+     background:#0a2038;
+    `;
+
+    card.innerHTML=`
+     <h4 style="color:white;margin:0 0 10px">
+      ${escapeMentorshipHTML(studentName)}
+     </h4>
+
+     <p style="color:#12d9ed">
+      Programme: ${escapeMentorshipHTML(programmeName)}
+     </p>
+
+     <p style="color:#a8bfd5">
+      Assigned mentor: ${escapeMentorshipHTML(mentorName)}
+     </p>
+
+     <p style="color:#a8bfd5">
+      Enrolment date: ${escapeMentorshipHTML(assignedDate)}
+     </p>
+
+     <p style="color:#57df9b">
+      Status: <strong>${escapeMentorshipHTML(enrolment.status||"active")}</strong>
+     </p>
+    `;
+
+    list.appendChild(card);
+   });
+
+  }catch(error){
+
+   console.error("Enrolled students error:",error);
+
+   content.innerHTML=`
+    <h3 style="color:#12d9ed">Enrolled Students</h3>
+    <p style="color:#ff8585">Could not load enrolled students.</p>
+    <p style="color:#a8bfd5">${escapeMentorshipHTML(error.message||"Unknown error")}</p>
+    <button type="button" id="retryEnrolledStudents"
+     style="padding:10px 15px;border:0;border-radius:7px;background:#0753a4;color:white">
+     Try Again
+    </button>
+   `;
+
+   $("retryEnrolledStudents")?.addEventListener("click",loadEnrolledStudents);
+  }
+ }
+
+ function escapeMentorshipHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[char]));
+ }
+tabButtons.forEach(button=>{
   button.addEventListener("click",()=>{
 
    const selected=button.dataset.mentorshipTab;
@@ -3882,13 +4043,8 @@ if(k==="mentorships" && action==="Applications & Enrolment"){
   }else if(selected==="mentors"){
  loadMentorApplications();
    }else{
-    content.innerHTML=`
-     <h3 style="color:#12d9ed">Enrolled Students</h3>
-     <p style="color:#a8bfd5">
-      This tab will be connected in a later step.
-     </p>
-    `;
-   }
+ loadEnrolledStudents();
+}
   });
  });
 
