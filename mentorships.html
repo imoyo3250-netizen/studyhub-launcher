@@ -564,6 +564,8 @@ document.getElementById("programmeApplicationForm")
  });
   /* LOAD APPROVED MENTORS */
 
+/* CODE 24: APPROVED MENTORS WITH WHATSAPP CONTACT */
+
 async function loadApprovedMentors(){
  const container=document.getElementById("liveMentors");
 
@@ -572,7 +574,7 @@ async function loadApprovedMentors(){
 
  const {data,error}=await mentorshipDB
   .from("studyhub_public_mentors")
-  .select("id,full_name,background,areas_of_mentorship,short_bio,profile_photo_url")
+  .select("id,full_name,background,areas_of_mentorship,short_bio,profile_photo_url,whatsapp_number")
   .order("full_name",{ascending:true});
 
  if(error){
@@ -584,7 +586,7 @@ async function loadApprovedMentors(){
 
  if(!data||data.length===0){
   container.innerHTML=
-   '<div class="empty-panel" style="grid-column:1/-1"><div class="big">👥</div><strong>No approved mentors yet</strong><br>Approved mentor profiles will appear here.</div>';
+   '<div class="empty-panel" style="grid-column:1/-1"><div class="big">👥</div><strong>No approved active mentors yet</strong><br>Approved and active mentor profiles will appear here.</div>';
   return;
  }
 
@@ -601,15 +603,37 @@ async function loadApprovedMentors(){
      '" alt="Mentor profile photo" loading="lazy">'
    :'<div class="mentor-photo-placeholder">👤</div>';
 
+  const phone=String(mentor.whatsapp_number||"").replace(/\D/g,"");
+
+  const contactButton=phone
+   ?'<a class="primary" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+
+     phone+
+     '?text='+encodeURIComponent(
+      "Hello "+mentor.full_name+
+      ", I found your profile on Study Hub Zim Mentorships. I would like to learn more about your mentorship."
+     )+
+     '">Contact This Mentor on WhatsApp</a>'
+   :'<p style="color:#ffc857;font-size:12px;margin-top:12px">WhatsApp contact is not available.</p>';
+
   return `
    <article class="mentor-card">
     ${photo}
     <div style="flex:1;min-width:0">
      <h3>${escapeMentorshipText(mentor.full_name)}</h3>
+
      <p>${escapeMentorshipText(mentor.short_bio||"No biography provided.")}</p>
-     <p style="margin-top:8px">${escapeMentorshipText(mentor.background||"")}</p>
-     <div class="areas"><strong>Mentorship areas:</strong><br>
+
+     <p style="margin-top:8px">
+      ${escapeMentorshipText(mentor.background||"")}
+     </p>
+
+     <div class="areas">
+      <strong>Mentorship areas:</strong><br>
       ${escapeMentorshipText(areas||"Not specified")}
+     </div>
+
+     <div class="card-actions">
+      ${contactButton}
      </div>
     </div>
    </article>
