@@ -3879,13 +3879,8 @@ if(k==="mentorships" && action==="Applications & Enrolment"){
 
    if(selected==="students"){
     loadStudentApplications();
-   }else if(selected==="mentors"){
-    content.innerHTML=`
-     <h3 style="color:#12d9ed">Mentor Applications</h3>
-     <p style="color:#a8bfd5">
-      This tab will be connected in the next step.
-     </p>
-    `;
+  }else if(selected==="mentors"){
+ loadMentorApplications();
    }else{
     content.innerHTML=`
      <h3 style="color:#12d9ed">Enrolled Students</h3>
