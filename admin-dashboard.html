@@ -3567,6 +3567,236 @@ if(k==="mentorships" && action==="Manage Programmes"){
 
  return;
 }
+ 
+// CODE 20: ASSIGN APPROVED MENTORS TO ENROLLED STUDENTS
+
+if(k==="mentorships" && action==="Assign Mentors"){
+
+ const status=$("workspaceStatus");
+ status.className="status";
+
+ status.innerHTML=`
+  <div style="width:100%;text-align:left">
+   <h2 style="color:#12d9ed">Assign Mentors</h2>
+   <p style="color:#a8bfd5">
+    Assign approved mentors to students who have been enrolled in mentorship programmes.
+   </p>
+
+   <button type="button" id="refreshMentorshipAssignments"
+    style="padding:10px 15px;border:0;border-radius:7px;background:#0753a4;color:white;margin-bottom:15px">
+    Refresh
+   </button>
+
+   <div id="mentorshipAssignmentList" style="display:grid;gap:14px">
+    <p style="color:#a8bfd5">Loading enrolments...</p>
+   </div>
+  </div>
+ `;
+
+ const list=$("mentorshipAssignmentList");
+
+ const safe=value=>String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[char]));
+
+ async function loadMentorshipAssignments(){
+
+  list.innerHTML=`<p style="color:#a8bfd5">Loading enrolments...</p>`;
+
+  try{
+
+   const [enrolmentsResult,mentorsResult]=await Promise.all([
+
+    db.from("studyhub_mentorship_enrolments")
+     .select("*")
+     .eq("status","active")
+     .order("assigned_at",{ascending:false}),
+
+    db.from("studyhub_mentors")
+     .select("id,full_name,areas_of_mentorship")
+     .eq("approval_status","approved")
+     .order("full_name",{ascending:true})
+
+   ]);
+
+   if(enrolmentsResult.error) throw enrolmentsResult.error;
+   if(mentorsResult.error) throw mentorsResult.error;
+
+   const enrolments=enrolmentsResult.data||[];
+   const mentors=mentorsResult.data||[];
+
+   if(enrolments.length===0){
+    list.innerHTML=`
+     <p style="color:#a8bfd5">
+      There are no active student enrolments yet. Approve student applications first.
+     </p>
+    `;
+    return;
+   }
+
+   const studentIds=[...new Set(enrolments.map(item=>item.student_id).filter(Boolean))];
+   const programmeIds=[...new Set(enrolments.map(item=>item.programme_id).filter(Boolean))];
+
+   const [studentsResult,programmesResult]=await Promise.all([
+
+    db.from("profiles")
+     .select("id,full_name,username")
+     .in("id",studentIds),
+
+    db.from("studyhub_mentorship_programmes")
+     .select("id,title")
+     .in("id",programmeIds)
+
+   ]);
+
+   if(studentsResult.error) throw studentsResult.error;
+   if(programmesResult.error) throw programmesResult.error;
+
+   const studentsById={};
+   (studentsResult.data||[]).forEach(student=>{
+    studentsById[student.id]=student;
+   });
+
+   const programmesById={};
+   (programmesResult.data||[]).forEach(programme=>{
+    programmesById[programme.id]=programme;
+   });
+
+   list.innerHTML="";
+
+   enrolments.forEach(enrolment=>{
+
+    const student=studentsById[enrolment.student_id]||{};
+    const programme=programmesById[enrolment.programme_id]||{};
+
+    const card=document.createElement("div");
+
+    card.style.cssText=`
+     padding:16px;
+     border:1px solid #315675;
+     border-radius:10px;
+     background:#0a2038;
+    `;
+
+    const mentorOptions=mentors.map(mentor=>`
+     <option value="${safe(mentor.id)}"
+      ${enrolment.mentor_id===mentor.id?"selected":""}>
+      ${safe(mentor.full_name)}
+     </option>
+    `).join("");
+
+    card.innerHTML=`
+     <h3 style="color:white;margin-top:0">
+      ${safe(student.full_name||student.username||"Student")}
+     </h3>
+
+     <p style="color:#12d9ed">
+      Programme: ${safe(programme.title||"Programme unavailable")}
+     </p>
+
+     <p style="color:#a8bfd5">
+      Current mentor:
+      ${safe(mentors.find(m=>m.id===enrolment.mentor_id)?.full_name||"Not assigned")}
+     </p>
+
+     <label style="display:block;color:white;margin-top:12px">
+      Select approved mentor
+
+      <select data-assign-mentor="${safe(enrolment.id)}"
+       style="display:block;width:100%;box-sizing:border-box;padding:12px;margin-top:7px;border-radius:8px;border:1px solid #315675;background:#07182b;color:white">
+
+       <option value="">No mentor assigned</option>
+       ${mentorOptions}
+
+      </select>
+     </label>
+
+     <button type="button"
+      data-save-mentor="${safe(enrolment.id)}"
+      style="padding:11px 16px;margin-top:12px;border:0;border-radius:7px;background:#0753a4;color:white;font-weight:bold">
+      Save Mentor Assignment
+     </button>
+    `;
+
+    list.appendChild(card);
+   });
+
+   if(mentors.length===0){
+    const warning=document.createElement("p");
+    warning.style.color="#f5c76b";
+    warning.textContent="No approved mentors are available yet. Approve mentor applications first.";
+    list.prepend(warning);
+   }
+
+  }catch(error){
+
+   console.error("Mentor assignment loading error:",error);
+
+   list.innerHTML=`
+    <p style="color:#ff8585">
+     Could not load mentor assignments: ${safe(error.message)}
+    </p>
+   `;
+  }
+ }
+
+ list.addEventListener("click",async event=>{
+
+  const button=event.target.closest("[data-save-mentor]");
+  if(!button) return;
+
+  const enrolmentId=button.dataset.saveMentor;
+  const select=list.querySelector(
+   `[data-assign-mentor="${enrolmentId}"]`
+  );
+
+  if(!select) return;
+
+  const mentorId=select.value||null;
+
+  if(!confirm(mentorId
+   ?"Confirm this mentor assignment?"
+   :"Remove the mentor assignment from this student?")){
+   return;
+  }
+
+  button.disabled=true;
+  button.textContent="Saving...";
+
+  try{
+
+   const {error}=await db
+    .from("studyhub_mentorship_enrolments")
+    .update({mentor_id:mentorId})
+    .eq("id",enrolmentId)
+    .eq("status","active");
+
+   if(error) throw error;
+
+   alert("Mentor assignment updated successfully.");
+
+   await loadMentorshipAssignments();
+
+  }catch(error){
+
+   console.error("Mentor assignment save error:",error);
+
+   alert("Could not save mentor assignment: "+error.message);
+
+   button.disabled=false;
+   button.textContent="Save Mentor Assignment";
+  }
+ });
+
+ $("refreshMentorshipAssignments").addEventListener(
+  "click",loadMentorshipAssignments
+ );
+
+ loadMentorshipAssignments();
+
+ return;
+}
+
 
 
  // CODE 4B: RUN SCHOLARSHIP DETECTION
