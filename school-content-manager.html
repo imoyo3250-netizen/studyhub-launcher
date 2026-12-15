@@ -1,0 +1,554 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>School Content Manager | Study Hub Zim</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#050d18;--panel:#0b1b2d;--blue:#078be8;--cyan:#12d9ed;--text:#f4f8ff;--muted:#a9bdd0;--line:#17476b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:18px 5%;background:#061321;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+main{width:min(1100px,92%);margin:28px auto}
+h1,h2{color:var(--cyan)}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 14px;background:#0753a4;color:white;font-weight:bold;margin:3px}
+button:disabled{opacity:.5}
+.danger{background:#702332}
+.secondary{background:#18334b}
+.card{background:linear-gradient(145deg,#10263c,#091726);border:1px solid var(--line);border-radius:13px;padding:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+input,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #315675;background:#071827;color:white;margin:6px 0 12px}
+label{color:var(--muted)}
+#status{color:var(--muted);margin:15px 0;min-height:22px}
+.panel{margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#081827}
+.item{padding:14px 0;border-bottom:1px solid #24445e}
+.item:last-child{border:0}
+.hidden{display:none}
+small{color:var(--muted)}
+@media(max-width:550px){header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <strong>STUDY HUB ZIM · <span id="levelLabel">CONTENT MANAGER</span></strong>
+ <button class="secondary" onclick="location.href='admin-dashboard.html'">← Admin Dashboard</button>
+</header>
+
+<main>
+ <h1 id="heading">Subject Content Manager</h1>
+ <p>Manage subject folders, HTML tests and learning materials.</p>
+
+ <div class="card">
+  <strong>Number of folders: <span id="folderCount">0</span></strong>
+  &nbsp; | &nbsp;
+  <strong>Number of tests: <span id="testCount">0</span></strong>
+  &nbsp; | &nbsp;
+  <strong>Learning materials: <span id="resourceCount">0</span></strong>
+ </div>
+
+ <div id="status">Checking administrator access...</div>
+
+ <section id="folderSection">
+  <button id="addFolder">＋ Add Subject Folder</button>
+  <div id="folders" class="grid"></div>
+ </section>
+
+ <section id="contentSection" class="panel hidden">
+  <button class="secondary" id="backButton">← All Subject Folders</button>
+  <h2 id="currentFolderTitle"></h2>
+  <p id="currentFolderDescription"></p>
+
+  <div class="card">
+   <h3>Upload HTML Test</h3>
+   <form id="testForm">
+    <label>Test title</label>
+    <input id="testTitle" required>
+    <label>Description</label>
+    <textarea id="testDescription"></textarea>
+    <label>Duration in minutes</label>
+    <input id="testDuration" type="number" min="1" value="30" required>
+    <label>HTML file</label>
+    <input id="testFile" type="file" accept=".html,.htm,text/html" required>
+    <label><input id="testPublish" type="checkbox" style="width:auto"> Publish immediately</label>
+    <button type="submit">Upload Test</button>
+   </form>
+  </div>
+
+  <div class="card" style="margin-top:15px">
+   <h3>Upload Learning Material</h3>
+   <form id="resourceForm">
+    <label>Material title</label>
+    <input id="resourceTitle" required>
+    <label>Description</label>
+    <textarea id="resourceDescription"></textarea>
+    <label>Select file (PDF, DOC, PPT or other learning material)</label>
+    <input id="resourceFile" type="file" required>
+    <label><input id="resourcePublish" type="checkbox" style="width:auto"> Publish immediately</label>
+    <button type="submit">Upload Material</button>
+   </form>
+  </div>
+
+  <div class="panel">
+   <h2>Tests in this folder</h2>
+   <div id="tests"></div>
+  </div>
+
+  <div class="panel">
+   <h2>Learning materials in this folder</h2>
+   <div id="resources"></div>
+  </div>
+ </section>
+</main>
+
+<script>
+const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
+const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,SUPABASE_KEY,
+ {auth:{storage:sessionStorage,persistSession:true,autoRefreshToken:true}}
+);
+
+const params=new URLSearchParams(location.search);
+const level=params.get("level");
+
+const config={
+ "O-Level":{
+  folders:"olevel_folders",
+  tests:"olevel_tests",
+  resources:"olevel_resources",
+  testBucket:"olevel-tests",
+  resourceBucket:"olevel-resources"
+ },
+ "A-Level":{
+  folders:"alevel_folders",
+  tests:"alevel_tests",
+  resources:"alevel_resources",
+  testBucket:"alevel-tests",
+  resourceBucket:"alevel-resources"
+ }
+};
+
+const cfg=config[level];
+const $=id=>document.getElementById(id);
+let currentFolder=null;
+
+function say(message,error=false){
+ $("status").textContent=message;
+ $("status").style.color=error?"#ff8585":"#a9bdd0";
+}
+
+function safeFileName(name){
+ return name.replace(/[^a-zA-Z0-9._-]/g,"_");
+}
+
+async function checkAdmin(){
+ if(!cfg){
+  say("Invalid level. Open this page from the Admin Dashboard.",true);
+  return false;
+ }
+
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){
+  location.replace("login.html");
+  return false;
+ }
+
+ const {data:profile,error}=await db.from("profiles")
+  .select("role,account_status")
+  .eq("id",session.user.id).maybeSingle();
+
+ if(error||!profile){
+  say("Could not verify your administrator account.",true);
+  return false;
+ }
+
+ const role=String(profile.role||"").toLowerCase();
+ const allowed=["admin","administrator","master_admin","professor","lecturer"];
+
+ if(!allowed.includes(role)){
+  say("Administrator access only.",true);
+  return false;
+ }
+
+ if(["suspended","rejected"].includes(
+  String(profile.account_status||"active").toLowerCase()
+ )){
+  say("This account cannot manage content.",true);
+  return false;
+ }
+
+ $("heading").textContent=level+" Subject Manager";
+ $("levelLabel").textContent=level.toUpperCase();
+ return true;
+}
+
+async function loadFolders(){
+ say("Loading subject folders...");
+
+ const {data:folders,error}=await db.from(cfg.folders)
+  .select("*").order("sort_order").order("created_at");
+
+ if(error){say(error.message,true);return;}
+
+ const {data:tests,error:te}=await db.from(cfg.tests).select("id");
+ const {data:resources,error:re}=await db.from(cfg.resources).select("id");
+
+ if(te||re){say("Could not load content totals.",true);return;}
+
+ $("folderCount").textContent=(folders||[]).length;
+ $("testCount").textContent=(tests||[]).length;
+ $("resourceCount").textContent=(resources||[]).length;
+
+ const grid=$("folders");
+ grid.replaceChildren();
+
+ if(!folders?.length){
+  grid.innerHTML='<div class="card">No subject folders yet. Add your first folder.</div>';
+ }
+
+ (folders||[]).forEach(folder=>{
+  const card=document.createElement("article");
+  card.className="card";
+
+  const title=document.createElement("h3");
+  title.textContent="📁 "+folder.name;
+
+  const desc=document.createElement("p");
+  desc.textContent=folder.description||"Subject folder";
+
+  const open=document.createElement("button");
+  open.textContent="Open Folder";
+  open.onclick=()=>openFolder(folder);
+
+  const edit=document.createElement("button");
+  edit.textContent="Edit";
+  edit.className="secondary";
+  edit.onclick=()=>editFolder(folder);
+
+  const del=document.createElement("button");
+  del.textContent="Delete Folder";
+  del.className="danger";
+  del.onclick=()=>deleteFolder(folder);
+
+  card.append(title,desc,open,edit,del);
+  grid.append(card);
+ });
+
+ say("Subject folders loaded.");
+}
+
+async function addFolder(){
+ const name=prompt("Enter subject name:");
+ if(name===null)return;
+ if(!name.trim()){say("Enter a subject name.",true);return;}
+
+ const description=prompt("Subject description (optional):")||"";
+
+ const {error}=await db.from(cfg.folders).insert({
+  name:name.trim(),
+  description:description.trim()||null
+ });
+
+ if(error){say(error.message,true);return;}
+ await loadFolders();
+}
+
+async function editFolder(folder){
+ const name=prompt("Subject name:",folder.name);
+ if(name===null||!name.trim())return;
+
+ const description=prompt("Description:",folder.description||"");
+ if(description===null)return;
+
+ const {error}=await db.from(cfg.folders).update({
+  name:name.trim(),
+  description:description.trim()||null
+ }).eq("id",folder.id);
+
+ if(error){say(error.message,true);return;}
+ await loadFolders();
+}
+
+async function deleteFolder(folder){
+ if(!confirm("Permanently delete "+folder.name+" and all its tests and materials?"))return;
+
+ say("Removing folder files...");
+
+ const {data:tests,error:te}=await db.from(cfg.tests)
+  .select("file_path").eq("folder_id",folder.id);
+ if(te){say(te.message,true);return;}
+
+ const {data:resources,error:re}=await db.from(cfg.resources)
+  .select("file_path").eq("folder_id",folder.id);
+ if(re){say(re.message,true);return;}
+
+ const testPaths=(tests||[]).map(x=>x.file_path).filter(Boolean);
+ const resourcePaths=(resources||[]).map(x=>x.file_path).filter(Boolean);
+
+ if(testPaths.length){
+  const {error}=await db.storage.from(cfg.testBucket).remove(testPaths);
+  if(error){say("Could not remove test files: "+error.message,true);return;}
+ }
+
+ if(resourcePaths.length){
+  const {error}=await db.storage.from(cfg.resourceBucket).remove(resourcePaths);
+  if(error){say("Could not remove learning files: "+error.message,true);return;}
+ }
+
+ const {error}=await db.from(cfg.folders).delete().eq("id",folder.id);
+ if(error){say(error.message,true);return;}
+
+ $("contentSection").classList.add("hidden");
+ $("folderSection").classList.remove("hidden");
+ await loadFolders();
+ say("Folder and its contents deleted.");
+}
+
+async function openFolder(folder){
+ currentFolder=folder;
+ $("folderSection").classList.add("hidden");
+ $("contentSection").classList.remove("hidden");
+ $("currentFolderTitle").textContent="📁 "+folder.name;
+ $("currentFolderDescription").textContent=folder.description||"";
+ await loadContent();
+}
+
+async function uploadFile(file,bucket,folderId){
+ const path=folderId+"/"+Date.now()+"_"+safeFileName(file.name);
+ const {error}=await db.storage.from(bucket).upload(path,file,{
+  upsert:false
+ });
+ if(error)throw error;
+ return path;
+}
+
+$("testForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const file=$("testFile").files[0];
+ const title=$("testTitle").value.trim();
+ const duration=Number($("testDuration").value);
+
+ if(!file||!title||!Number.isInteger(duration)||duration<1)return;
+ if(!/\.html?$/i.test(file.name)){
+  say("Please select an HTML test file.",true);return;
+ }
+
+ say("Uploading test...");
+ let path=null;
+
+ try{
+  path=await uploadFile(file,cfg.testBucket,currentFolder.id);
+
+  const {error}=await db.from(cfg.tests).insert({
+   folder_id:currentFolder.id,
+   title,
+   description:$("testDescription").value.trim()||null,
+   file_path:path,
+   duration_minutes:duration,
+   is_published:$("testPublish").checked
+  });
+
+  if(error)throw error;
+
+  event.target.reset();
+  $("testDuration").value=30;
+  await loadContent();
+  await loadFolders();
+  say("Test uploaded successfully.");
+ }catch(error){
+  if(path)await db.storage.from(cfg.testBucket).remove([path]);
+  say("Test upload failed: "+error.message,true);
+ }
+});
+
+$("resourceForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const file=$("resourceFile").files[0];
+ const title=$("resourceTitle").value.trim();
+ if(!file||!title)return;
+
+ say("Uploading learning material...");
+ let path=null;
+
+ try{
+  path=await uploadFile(file,cfg.resourceBucket,currentFolder.id);
+
+  const {error}=await db.from(cfg.resources).insert({
+   folder_id:currentFolder.id,
+   title,
+   description:$("resourceDescription").value.trim()||null,
+   file_path:path,
+   is_published:$("resourcePublish").checked
+  });
+
+  if(error)throw error;
+
+  event.target.reset();
+  await loadContent();
+  await loadFolders();
+  say("Learning material uploaded successfully.");
+ }catch(error){
+  if(path)await db.storage.from(cfg.resourceBucket).remove([path]);
+  say("Material upload failed: "+error.message,true);
+ }
+});
+
+async function loadContent(){
+ await loadTests();
+ await loadResources();
+}
+
+async function loadTests(){
+ const box=$("tests");
+ box.textContent="Loading tests...";
+
+ const {data,error}=await db.from(cfg.tests).select("*")
+  .eq("folder_id",currentFolder.id)
+  .order("sort_order").order("created_at");
+
+ if(error){box.textContent=error.message;return;}
+ box.replaceChildren();
+
+ if(!data?.length){box.textContent="No tests in this folder.";return;}
+
+ data.forEach(test=>{
+  const row=document.createElement("div");
+  row.className="item";
+
+  const title=document.createElement("strong");
+  title.textContent=test.title;
+
+  const detail=document.createElement("p");
+  detail.textContent=(test.duration_minutes||"—")+" minutes · "+(test.is_published?"Published":"Draft");
+
+  const publish=document.createElement("button");
+  publish.textContent=test.is_published?"Unpublish":"Publish";
+  publish.onclick=async()=>{
+   const {error}=await db.from(cfg.tests)
+    .update({is_published:!test.is_published}).eq("id",test.id);
+   if(error){say(error.message,true);return;}
+   await loadTests();
+  };
+
+  const edit=document.createElement("button");
+  edit.textContent="Edit";
+  edit.className="secondary";
+  edit.onclick=async()=>{
+   const title=prompt("Test title:",test.title);
+   if(title===null||!title.trim())return;
+   const description=prompt("Description:",test.description||"");
+   if(description===null)return;
+   const duration=prompt("Duration in minutes:",test.duration_minutes||30);
+   if(duration===null||!Number.isInteger(Number(duration))||Number(duration)<1)return;
+
+   const {error}=await db.from(cfg.tests).update({
+    title:title.trim(),
+    description:description.trim()||null,
+    duration_minutes:Number(duration)
+   }).eq("id",test.id);
+
+   if(error){say(error.message,true);return;}
+   await loadTests();
+  };
+
+  const del=document.createElement("button");
+  del.textContent="Delete Test";
+  del.className="danger";
+  del.onclick=async()=>{
+   if(!confirm("Delete "+test.title+"?"))return;
+   const {error:se}=await db.storage.from(cfg.testBucket).remove([test.file_path]);
+   if(se){say(se.message,true);return;}
+   const {error}=await db.from(cfg.tests).delete().eq("id",test.id);
+   if(error){say(error.message,true);return;}
+   await loadTests();await loadFolders();
+   say("Test deleted.");
+  };
+
+  row.append(title,detail,publish,edit,del);
+  box.append(row);
+ });
+}
+
+async function loadResources(){
+ const box=$("resources");
+ box.textContent="Loading learning materials...";
+
+ const {data,error}=await db.from(cfg.resources).select("*")
+  .eq("folder_id",currentFolder.id).order("created_at");
+
+ if(error){box.textContent=error.message;return;}
+ box.replaceChildren();
+
+ if(!data?.length){box.textContent="No learning materials in this folder.";return;}
+
+ data.forEach(item=>{
+  const row=document.createElement("div");
+  row.className="item";
+
+  const title=document.createElement("strong");
+  title.textContent=item.title;
+
+  const detail=document.createElement("p");
+  detail.textContent=item.description||"Learning material";
+
+  const publish=document.createElement("button");
+  publish.textContent=item.is_published?"Unpublish":"Publish";
+  publish.onclick=async()=>{
+   const {error}=await db.from(cfg.resources)
+    .update({is_published:!item.is_published}).eq("id",item.id);
+   if(error){say(error.message,true);return;}
+   await loadResources();
+  };
+
+  const edit=document.createElement("button");
+  edit.textContent="Edit";
+  edit.className="secondary";
+  edit.onclick=async()=>{
+   const title=prompt("Material title:",item.title);
+   if(title===null||!title.trim())return;
+   const description=prompt("Description:",item.description||"");
+   if(description===null)return;
+   const {error}=await db.from(cfg.resources).update({
+    title:title.trim(),
+    description:description.trim()||null
+   }).eq("id",item.id);
+   if(error){say(error.message,true);return;}
+   await loadResources();
+  };
+
+  const del=document.createElement("button");
+  del.textContent="Delete Material";
+  del.className="danger";
+  del.onclick=async()=>{
+   if(!confirm("Delete "+item.title+"?"))return;
+   const {error:se}=await db.storage.from(cfg.resourceBucket).remove([item.file_path]);
+   if(se){say(se.message,true);return;}
+   const {error}=await db.from(cfg.resources).delete().eq("id",item.id);
+   if(error){say(error.message,true);return;}
+   await loadResources();await loadFolders();
+   say("Learning material deleted.");
+  };
+
+  row.append(title,detail,publish,edit,del);
+  box.append(row);
+ });
+}
+
+$("addFolder").onclick=addFolder;
+
+$("backButton").onclick=()=>{
+ currentFolder=null;
+ $("contentSection").classList.add("hidden");
+ $("folderSection").classList.remove("hidden");
+ say("Choose a subject folder.");
+};
+
+(async()=>{
+ if(await checkAdmin())await loadFolders();
+})();
+</script>
+</body>
+</html>
