@@ -1066,13 +1066,9 @@ $("tabs").querySelectorAll(".tab").forEach(button=>{
     renderScholarships();
   });
 });
+// Wait for the student to sign in.
+// Scholarships load only after access is approved.
 
-async function startScholarships(){
-  await loadScholarshipSettings();
-  await loadScholarships();
-}
-
-startScholarships();
 </script>
 
 </body>
