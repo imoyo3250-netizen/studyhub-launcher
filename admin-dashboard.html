@@ -4524,18 +4524,31 @@ if(k==="store" && action==="Sales & Revenue"){
   }
  }
 
+ 
  if(k==="olevel"){
-  $("workspaceStatus").className="status";
-  $("workspaceStatus").textContent=
-   action+" is reserved for the O-Level workspace. Its dedicated uploader and content destinations are not connected yet.";
-  return;
+  if(action==="Manage Subject Folders & Tests" ||
+     action==="Manage Learning Materials"){
+   window.location.href="school-content-manager.html?level=O-Level";
+   return;
+  }
+
+  if(action==="Manage Discussion Rooms"){
+   window.location.href="school-discussion-manager.html?level=O-Level";
+   return;
+  }
  }
 
  if(k==="alevel"){
-  $("workspaceStatus").className="status";
-  $("workspaceStatus").textContent=
-   action+" is reserved for the A-Level workspace. Its dedicated uploader and content destinations are not connected yet.";
-  return;
+  if(action==="Manage Subject Folders & Tests" ||
+     action==="Manage Learning Materials"){
+   window.location.href="school-content-manager.html?level=A-Level";
+   return;
+  }
+
+  if(action==="Manage Discussion Rooms"){
+   window.location.href="school-discussion-manager.html?level=A-Level";
+   return;
+  }
  }
 
  
