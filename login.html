@@ -284,9 +284,10 @@ const requestedLevel=params.get("level");
 const adminMode=params.get("mode")==="admin";
 
 const returnTo=
- params.get("return")==="online-competition.html"
-  ? "./online-competition.html"
-  : null;
+ ["online-competition.html","psychometric-tests.html"]
+  .includes(params.get("return"))
+   ? "./"+params.get("return")
+   : null;
 
 const validLevels=["O-Level","A-Level","University"];
 
@@ -347,10 +348,12 @@ function updateForm(){
   adminMode?"Restricted administrator access.":
   registrationMode?"Register your Study Hub Zim account.":
   selectedLevel?"Sign in to your "+selectedLevel+" account.":
-  returnTo?
-   "Sign in to access Study Hub Online Competition.":
-   "Sign in to your Study Hub Zim account.";
-
+  
+returnTo==="./online-competition.html"?
+ "Sign in to access Study Hub Online Competition.":
+returnTo==="./psychometric-tests.html"?
+ "Sign in to access Psychometric Tests.":
+ "Sign in to your Study Hub Zim account.";
  $("submitButton").textContent=
   registrationMode?"CREATE ACCOUNT":"USER LOGIN";
 
@@ -428,9 +431,10 @@ async function checkSubscription(role,profile){
 
 /* Competition has its own subscription area. */
 
- const areaKey=returnTo==="./online-competition.html"
-  ?"competition"
-  :areaKeys[level];
+ const areaKey=
+ returnTo==="./online-competition.html"?"competition":
+ returnTo==="./psychometric-tests.html"?"psychometric":
+ areaKeys[level];
 
  if(!areaKey){
   return {
@@ -677,8 +681,7 @@ if(status==="suspended"||status==="rejected"){
 /* ======================================
    9. DIRECT SECTION REDIRECTION
 ====================================== */
-
-/* Study Hub Online Competition */
+/* Direct section redirection */
 
  if(returnTo&&role==="student"){
 
