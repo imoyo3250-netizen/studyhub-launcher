@@ -245,6 +245,21 @@ body.ad-checking #launcherContent{visibility:hidden}
 </div>
 
 <footer>STUDY HUB ZIM · Learning today. Leading tomorrow.</footer>
+ <!-- CODE 11A: PERMANENT HOMEPAGE COPYRIGHT DISPLAY -->
+<div id="homepageCopyright" class="homepage-copyright" hidden></div>
+
+<style>
+.homepage-copyright{
+  margin-top:9px;
+  padding:8px 10px;
+  text-align:center;
+  color:#8492a6;
+  font-size:11px;
+  font-weight:400;
+  letter-spacing:.25px;
+  line-height:1.5;
+}
+</style>
 </div>
 </div>
 
@@ -392,6 +407,42 @@ if("serviceWorker" in navigator){
   });
  });
 }
+ // CODE 11B: LOAD HOMEPAGE COPYRIGHT FROM SUPABASE
+(async function loadHomepageCopyright(){
+  const element = document.getElementById('homepageCopyright');
+
+  if(!element) return;
+
+  try{
+    const SUPABASE_URL = 'https://igxmvgcqpcngkzrppqms.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b';
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const {data,error} = await db
+      .from('studyhub_homepage_credit')
+      .select('credit_text,is_enabled')
+      .eq('id',1)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    if(data && data.is_enabled && data.credit_text){
+      element.textContent = data.credit_text;
+      element.hidden = false;
+    }else{
+      element.textContent = '';
+      element.hidden = true;
+    }
+
+  }catch(error){
+    console.error('Homepage credit could not load:',error);
+    element.hidden = true;
+  }
+})();
 </script>
 </body>
 </html>
