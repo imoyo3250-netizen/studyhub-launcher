@@ -846,13 +846,27 @@ async function register(){
    }
   }
  });
+if(error){
 
- if(error){
+ const errorText = [
+  error.message,
+  error.details,
+  error.hint
+ ].filter(Boolean).join(" ");
 
-  message(error.message,"error");
-  return;
- }
+ const isDuplicateUsername =
+  /profiles_username_key|username.*already exists|duplicate key.*username|username.*duplicate/i.test(errorText);
 
+ message(
+  isDuplicateUsername
+   ? "This username is already taken. Please choose another username."
+   : error.message || "Registration failed. Please try again.",
+  "error"
+ );
+
+ return;
+}
+ 
  if(!data.session){
 
   message(
