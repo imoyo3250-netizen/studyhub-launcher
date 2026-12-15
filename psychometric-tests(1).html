@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psychometric Tests | Study Hub Zim</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#050d18;--panel:#0b1b2d;--blue:#078be8;--cyan:#12d9ed;--text:#f4f8ff;--muted:#a9bdd0;--line:#17476b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#102b46 0,transparent 36%),var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{padding:20px clamp(16px,4vw,44px);display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);background:#061321ee;position:sticky;top:0;z-index:5}
+.brand{font-weight:800}.brand span{color:var(--cyan)}button{cursor:pointer;border:1px solid #1685bd;border-radius:9px;padding:11px 15px;background:#0753a4;color:white;font-weight:700}button:disabled{opacity:.55;cursor:wait}.secondary{background:#102b43}
+main{width:min(1120px,92%);margin:30px auto 60px}.hero{padding:25px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(130deg,#0b2035,#071321);box-shadow:0 0 24px #087ac522}.hero h1{margin:0 0 8px;color:var(--cyan)}.hero p{margin:0;color:var(--muted);line-height:1.5}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 14px}#status{color:var(--muted);min-height:22px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.card{padding:18px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(150deg,#10263c,#091726);box-shadow:0 5px 18px #0005}.card h3{margin:0 0 8px}.card p{color:var(--muted);line-height:1.45;margin:0 0 14px}.folder-icon{font-size:28px;margin-bottom:8px}.meta{font-size:12px;color:#8eb8d6;margin:0 0 13px}
+#testsPanel{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:15px;background:#081827}#testsPanel h2{color:var(--cyan);margin:0 0 8px}.test-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #183b57}.test-row:last-child{border-bottom:0}.test-info{min-width:0}.test-info strong{display:block}.test-info small{display:block;color:var(--muted);margin-top:5px}.empty{padding:20px;border:1px dashed #315a78;border-radius:12px;color:var(--muted);text-align:center}.hidden{display:none!important}
+@media(max-width:560px){header{align-items:flex-start}.hero{padding:19px}.test-row{align-items:flex-start;flex-direction:column}.test-row button{width:100%}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">STUDY HUB <span>ZIM</span> · PSYCHOMETRIC</div>
+ <button id="logoutButton" class="secondary" type="button">Sign out</button>
+</header>
+<main>
+ <section class="hero">
+  <h1>Psychometric Tests</h1>
+  <p>Explore aptitude and reasoning tests, choose a folder, and open a published test when you're ready.</p>
+ </section>
+ <div class="toolbar">
+  <div><strong id="welcome">Your test library</strong><div class="meta">Choose a folder to view its available tests.</div></div>
+  <button id="backButton" class="secondary hidden" type="button">← All folders</button>
+ </div>
+ <div id="status">Checking your access...</div>
+ <section id="folderGrid" class="grid"></section>
+ <section id="testsPanel" class="hidden">
+  <h2 id="folderTitle"></h2><p id="folderDescription" class="meta"></p>
+  <div id="testList"></div>
+ </section>
+</main>
+<script>
+const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
+const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+let allFolders=[];
+
+function setStatus(text,isError=false){$("status").textContent=text;$("status").style.color=isError?"#ff8585":"#a9bdd0";}
+function loginAgain(){location.replace("./login.html?return=psychometric-tests.html");}
+
+async function verifyAccess(){
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError||!session){loginAgain();return false;}
+ const {data:profile,error}=await db.from("profiles").select("username,role,account_status").eq("id",session.user.id).maybeSingle();
+ if(error||!profile){setStatus("We could not verify your account. Please sign in again.",true);return false;}
+ const role=String(profile.role||"").toLowerCase(),status=String(profile.account_status||"active").toLowerCase();
+ if(status==="suspended"||status==="rejected"||(status==="pending"&&role!=="tutor")){await db.auth.signOut();loginAgain();return false;}
+ if(role==="student"){
+  setStatus("Checking your Psychometric Tests subscription...");
+  const {data:access,error:accessError}=await db.functions.invoke("subscription-access",{body:{area_key:"psychometric"}});
+  if(accessError||!access){setStatus("We couldn't verify your subscription. Please sign in again.",true);return false;}
+  if(!access.allowed){setStatus(access.reason||"Your account does not currently have access to Psychometric Tests.",true);return false;}
+ }
+ $("welcome").textContent="Welcome, "+(profile.username||"Student");
+ return true;
+}
+
+function renderFolders(){
+ const grid=$("folderGrid");grid.replaceChildren();$("testsPanel").classList.add("hidden");$("backButton").classList.add("hidden");
+ if(!allFolders.length){grid.innerHTML='<div class="empty">No test folders are available yet.</div>';return;}
+ allFolders.forEach(folder=>{
+  const card=document.createElement("article");card.className="card";
+  const icon=document.createElement("div");icon.className="folder-icon";icon.textContent="📁";
+  const title=document.createElement("h3");title.textContent=folder.name;
+  const desc=document.createElement("p");desc.textContent=folder.description||"Explore tests in this folder.";
+  const open=document.createElement("button");open.textContent="Open Folder";open.onclick=()=>openFolder(folder);
+  card.append(icon,title,desc,open);grid.appendChild(card);
+ });
+}
+
+async function loadFolders(){
+ setStatus("Loading available folders...");
+ const {data,error}=await db.from("psychometric_folders").select("id,name,description,sort_order,created_at").order("sort_order").order("created_at");
+ if(error){setStatus("Could not load folders: "+error.message,true);return;}
+ allFolders=data||[];renderFolders();setStatus(allFolders.length+" folders available.");
+}
+
+async function openFolder(folder){
+ $("folderGrid").classList.add("hidden");$("testsPanel").classList.remove("hidden");$("backButton").classList.remove("hidden");
+ $("folderTitle").textContent="📁 "+folder.name;$("folderDescription").textContent=folder.description||"";
+ const list=$("testList");list.innerHTML='<div class="empty">Loading tests...</div>';setStatus("Loading published tests...");
+ const {data,error}=await db.from("psychometric_tests").select("id,title,description,file_path,duration_minutes,created_at").eq("folder_id",folder.id).eq("is_published",true).order("sort_order").order("created_at");
+ if(error){list.textContent="Could not load tests: "+error.message;setStatus("Unable to load tests.",true);return;}
+ if(!data||!data.length){list.innerHTML='<div class="empty">There are no published tests in this folder yet.</div>';setStatus("No published tests in this folder.");return;}
+ list.replaceChildren();
+ data.forEach(test=>{
+  const row=document.createElement("div");row.className="test-row";
+  const info=document.createElement("div");info.className="test-info";
+  const title=document.createElement("strong");title.textContent=test.title;
+  const details=document.createElement("small");details.textContent=(test.duration_minutes||"—")+" minutes"+(test.description?" · "+test.description:"");
+  info.append(title,details);
+  const start=document.createElement("button");start.textContent="Start Test";
+  start.onclick=async()=>{
+   start.disabled=true;start.textContent="Opening...";
+   const {data:signed,error:signedError}=await db.storage.from("psychometric-tests").createSignedUrl(test.file_path,300);
+   if(signedError||!signed?.signedUrl){setStatus("Could not open this test: "+(signedError?.message||"Unable to create a secure link."),true);start.disabled=false;start.textContent="Start Test";return;}
+   window.open(signed.signedUrl,"_blank","noopener");start.disabled=false;start.textContent="Start Test";
+  };
+  row.append(info,start);list.appendChild(row);
+ });
+ setStatus(data.length+" published tests available in "+folder.name+".");
+}
+
+$("backButton").addEventListener("click",()=>{$("folderGrid").classList.remove("hidden");$("testsPanel").classList.add("hidden");$("backButton").classList.add("hidden");setStatus("Choose a folder to view its tests.");});
+$("logoutButton").addEventListener("click",async()=>{
+ $("logoutButton").disabled=true;const {error}=await db.auth.signOut({scope:"global"});
+ if(error){setStatus("Could not sign out: "+error.message,true);$("logoutButton").disabled=false;return;}
+ sessionStorage.clear();location.replace("./index.html");
+});
+(async()=>{const allowed=await verifyAccess();if(allowed)await loadFolders();})();
+</script>
+</body>
+</html>
