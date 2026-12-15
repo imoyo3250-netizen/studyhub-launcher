@@ -438,6 +438,27 @@ async function signIn(){
 
 async function startDashboard(){
 
+ // CODE 3: VERIFY TUTOR MANAGEMENT ACCESS FIRST
+ const {data:accessData,error:accessError}=await db.functions.invoke(
+  "tutor-management-access",
+  {body:{}}
+ );
+
+ if(accessError){
+  throw new Error(
+   accessError.message || "Could not verify Tutor Management access."
+  );
+ }
+
+ if(!accessData || accessData.allowed !== true){
+  showMessage(
+   "loginMessage",
+   accessData?.error || "You are not allowed to access Tutor Management.",
+   "error"
+  );
+  return;
+ }
+
  const {data:profile,error}=await db
   .from("profiles")
   .select("username,role,account_status")
