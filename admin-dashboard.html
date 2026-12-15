@@ -1719,7 +1719,8 @@ support:[
    ["AD","Manage Advertisements","Create / Approve / Schedule"],
    ["▱","Advertisement Packages","Set prices and duration"],
    ["☷","Feedback & Suggestions","Analyse and respond"],
-   ["🤝","Donor & Support Records","Contributions and partners"]
+["🤝","Donor & Support Records","Contributions and partners"],
+["📢","Launcher Advertisements","Manage the app opening advertisement"]
   ]
  ],
  payments:[
@@ -4301,6 +4302,14 @@ if(k==="mentorships" && action==="Assign Mentors"){
 
 
  // CODE 4B: RUN SCHOLARSHIP DETECTION
+ // CODE 4B: OPEN LAUNCHER ADVERTISEMENT MANAGER
+if(k==="community" && action==="Launcher Advertisements"){
+
+  window.location.href =
+    "https://imoyo3250-netizen.github.io/studyhub-launcher/launcher-ad-manager.html";
+
+  return;
+}
 if(k==="scholarships" && action==="Run Scholarship Detection"){
 
   const status=$("workspaceStatus");
