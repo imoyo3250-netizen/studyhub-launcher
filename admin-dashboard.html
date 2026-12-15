@@ -4305,12 +4305,18 @@ if(k==="mentorships" && action==="Assign Mentors"){
 
 
 
- // CODE 4B: RUN SCHOLARSHIP DETECTION
- // CODE 4B: OPEN LAUNCHER ADVERTISEMENT MANAGER
+ // CODE 15: OPEN MANAGERS ON THE SAME DOMAIN AS ADMIN DASHBOARD
+
 if(k==="community" && action==="Launcher Advertisements"){
 
-  window.location.href =
-    "https://imoyo3250-netizen.github.io/studyhub-launcher/launcher-ad-manager.html";
+  window.location.href = "./launcher-ad-manager.html";
+
+  return;
+}
+
+if(k==="community" && action==="Homepage Credit / Copyright"){
+
+  window.location.href = "./homepage-credit-manager.html";
 
   return;
 }
