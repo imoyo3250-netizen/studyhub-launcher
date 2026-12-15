@@ -100,12 +100,49 @@ async function openFolder(folder){
   const details=document.createElement("small");details.textContent=(test.duration_minutes||"—")+" minutes"+(test.description?" · "+test.description:"");
   info.append(title,details);
   const start=document.createElement("button");start.textContent="Start Test";
-  start.onclick=async()=>{
-   start.disabled=true;start.textContent="Opening...";
-   const {data:signed,error:signedError}=await db.storage.from("psychometric-tests").createSignedUrl(test.file_path,300);
-   if(signedError||!signed?.signedUrl){setStatus("Could not open this test: "+(signedError?.message||"Unable to create a secure link."),true);start.disabled=false;start.textContent="Start Test";return;}
-   window.open(signed.signedUrl,"_blank","noopener");start.disabled=false;start.textContent="Start Test";
-  };
+     start.onclick=async()=>{
+    start.disabled=true;
+    start.textContent="Opening...";
+
+    const testWindow=window.open("about:blank","_blank");
+
+    if(!testWindow){
+     setStatus("Allow pop-ups to open the test.",true);
+     start.disabled=false;
+     start.textContent="Start Test";
+     return;
+    }
+
+    try{
+     const {data:signed,error:signedError}=await db.storage
+      .from("psychometric-tests")
+      .createSignedUrl(test.file_path,300);
+
+     if(signedError||!signed?.signedUrl){
+      throw signedError||new Error("Could not create test link.");
+     }
+
+     const response=await fetch(signed.signedUrl);
+
+     if(!response.ok){
+      throw new Error("Could not download the test file.");
+     }
+
+     const originalBlob=await response.blob();
+     const htmlBlob=new Blob([originalBlob],{
+      type:"text/html;charset=utf-8"
+     });
+
+     testWindow.location.href=URL.createObjectURL(htmlBlob);
+     setStatus("Test opened successfully.");
+    }catch(error){
+     testWindow.close();
+     setStatus("Could not open test: "+error.message,true);
+    }finally{
+     start.disabled=false;
+     start.textContent="Start Test";
+    }
+   };
   row.append(info,start);list.appendChild(row);
  });
  setStatus(data.length+" published tests available in "+folder.name+".");
