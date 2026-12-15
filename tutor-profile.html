@@ -511,11 +511,7 @@ async function startDashboard(){
   );
  }
 
- if(accessError){
-  throw new Error(
-   accessError.message || "Could not verify Tutor Management access."
-  );
-}
+ 
 
 if(!accessData || accessData.allowed !== true){
 
@@ -1410,22 +1406,41 @@ $("refreshButton").onclick=async()=>{
    {body:{}}
   );
 
-  if(accessError || !accessData || accessData.allowed!==true){
+  if(accessError || !accessData || accessData.allowed !== true){
 
-   $("dashboard").classList.add("hidden");
-   $("loginPanel").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
 
-   showMessage(
-    "loginMessage",
-    accessData?.error || "Your Tutor Management access could not be verified. Please sign in again.",
-    "error"
-   );
+  if(accessData?.paymentRequired === true){
 
-   await db.auth.signOut();
-   currentUser=null;
-   tutorProfile=null;
-   return;
+    showMessage(
+      "loginMessage",
+      "Subscription required: " +
+      accessData.currency + " " +
+      accessData.amount +
+      ". Subscribe to continue.",
+      "error"
+    );
+
+    $("subscribeButton").classList.remove("hidden");
+
+  }else{
+
+    $("subscribeButton").classList.add("hidden");
+
+    showMessage(
+      "loginMessage",
+      accessData?.error ||
+      accessError?.message ||
+      "Your Tutor Management access could not be verified.",
+      "error"
+    );
   }
+
+  return;
+}
+
+$("subscribeButton").classList.add("hidden");
 
   const {data,error}=await db
    .from("tutor_profiles")
