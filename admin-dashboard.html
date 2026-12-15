@@ -1652,15 +1652,9 @@ university:[
 ],
 psychometric:[
  "Psychometric Tests",
- "Create, upload and manage psychometric tests by subject.",
+ "Create folders and manage HTML tests.",
  [
-  ["📖","English",""],
-  ["√","Mathematics",""],
-  ["⚗","Science",""],
-  ["▦","Accounts",""],
-  ["▥","Economics",""],
-  ["•••","Other Subjects",""],
-  ["＋","Create / Upload Test",""]
+  ["📁","Manage Folders & Tests","Create, upload, edit and delete"]
  ]
 ],
 competition:[
@@ -3193,6 +3187,517 @@ async function changeCompetitionPublication(index,publish){
 
 async function actionNotice(k,i){
   const action=workspaces[k][2][i][1];
+ // CODE 44: PSYCHOMETRIC FOLDER MANAGER
+
+if(k==="psychometric" && action==="Manage Folders & Tests"){
+
+ const status=$("workspaceStatus");
+
+ status.className="status";
+
+ status.innerHTML=`
+ <div style="text-align:left;width:100%">
+
+ <h2 style="color:#12d9ed">📁 Psychometric Tests</h2>
+
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+
+  <div style="padding:16px;background:#07182b;border:1px solid #1685bd;border-radius:12px">
+   <small>NUMBER OF FOLDERS</small>
+   <h1 id="psyFolderCount">0</h1>
+  </div>
+
+  <div style="padding:16px;background:#07182b;border:1px solid #1685bd;border-radius:12px">
+   <small>NUMBER OF TESTS</small>
+   <h1 id="psyTestCount">0</h1>
+  </div>
+
+ </div>
+
+ <button id="psyAddFolder"
+ style="padding:12px;background:#0753a4;color:white;border:0;border-radius:8px;margin:15px 0">
+ ＋ Add Folder
+ </button>
+
+ <p id="psyStatus">Loading...</p>
+
+ <div id="psyFolders"
+ style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+ </div>
+
+ <div id="psyFolderContents" style="margin-top:20px"></div>
+
+ </div>
+ `;
+
+ const folderList=$("psyFolders");
+ const contents=$("psyFolderContents");
+ const msg=$("psyStatus");
+
+ let folders=[];
+ let currentFolder=null;
+
+ function say(message,error=false){
+  msg.textContent=message;
+  msg.style.color=error?"#ff7777":"#57df9b";
+ }
+
+ async function loadFolders(){
+
+  say("Loading folders...");
+
+  try{
+
+   const {data:fs,error}=await db
+    .from("psychometric_folders")
+    .select("*")
+    .order("sort_order")
+    .order("created_at");
+
+   if(error)throw error;
+
+   const {data:ts,error:te}=await db
+    .from("psychometric_tests")
+    .select("id");
+
+   if(te)throw te;
+
+   folders=fs||[];
+
+   $("psyFolderCount").textContent=folders.length;
+   $("psyTestCount").textContent=(ts||[]).length;
+
+   folderList.replaceChildren();
+
+   folders.forEach(folder=>{
+
+    const card=document.createElement("div");
+
+    card.style.cssText=
+     "padding:15px;background:#07182b;border:1px solid #1685bd;border-radius:12px;color:white";
+
+    const title=document.createElement("h3");
+    title.textContent="📁 "+folder.name;
+
+    const description=document.createElement("p");
+    description.textContent=folder.description||"Psychometric tests";
+
+    const open=document.createElement("button");
+    open.textContent="Open Folder";
+    open.className="store-publish";
+    open.onclick=()=>openFolder(folder);
+
+    const edit=document.createElement("button");
+    edit.textContent="Edit";
+    edit.className="store-publish";
+    edit.onclick=()=>editFolder(folder);
+
+    const del=document.createElement("button");
+    del.textContent="Delete";
+    del.style.cssText="background:#601f2a;color:white;padding:9px;border:0;border-radius:7px";
+    del.onclick=()=>deleteFolder(folder);
+
+    card.append(title,description,open,edit,del);
+    folderList.appendChild(card);
+
+   });
+
+   say(folders.length+" folders loaded.");
+
+  }catch(error){
+
+   console.error(error);
+   say("Could not load folders: "+error.message,true);
+
+  }
+ }
+
+ async function addFolder(){
+
+  const name=prompt("Enter folder name:");
+
+  if(name===null)return;
+
+  if(!name.trim()){
+   say("Enter a folder name.",true);
+   return;
+  }
+
+  const description=prompt("Folder description (optional):")||"";
+
+  try{
+
+   const {error}=await db
+    .from("psychometric_folders")
+    .insert({
+     name:name.trim(),
+     description:description.trim()||null
+    });
+
+   if(error)throw error;
+
+   await loadFolders();
+
+  }catch(error){
+
+   say("Could not create folder: "+error.message,true);
+
+  }
+ }
+
+ async function editFolder(folder){
+
+  const name=prompt("Folder name:",folder.name);
+
+  if(name===null)return;
+
+  if(!name.trim())return;
+
+  const description=prompt(
+   "Description:",
+   folder.description||""
+  );
+
+  if(description===null)return;
+
+  try{
+
+   const {error}=await db
+    .from("psychometric_folders")
+    .update({
+     name:name.trim(),
+     description:description.trim()||null
+    })
+    .eq("id",folder.id);
+
+   if(error)throw error;
+
+   await loadFolders();
+
+  }catch(error){
+
+   say("Could not edit folder: "+error.message,true);
+
+  }
+ }
+
+ async function deleteFolder(folder){
+
+  if(!confirm(
+   "Delete "+folder.name+" and ALL tests inside it?"
+  ))return;
+
+  try{
+
+   const {data:tests,error}=await db
+    .from("psychometric_tests")
+    .select("file_path")
+    .eq("folder_id",folder.id);
+
+   if(error)throw error;
+
+   const paths=(tests||[])
+    .map(t=>t.file_path)
+    .filter(Boolean);
+
+   if(paths.length){
+
+    const {error:storageError}=await db.storage
+     .from("psychometric-tests")
+     .remove(paths);
+
+    if(storageError)throw storageError;
+
+   }
+
+   const {error:deleteError}=await db
+    .from("psychometric_folders")
+    .delete()
+    .eq("id",folder.id);
+
+   if(deleteError)throw deleteError;
+
+   contents.replaceChildren();
+
+   await loadFolders();
+
+   say("Folder and its tests deleted.");
+
+  }catch(error){
+
+   say("Could not delete folder: "+error.message,true);
+
+  }
+ }
+
+ async function openFolder(folder){
+
+  currentFolder=folder;
+
+  contents.innerHTML=`
+   <div style="padding:15px;background:#061523;border:1px solid #1685bd;border-radius:12px">
+
+    <h2 style="color:#12d9ed">📂 ${folder.name}</h2>
+
+    <button id="psyAddTest"
+     style="background:#0753a4;color:white;padding:12px;border:0;border-radius:8px">
+     ＋ Add Test
+    </button>
+
+    <div id="psyTestForm"></div>
+
+    <div id="psyTestList" style="margin-top:15px">
+     Loading tests...
+    </div>
+
+   </div>
+  `;
+
+  $("psyAddTest").onclick=showTestForm;
+
+  await loadTests();
+ }
+
+ function showTestForm(){
+
+  $("psyTestForm").innerHTML=`
+   <form id="psyUploadForm"
+    style="display:grid;gap:12px;padding:15px;background:#0a2033;border-radius:10px;margin-top:15px">
+
+    <h3 style="color:#12d9ed">Upload HTML Test</h3>
+
+    <input id="psyTitle" required
+     placeholder="Test title"
+     style="padding:12px">
+
+    <textarea id="psyDescription"
+     placeholder="Description (optional)"
+     style="padding:12px"></textarea>
+
+    <label style="color:white">Duration in minutes</label>
+
+    <input id="psyDuration" type="number"
+     value="30" min="1" max="600" required
+     style="padding:12px">
+
+    <label style="color:white">Select HTML file</label>
+
+    <input id="psyFile" type="file"
+     accept=".html,.htm,text/html" required>
+
+    <label style="color:white">
+     <input id="psyPublish" type="checkbox">
+     Publish immediately
+    </label>
+
+    <button type="submit"
+     style="background:#0753a4;color:white;padding:13px;border:0;border-radius:8px">
+     Upload and Save Test
+    </button>
+
+    <p id="psyUploadStatus"></p>
+
+   </form>
+  `;
+
+  $("psyUploadForm").onsubmit=uploadTest;
+ }
+
+ async function uploadTest(event){
+
+  event.preventDefault();
+
+  const button=event.currentTarget.querySelector("button");
+  const result=$("psyUploadStatus");
+
+  const title=$("psyTitle").value.trim();
+  const description=$("psyDescription").value.trim();
+  const duration=Number($("psyDuration").value);
+  const file=$("psyFile").files[0];
+
+  if(!file || !title || !Number.isInteger(duration)||duration<1){
+   result.textContent="Complete all required fields.";
+   return;
+  }
+
+  if(!/\\.html?$/i.test(file.name)){
+   result.textContent="Choose an HTML file.";
+   return;
+  }
+
+  button.disabled=true;
+  result.textContent="Uploading...";
+
+  let path=null;
+
+  try{
+
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+   path=currentFolder.id+"/"+Date.now()+"_"+safeName;
+
+   const {error:uploadError}=await db.storage
+    .from("psychometric-tests")
+    .upload(path,file,{
+     contentType:"text/html",
+     upsert:false
+    });
+
+   if(uploadError)throw uploadError;
+
+   const {error:insertError}=await db
+    .from("psychometric_tests")
+    .insert({
+     folder_id:currentFolder.id,
+     title:title,
+     description:description||null,
+     file_path:path,
+     duration_minutes:duration,
+     is_published:$("psyPublish").checked
+    });
+
+   if(insertError)throw insertError;
+
+   result.style.color="#57df9b";
+   result.textContent="Test uploaded successfully!";
+
+   $("psyUploadForm").reset();
+   $("psyDuration").value=30;
+
+   await loadTests();
+   await loadFolders();
+
+  }catch(error){
+
+   console.error(error);
+
+   if(path){
+    await db.storage
+     .from("psychometric-tests")
+     .remove([path]);
+   }
+
+   result.style.color="#ff7777";
+   result.textContent="Upload failed: "+error.message;
+
+  }finally{
+
+   button.disabled=false;
+
+  }
+ }
+
+ async function loadTests(){
+
+  const list=$("psyTestList");
+
+  try{
+
+   const {data,error}=await db
+    .from("psychometric_tests")
+    .select("*")
+    .eq("folder_id",currentFolder.id)
+    .order("sort_order")
+    .order("created_at");
+
+   if(error)throw error;
+
+   if(!data||!data.length){
+    list.textContent="No tests in this folder yet.";
+    return;
+   }
+
+   list.replaceChildren();
+
+   data.forEach(test=>{
+
+    const row=document.createElement("div");
+
+    row.style.cssText=
+     "padding:13px;border-bottom:1px solid #315675;color:white";
+
+    const title=document.createElement("strong");
+    title.textContent=test.title;
+
+    const details=document.createElement("p");
+    details.textContent=
+     test.duration_minutes+" minutes · "+
+     (test.is_published?"Published":"Draft");
+
+    const publish=document.createElement("button");
+    publish.textContent=test.is_published?"Unpublish":"Publish";
+    publish.className="store-publish";
+
+    publish.onclick=async()=>{
+
+     const {error}=await db
+      .from("psychometric_tests")
+      .update({is_published:!test.is_published})
+      .eq("id",test.id);
+
+     if(error){
+      say(error.message,true);
+      return;
+     }
+
+     await loadTests();
+
+    };
+
+    const del=document.createElement("button");
+    del.textContent="Delete";
+    del.style.cssText=
+     "background:#601f2a;color:white;padding:9px;border:0;border-radius:7px";
+
+    del.onclick=async()=>{
+
+     if(!confirm("Delete "+test.title+"?"))return;
+
+     try{
+
+      const {error:storageError}=await db.storage
+       .from("psychometric-tests")
+       .remove([test.file_path]);
+
+      if(storageError)throw storageError;
+
+      const {error}=await db
+       .from("psychometric_tests")
+       .delete()
+       .eq("id",test.id);
+
+      if(error)throw error;
+
+      await loadTests();
+      await loadFolders();
+
+     }catch(error){
+
+      say("Could not delete test: "+error.message,true);
+
+     }
+
+    };
+
+    row.append(title,details,publish,del);
+    list.appendChild(row);
+
+   });
+
+  }catch(error){
+
+   list.textContent="Could not load tests: "+error.message;
+
+  }
+ }
+
+ $("psyAddFolder").onclick=addFolder;
+
+ await loadFolders();
+
+ return;
+
+ }
  
  // CODE 18: ADD MENTORSHIP PROGRAMMES
 
