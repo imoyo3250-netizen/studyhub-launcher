@@ -177,7 +177,61 @@ footer{text-align:center;padding:28px 10px;color:#8298ad;font-size:11px}
  <div class="user-state" id="userState">Mentorships</div>
 </header>
 
-<main class="page">
+<!-- MENTORSHIPS STUDENT ACCESS -->
+<section id="mentorshipAuth" style="
+ max-width:480px;
+ margin:35px auto;
+ padding:25px;
+ background:#07182b;
+ border:1px solid #164e73;
+ border-radius:14px;
+ color:white;
+">
+
+ <h2 style="color:#12d9ed">Student Sign In</h2>
+
+ <p style="color:#a8bfd5">
+  Sign in with your Study Hub Zim student account
+  to access Mentorships.
+ </p>
+
+ <label>Email address</label>
+ <input id="mentorshipEmail" type="email"
+  autocomplete="email"
+  placeholder="Your registered email"
+  style="width:100%;padding:13px;margin:8px 0 15px;
+  background:#071b30;color:white;border:1px solid #315675;
+  border-radius:8px">
+
+ <label>Password</label>
+ <input id="mentorshipPassword" type="password"
+  autocomplete="current-password"
+  placeholder="Your password"
+  style="width:100%;padding:13px;margin:8px 0 15px;
+  background:#071b30;color:white;border:1px solid #315675;
+  border-radius:8px">
+
+ <button id="mentorshipLoginButton" class="action"
+  type="button" style="width:100%">
+  SIGN IN
+ </button>
+
+ <button id="mentorshipSubscribeButton" class="action"
+  type="button" style="display:none;width:100%;margin-top:10px">
+  SUBSCRIBE NOW
+ </button>
+
+ <a href="./login.html" style="
+  display:block;text-align:center;margin-top:16px;color:#12d9ed">
+  CREATE STUDENT ACCOUNT
+ </a>
+
+ <div id="mentorshipAuthMessage" class="message"
+  style="display:none;margin-top:12px"></div>
+
+</section>
+
+<main class="page" id="mentorshipApp" style="display:none">
 
 <section class="hero">
  <div>
