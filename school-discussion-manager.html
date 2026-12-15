@@ -1,0 +1,755 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020712">
+<title>School Discussion Manager | Study Hub Zim</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --bg:#020712;--panel:#081a2b;--panel2:#102b43;
+ --cyan:#13d9ee;--blue:#087cff;--text:#f5fbff;
+ --muted:#a9bfd0;--line:#155078;--red:#ff687e;
+ --green:#35d58a;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;flex-wrap:wrap;padding:16px 5%;
+ background:#041321;border-bottom:1px solid var(--line);
+}
+.brand{font-weight:900;letter-spacing:.5px}
+.brand span{color:var(--cyan)}
+button{
+ cursor:pointer;border:1px solid #1685bd;border-radius:8px;
+ padding:10px 14px;color:white;
+ background:linear-gradient(110deg,#075cc0,#073b91);
+ font-weight:bold;margin:3px;
+}
+button:hover{filter:brightness(1.2)}
+button:disabled{opacity:.5;cursor:wait}
+.secondary{background:#18334b}
+.danger{background:#702332;border-color:#a84455}
+.success{background:#075b48;border-color:#178b6b}
+main{width:min(1100px,93%);margin:28px auto 60px}
+h1,h2,h3{color:var(--cyan)}
+h1{font-size:clamp(23px,4vw,32px)}
+.card,.panel{
+ padding:18px;border:1px solid var(--line);
+ border-radius:14px;
+ background:linear-gradient(145deg,#10263c,#071523);
+ margin:15px 0;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+ gap:14px;
+}
+input,textarea,select{
+ display:block;width:100%;padding:12px;margin:7px 0 14px;
+ border-radius:8px;border:1px solid #315675;
+ background:#071827;color:white;font:inherit;
+}
+input[type=checkbox]{display:inline-block;width:auto;margin-right:8px}
+label{display:block;color:var(--muted);font-size:13px}
+small,.muted{color:var(--muted)}
+.room-card{
+ border:1px solid #17618a;border-radius:13px;
+ padding:16px;background:#081a2b;
+}
+.room-card h3{margin:0 0 8px}
+.room-card p{color:var(--muted);font-size:13px;line-height:1.5}
+.status{margin:16px 0;min-height:22px;color:var(--muted);white-space:pre-wrap}
+.status.error{color:#ff929f}
+.status.success{color:#7cf0b5}
+.badge{
+ display:inline-block;padding:5px 9px;border-radius:20px;
+ background:#123b56;color:#bcecff;font-size:11px;font-weight:bold;
+ margin:3px 3px 3px 0;
+}
+.badge.off{background:#54222d;color:#ffc2ca}
+.actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.hidden{display:none!important}
+hr{border:0;border-top:1px solid #24445e;margin:20px 0}
+.form-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:12px;
+}
+.feature-list{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+ gap:10px;margin:10px 0;
+}
+.feature-option{
+ padding:12px;background:#071827;border:1px solid #315675;
+ border-radius:9px;color:var(--text);
+}
+.feature-option label{color:white}
+footer{
+ text-align:center;color:#7895aa;font-size:11px;
+ padding:25px;border-top:1px solid #14334b;
+}
+@media(max-width:550px){
+ header{align-items:flex-start;flex-direction:column}
+ .actions button{flex:1}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">STUDY HUB <span>ZIM</span> · DISCUSSION MANAGER</div>
+ <button class="secondary" onclick="location.href='admin-dashboard.html'">
+  ← Admin Dashboard
+ </button>
+</header>
+
+<main>
+ <h1 id="pageTitle">Discussion Room Manager</h1>
+ <p class="muted">Manage student discussion rooms and their connection settings.</p>
+
+ <section class="card">
+  <div class="form-grid">
+   <div>
+    <label>Education level</label>
+    <select id="levelSelect">
+     <option value="O-Level">O-Level</option>
+     <option value="A-Level">A-Level</option>
+    </select>
+   </div>
+   <div>
+    <label>Discussion rooms</label>
+    <h2 id="roomCount">0</h2>
+   </div>
+   <div>
+    <label>Enabled rooms</label>
+    <h2 id="enabledCount">0</h2>
+   </div>
+  </div>
+ </section>
+
+ <div id="status" class="status">Checking administrator access...</div>
+
+ <section class="panel">
+  <h2>⚙️ Discussion Settings</h2>
+  <p class="muted">These settings apply only to the selected education level.</p>
+
+  <label>MiroTalk base URL</label>
+  <input id="mirotalkUrl" type="url"
+   placeholder="https://p2p.mirotalk.com/join">
+
+  <label>Student display-name prefix</label>
+  <input id="namePrefix" type="text" placeholder="MedStudy Student">
+
+  <div class="feature-list">
+   <div class="feature-option">
+    <label><input id="defaultAudio" type="checkbox"> Default audio</label>
+   </div>
+   <div class="feature-option">
+    <label><input id="defaultVideo" type="checkbox"> Default video</label>
+   </div>
+   <div class="feature-option">
+    <label><input id="defaultScreen" type="checkbox"> Default screen sharing</label>
+   </div>
+   <div class="feature-option">
+    <label><input id="defaultChat" type="checkbox"> Default chat</label>
+   </div>
+   <div class="feature-option">
+    <label><input id="showDescriptions" type="checkbox"> Show room descriptions</label>
+   </div>
+  </div>
+
+  <button id="saveSettings">Save Discussion Settings</button>
+ </section>
+
+ <section class="panel">
+  <h2 id="formHeading">＋ Create Discussion Room</h2>
+
+  <form id="roomForm">
+   <label>Room name</label>
+   <input id="roomName" required maxlength="100"
+    placeholder="e.g. Chemistry Discussion Room">
+
+   <label>Unique room key</label>
+   <input id="roomKey" required maxlength="150"
+    placeholder="e.g. OLevelChemistryRoom1">
+
+   <label>Description</label>
+   <textarea id="roomDescription" rows="3"
+    placeholder="Describe what students can discuss here."></textarea>
+
+   <div class="feature-list">
+    <div class="feature-option">
+     <label><input id="roomAudio" type="checkbox" checked> Audio</label>
+    </div>
+    <div class="feature-option">
+     <label><input id="roomVideo" type="checkbox" checked> Video</label>
+    </div>
+    <div class="feature-option">
+     <label><input id="roomScreen" type="checkbox" checked> Screen sharing</label>
+    </div>
+    <div class="feature-option">
+     <label><input id="roomChat" type="checkbox" checked> Chat</label>
+    </div>
+   </div>
+
+   <label><input id="roomEnabled" type="checkbox" checked>
+    Enable room immediately
+   </label>
+
+   <label><input id="roomArchived" type="checkbox">
+    Archive room
+   </label>
+
+   <div class="actions">
+    <button type="submit" id="saveRoom">Create Room</button>
+    <button type="button" class="secondary hidden" id="cancelEdit">
+     Cancel Edit
+    </button>
+   </div>
+  </form>
+ </section>
+
+ <section>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <h2>📹 Discussion Rooms</h2>
+   <button class="secondary" id="refreshRooms">↻ Refresh</button>
+  </div>
+  <div id="roomGrid" class="grid">
+   <div class="card">Loading rooms...</div>
+  </div>
+ </section>
+
+</main>
+
+<footer>Study Hub Zim · Administration</footer>
+
+<script>
+"use strict";
+
+/* CODE 18A — DATABASE CONFIGURATION */
+
+const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
+const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   storage:window.sessionStorage,
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true
+  }
+ }
+);
+
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+
+let LEVEL=params.get("level")==="A-Level"?"A-Level":"O-Level";
+let rooms=[];
+let editingRoomId=null;
+let adminReady=false;
+
+/* CODE 18B — STATUS */
+
+function say(message,type=""){
+ $("status").textContent=message;
+ $("status").className="status "+type;
+}
+
+/* CODE 18C — ADMIN AUTHENTICATION */
+
+async function checkAdmin(){
+
+ const sessionResult=await db.auth.getSession();
+
+ if(sessionResult.error||!sessionResult.data.session){
+  location.replace("login.html");
+  return false;
+ }
+
+ const user=sessionResult.data.session.user;
+
+ const result=await db.from("profiles")
+  .select("role,account_status")
+  .eq("id",user.id)
+  .maybeSingle();
+
+ if(result.error||!result.data){
+  say("Could not verify administrator account: "+
+   (result.error?.message||"Profile not found"),"error");
+  return false;
+ }
+
+ const role=String(result.data.role||"").toLowerCase();
+ const status=String(result.data.account_status||"active").toLowerCase();
+
+ const allowed=[
+  "admin","administrator","master_admin","professor","lecturer"
+ ];
+
+ if(!allowed.includes(role)){
+  say("Administrator access only.","error");
+  return false;
+ }
+
+ if(status==="suspended"||status==="rejected"){
+  say("This account cannot manage discussion rooms.","error");
+  return false;
+ }
+
+ adminReady=true;
+ return true;
+}
+
+/* CODE 18D — LEVEL SELECTION */
+
+function setLevel(level){
+ LEVEL=level;
+
+ $("levelSelect").value=level;
+ $("pageTitle").textContent=level+" Discussion Room Manager";
+
+ const url=new URL(location.href);
+ url.searchParams.set("level",level);
+ history.replaceState(null,"",url.toString());
+
+ resetForm();
+ loadSettings();
+ loadRooms();
+}
+
+$("levelSelect").addEventListener("change",()=>{
+ setLevel($("levelSelect").value);
+});
+
+/* CODE 18E — LOAD SETTINGS */
+
+async function loadSettings(){
+
+ if(!adminReady)return;
+
+ say("Loading "+LEVEL+" discussion settings...");
+
+ const result=await db.from("school_discussion_settings")
+  .select("*")
+  .eq("level",LEVEL)
+  .maybeSingle();
+
+ if(result.error){
+  say("Could not load settings: "+result.error.message,"error");
+  return;
+ }
+
+ const settings=result.data||{};
+
+ $("mirotalkUrl").value=
+  settings.mirotalk_base_url||"https://p2p.mirotalk.com/join";
+
+ $("namePrefix").value=
+  settings.student_name_prefix||"MedStudy Student";
+
+ $("defaultAudio").checked=settings.default_audio??true;
+ $("defaultVideo").checked=settings.default_video??true;
+ $("defaultScreen").checked=settings.default_screen_share??true;
+ $("defaultChat").checked=settings.default_chat??true;
+ $("showDescriptions").checked=settings.show_descriptions??true;
+
+ say("Discussion settings loaded.","success");
+}
+
+/* CODE 18F — SAVE SETTINGS */
+
+$("saveSettings").addEventListener("click",saveSettings);
+
+async function saveSettings(){
+
+ if(!adminReady)return;
+
+ const base=$("mirotalkUrl").value.trim();
+ const prefix=$("namePrefix").value.trim();
+
+ try{
+  const parsed=new URL(base);
+  if(parsed.protocol!=="https:"&&parsed.protocol!=="http:"){
+   throw new Error("Use a valid HTTP or HTTPS URL.");
+  }
+ }catch(error){
+  say("Invalid MiroTalk URL: "+error.message,"error");
+  return;
+ }
+
+ if(!prefix){
+  say("Enter a student display-name prefix.","error");
+  return;
+ }
+
+ const payload={
+  level:LEVEL,
+  mirotalk_base_url:base,
+  student_name_prefix:prefix,
+  default_audio:$("defaultAudio").checked,
+  default_video:$("defaultVideo").checked,
+  default_screen_share:$("defaultScreen").checked,
+  default_chat:$("defaultChat").checked,
+  show_descriptions:$("showDescriptions").checked
+ };
+
+ say("Saving discussion settings...");
+
+ const result=await db.from("school_discussion_settings")
+  .upsert(payload,{onConflict:"level"});
+
+ if(result.error){
+  say("Could not save settings: "+result.error.message,"error");
+  return;
+ }
+
+ say(LEVEL+" discussion settings saved successfully.","success");
+}
+
+/* CODE 18G — RESET ROOM FORM */
+
+function resetForm(){
+
+ editingRoomId=null;
+ $("roomForm").reset();
+
+ $("roomAudio").checked=true;
+ $("roomVideo").checked=true;
+ $("roomScreen").checked=true;
+ $("roomChat").checked=true;
+ $("roomEnabled").checked=true;
+ $("roomArchived").checked=false;
+
+ $("formHeading").textContent="＋ Create Discussion Room";
+ $("saveRoom").textContent="Create Room";
+ $("cancelEdit").classList.add("hidden");
+}
+
+/* CODE 18H — CREATE OR UPDATE ROOM */
+
+$("roomForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ if(!adminReady)return;
+
+ const name=$("roomName").value.trim();
+ const roomKey=$("roomKey").value.trim();
+
+ if(!name||!roomKey){
+  say("Enter a room name and room key.","error");
+  return;
+ }
+
+ const payload={
+  level:LEVEL,
+  name,
+  room_key:roomKey,
+  description:$("roomDescription").value.trim()||null,
+  enabled:$("roomEnabled").checked,
+  archived:$("roomArchived").checked,
+  features:{
+   audio:$("roomAudio").checked,
+   video:$("roomVideo").checked,
+   screen:$("roomScreen").checked,
+   chat:$("roomChat").checked
+  }
+ };
+
+ say(editingRoomId?"Updating room...":"Creating room...");
+
+ let result;
+
+ if(editingRoomId){
+  result=await db.from("school_discussion_rooms")
+   .update(payload)
+   .eq("id",editingRoomId)
+   .eq("level",LEVEL);
+ }else{
+  payload.sort_order=rooms.length+1;
+
+  result=await db.from("school_discussion_rooms")
+   .insert(payload);
+ }
+
+ if(result.error){
+  say("Could not save room: "+result.error.message,"error");
+  return;
+ }
+
+ resetForm();
+ await loadRooms();
+
+ say("Discussion room saved successfully.","success");
+});
+
+/* CODE 18I — EDIT ROOM */
+
+function editRoom(room){
+
+ editingRoomId=room.id;
+
+ $("roomName").value=room.name||"";
+ $("roomKey").value=room.room_key||"";
+ $("roomDescription").value=room.description||"";
+
+ const features=room.features||{};
+
+ $("roomAudio").checked=features.audio??true;
+ $("roomVideo").checked=features.video??true;
+ $("roomScreen").checked=features.screen??true;
+ $("roomChat").checked=features.chat??true;
+
+ $("roomEnabled").checked=room.enabled;
+ $("roomArchived").checked=room.archived;
+
+ $("formHeading").textContent="✏️ Edit Discussion Room";
+ $("saveRoom").textContent="Save Changes";
+ $("cancelEdit").classList.remove("hidden");
+
+ $("roomForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* CODE 18J — ENABLE / DISABLE */
+
+async function toggleRoom(room){
+
+ const result=await db.from("school_discussion_rooms")
+  .update({enabled:!room.enabled})
+  .eq("id",room.id)
+  .eq("level",LEVEL);
+
+ if(result.error){
+  say("Could not update room: "+result.error.message,"error");
+  return;
+ }
+
+ await loadRooms();
+ say(room.enabled?"Room disabled.":"Room enabled.","success");
+}
+
+/* CODE 18K — ARCHIVE / RESTORE */
+
+async function toggleArchive(room){
+
+ const next=!room.archived;
+
+ const result=await db.from("school_discussion_rooms")
+  .update({archived:next})
+  .eq("id",room.id)
+  .eq("level",LEVEL);
+
+ if(result.error){
+  say("Could not update archive status: "+result.error.message,"error");
+  return;
+ }
+
+ await loadRooms();
+ say(next?"Room archived.":"Room restored.","success");
+}
+
+/* CODE 18L — DELETE ROOM */
+
+async function deleteRoom(room){
+
+ if(!confirm("Permanently delete "+room.name+"?"))return;
+
+ const result=await db.from("school_discussion_rooms")
+  .delete()
+  .eq("id",room.id)
+  .eq("level",LEVEL);
+
+ if(result.error){
+  say("Could not delete room: "+result.error.message,"error");
+  return;
+ }
+
+ if(editingRoomId===room.id)resetForm();
+
+ await loadRooms();
+ say("Discussion room deleted.","success");
+}
+
+/* CODE 18M — CHANGE ROOM ORDER */
+
+async function moveRoom(room,direction){
+
+ const index=rooms.findIndex(x=>x.id===room.id);
+ const target=index+direction;
+
+ if(index<0||target<0||target>=rooms.length)return;
+
+ const other=rooms[target];
+
+ const first=await db.from("school_discussion_rooms")
+  .update({sort_order:other.sort_order})
+  .eq("id",room.id).eq("level",LEVEL);
+
+ if(first.error){
+  say(first.error.message,"error");
+  return;
+ }
+
+ const second=await db.from("school_discussion_rooms")
+  .update({sort_order:room.sort_order})
+  .eq("id",other.id).eq("level",LEVEL);
+
+ if(second.error){
+  say("Room order update incomplete: "+second.error.message,"error");
+  await loadRooms();
+  return;
+ }
+
+ await loadRooms();
+ say("Room order updated.","success");
+}
+
+/* CODE 18N — DISPLAY ROOMS */
+
+async function loadRooms(){
+
+ if(!adminReady)return;
+
+ say("Loading "+LEVEL+" rooms...");
+
+ const result=await db.from("school_discussion_rooms")
+  .select("*")
+  .eq("level",LEVEL)
+  .order("sort_order")
+  .order("created_at");
+
+ if(result.error){
+  say("Could not load rooms: "+result.error.message,"error");
+  return;
+ }
+
+ rooms=result.data||[];
+
+ $("roomCount").textContent=rooms.length;
+ $("enabledCount").textContent=
+  rooms.filter(room=>room.enabled&&!room.archived).length;
+
+ const grid=$("roomGrid");
+ grid.replaceChildren();
+
+ if(!rooms.length){
+  grid.innerHTML='<div class="card">No discussion rooms have been created for this level.</div>';
+  say("No rooms found. Create your first room above.");
+  return;
+ }
+
+ rooms.forEach((room,index)=>{
+
+  const card=document.createElement("article");
+  card.className="room-card";
+
+  const title=document.createElement("h3");
+  title.textContent="🎥 "+room.name;
+
+  const description=document.createElement("p");
+  description.textContent=room.description||"No description provided.";
+
+  const key=document.createElement("p");
+  key.textContent="Room key: "+room.room_key;
+
+  const status=document.createElement("div");
+
+  const enabled=document.createElement("span");
+  enabled.className="badge"+(!room.enabled?" off":"");
+  enabled.textContent=room.enabled?"Enabled":"Disabled";
+
+  const archived=document.createElement("span");
+  archived.className="badge"+(room.archived?" off":"");
+  archived.textContent=room.archived?"Archived":"Not archived";
+
+  status.append(enabled,archived);
+
+  const featureBox=document.createElement("p");
+  const f=room.features||{};
+  const activeFeatures=[
+   f.audio?"Audio":null,
+   f.video?"Video":null,
+   f.screen?"Screen sharing":null,
+   f.chat?"Chat":null
+  ].filter(Boolean);
+
+  featureBox.textContent="Features: "+
+   (activeFeatures.join(", ")||"None");
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const edit=document.createElement("button");
+  edit.textContent="Edit";
+  edit.className="secondary";
+  edit.onclick=()=>editRoom(room);
+
+  const toggle=document.createElement("button");
+  toggle.textContent=room.enabled?"Disable":"Enable";
+  toggle.className=room.enabled?"danger":"success";
+  toggle.onclick=()=>toggleRoom(room);
+
+  const archive=document.createElement("button");
+  archive.textContent=room.archived?"Restore":"Archive";
+  archive.className="secondary";
+  archive.onclick=()=>toggleArchive(room);
+
+  const up=document.createElement("button");
+  up.textContent="↑";
+  up.title="Move room up";
+  up.disabled=index===0;
+  up.onclick=()=>moveRoom(room,-1);
+
+  const down=document.createElement("button");
+  down.textContent="↓";
+  down.title="Move room down";
+  down.disabled=index===rooms.length-1;
+  down.onclick=()=>moveRoom(room,1);
+
+  const del=document.createElement("button");
+  del.textContent="Delete";
+  del.className="danger";
+  del.onclick=()=>deleteRoom(room);
+
+  actions.append(edit,toggle,archive,up,down,del);
+  card.append(title,description,key,status,featureBox,actions);
+  grid.appendChild(card);
+ });
+
+ say(rooms.length+" room(s) loaded for "+LEVEL+".","success");
+}
+
+/* CODE 18O — BUTTONS */
+
+$("cancelEdit").addEventListener("click",resetForm);
+$("refreshRooms").addEventListener("click",loadRooms);
+
+/* CODE 18P — START */
+
+(async()=>{
+ try{
+  $("levelSelect").value=LEVEL;
+  $("pageTitle").textContent=LEVEL+" Discussion Room Manager";
+
+  const allowed=await checkAdmin();
+  if(!allowed)return;
+
+  await Promise.all([loadSettings(),loadRooms()]);
+
+ }catch(error){
+  say("Unexpected error: "+error.message,"error");
+ }
+})();
+</script>
+</body>
+</html>
