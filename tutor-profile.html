@@ -200,9 +200,13 @@ footer{
 
  <label>Password</label>
  <input id="password" type="password" autocomplete="current-password">
+<button id="loginButton">SIGN IN</button>
 
- <button id="loginButton">SIGN IN</button>
- <div id="loginMessage" class="status hidden"></div>
+<div id="loginMessage" class="status hidden"></div>
+
+<button id="subscribeButton" class="hidden" type="button">
+ SUBSCRIBE NOW
+</button>
 </section>
 
 <!-- DASHBOARD -->
@@ -433,6 +437,63 @@ async function signIn(){
   $("loginButton").disabled=false;
  }
 }
+ /* TUTOR SUBSCRIPTION PAYMENT */
+
+async function startTutorSubscription(){
+
+ const button=$("subscribeButton");
+
+ button.disabled=true;
+ button.textContent="CONNECTING TO PAYNOW...";
+
+ showMessage(
+  "loginMessage",
+  "Preparing your payment...",
+  ""
+ );
+
+ try{
+
+  const {data,error}=await db.functions.invoke(
+   "paynow-create",
+   {
+    body:{}
+   }
+  );
+
+  if(error)throw error;
+
+  if(!data || data.success!==true || !data.payment_url){
+
+   throw new Error(
+    data?.error ||
+    data?.message ||
+    "Paynow did not return a payment link."
+   );
+  }
+
+  showMessage(
+   "loginMessage",
+   "Payment created. Reference: "+data.reference,
+   "success"
+  );
+
+  window.location.href=data.payment_url;
+
+ }catch(error){
+
+  console.error("Tutor subscription payment:",error);
+
+  showMessage(
+   "loginMessage",
+   error.message || "Unable to start payment. Please try again.",
+   "error"
+  );
+
+  button.disabled=false;
+  button.textContent="SUBSCRIBE NOW";
+ }
+ }
 
 /* VERIFY TUTOR ACCOUNT */
 
@@ -450,14 +511,45 @@ async function startDashboard(){
   );
  }
 
- if(!accessData || accessData.allowed !== true){
-  showMessage(
-   "loginMessage",
-   accessData?.error || "You are not allowed to access Tutor Management.",
-   "error"
+ if(accessError){
+  throw new Error(
+   accessError.message || "Could not verify Tutor Management access."
   );
+}
+
+if(!accessData || accessData.allowed !== true){
+
+  $("dashboard").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+
+  if(accessData?.paymentRequired === true){
+
+    showMessage(
+      "loginMessage",
+      "Subscription required: " +
+      accessData.currency + " " +
+      accessData.amount +
+      ". Subscribe to continue.",
+      "error"
+    );
+
+    $("subscribeButton").classList.remove("hidden");
+
+  }else{
+
+    $("subscribeButton").classList.add("hidden");
+
+    showMessage(
+      "loginMessage",
+      accessData?.error || "You are not allowed to access Tutor Management.",
+      "error"
+    );
+  }
+
   return;
- }
+}
+
+$("subscribeButton").classList.add("hidden");
 
  const {data:profile,error}=await db
   .from("profiles")
@@ -1304,7 +1396,7 @@ startDashboard = async function() {
 
 /* BUTTONS */
 
-$("loginButton").onclick=signIn;
+$("subscribeButton").onclick=startTutorSubscription;
 
 $("saveTutorProfile").onclick=saveTutorProfile;
 
