@@ -456,6 +456,219 @@ async function getMentorshipSession(){
  if(error)throw error;
  return data.session;
 }
+ /* =========================================
+   MENTORSHIPS STUDENT LOGIN AND ACCESS
+========================================= */
+
+let mentorshipCurrentUser = null;
+
+function mentorshipAuthMessage(message,type="info"){
+
+ const box=document.getElementById("mentorshipAuthMessage");
+
+ box.style.display="block";
+ box.textContent=message;
+
+ box.className="message show";
+
+ if(type==="error"){
+  box.classList.add("error");
+ }
+}
+
+async function mentorshipSignIn(){
+
+ const email=document.getElementById("mentorshipEmail").value.trim();
+ const password=document.getElementById("mentorshipPassword").value;
+
+ if(!email || !password){
+  mentorshipAuthMessage("Enter your email address and password.","error");
+  return;
+ }
+
+ const button=document.getElementById("mentorshipLoginButton");
+
+ button.disabled=true;
+ button.textContent="SIGNING IN...";
+
+ try{
+
+  const {data,error}=await mentorshipDB.auth.signInWithPassword({
+   email,
+   password
+  });
+
+  if(error)throw error;
+
+  mentorshipCurrentUser=data.user;
+
+  await checkMentorshipAccess();
+
+ }catch(error){
+
+  console.error("Mentorship login:",error);
+
+  mentorshipAuthMessage(
+   error.message||"Could not sign in.",
+   "error"
+  );
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="SIGN IN";
+ }
+}
+
+async function checkMentorshipAccess(){
+
+ mentorshipAuthMessage("Checking your student account...");
+
+ const {data:profile,error:profileError}=await mentorshipDB
+  .from("profiles")
+  .select("role,account_status")
+  .eq("id",mentorshipCurrentUser.id)
+  .maybeSingle();
+
+ if(profileError)throw profileError;
+
+ if(!profile){
+  await mentorshipDB.auth.signOut();
+  mentorshipCurrentUser=null;
+
+  mentorshipAuthMessage(
+   "Your Study Hub profile could not be found.",
+   "error"
+  );
+  return;
+ }
+
+ if(String(profile.role||"").toLowerCase()!=="student"){
+  await mentorshipDB.auth.signOut();
+  mentorshipCurrentUser=null;
+
+  mentorshipAuthMessage(
+   "Mentorships are available to student accounts only.",
+   "error"
+  );
+  return;
+ }
+
+ if(String(profile.account_status||"active").toLowerCase()!=="active"){
+  await mentorshipDB.auth.signOut();
+  mentorshipCurrentUser=null;
+
+  mentorshipAuthMessage(
+   "Your student account is not currently active.",
+   "error"
+  );
+  return;
+ }
+
+ const {data:accessData,error:accessError}=
+  await mentorshipDB.functions.invoke(
+   "student-area-access",
+   {
+    body:{
+     area_key:"mentorships"
+    }
+   }
+  );
+
+ if(accessError)throw accessError;
+
+ if(!accessData || accessData.allowed!==true){
+
+  document.getElementById("mentorshipApp").style.display="none";
+  document.getElementById("mentorshipAuth").style.display="block";
+
+  if(accessData?.paymentRequired===true){
+
+   document.getElementById("mentorshipSubscribeButton").style.display="block";
+
+   mentorshipAuthMessage(
+    "Subscription not found. "+
+    accessData.currency+" "+
+    accessData.amount+
+    ". Please subscribe to continue."
+   );
+
+  }else{
+
+   document.getElementById("mentorshipSubscribeButton").style.display="none";
+
+   mentorshipAuthMessage(
+    accessData?.error||
+    "You are not currently allowed to access Mentorships.",
+    "error"
+   );
+  }
+
+  return;
+ }
+
+ // ACCESS GRANTED
+
+ document.getElementById("mentorshipSubscribeButton").style.display="none";
+ document.getElementById("mentorshipAuth").style.display="none";
+ document.getElementById("mentorshipApp").style.display="block";
+
+ await initialiseMentorshipPage();
+}
+
+async function startMentorshipSubscription(){
+
+ const button=document.getElementById("mentorshipSubscribeButton");
+
+ button.disabled=true;
+ button.textContent="CONNECTING TO PAYNOW...";
+
+ mentorshipAuthMessage("Preparing your subscription payment...");
+
+ try{
+
+  const {data,error}=await mentorshipDB.functions.invoke(
+   "paynow-create",
+   {body:{}}
+  );
+
+  if(error)throw error;
+
+  if(!data || data.success!==true || !data.payment_url){
+   throw new Error(
+    data?.error||
+    data?.message||
+    "Paynow did not return a payment link."
+   );
+  }
+
+  mentorshipAuthMessage(
+   "Payment created. Reference: "+data.reference
+  );
+
+  window.location.href=data.payment_url;
+
+ }catch(error){
+
+  console.error("Mentorship subscription:",error);
+
+  mentorshipAuthMessage(
+   error.message||"Could not start payment.",
+   "error"
+  );
+
+  button.disabled=false;
+  button.textContent="SUBSCRIBE NOW";
+ }
+}
+
+// Connect the login and subscription buttons.
+
+document.getElementById("mentorshipLoginButton").onclick=
+ mentorshipSignIn;
+
+document.getElementById("mentorshipSubscribeButton").onclick=
+ startMentorshipSubscription;
 
 function requireLogin(){
  window.location.href="./login.html";
@@ -1095,7 +1308,7 @@ async function initialiseMentorshipPage(){
  ]);
 }
 
-initialiseMentorshipPage();
+// The page loads only after student access is approved.
 
 </script>
 </body>
