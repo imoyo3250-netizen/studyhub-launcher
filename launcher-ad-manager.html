@@ -59,18 +59,51 @@ let currentUser=null;
 function showStatus(id,message,isError=false){const e=$(id);e.textContent=message;e.style.color=isError?'#fca5a5':'#93c5fd'}
 function toLocalInput(value){if(!value)return '';const d=new Date(value),o=d.getTimezoneOffset();return new Date(d.getTime()-o*60000).toISOString().slice(0,16)}
 function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// CODE 7: ALLOW MASTER ADMIN AND AUTHORISED ADMINISTRATORS
 async function checkAdmin(){
- try{
-  const {data:{session},error}=await db.auth.getSession();
-  if(error||!session){$('loading').textContent='Please sign in with an administrator account.';return}
-  currentUser=session.user;
-  const {data:profile,error:pe}=await db.from('profiles').select('role,account_status').eq('id',session.user.id).maybeSingle();
-  const roles=['admin','administrator','master_admin','professor','lecturer'];
-  if(pe||!profile||!roles.includes(String(profile.role||'').toLowerCase())||String(profile.account_status||'').toLowerCase()!=='active'){
-   $('loading').textContent='Access denied. This page is for active administrators only.';return
+  try {
+    const {data:{session},error:sessionError} =
+      await db.auth.getSession();
+
+    if(sessionError || !session){
+      $('loading').textContent =
+        'Please sign in using your administrator account.';
+      return;
+    }
+
+    currentUser = session.user;
+
+    const {data:profile,error:profileError} = await db
+      .from('profiles')
+      .select('role')
+      .eq('id',session.user.id)
+      .maybeSingle();
+
+    const allowedRoles = [
+      'admin',
+      'administrator',
+      'master_admin',
+      'professor',
+      'lecturer'
+    ];
+
+    const role = String(profile?.role || '').toLowerCase();
+
+    if(profileError || !profile || !allowedRoles.includes(role)){
+      $('loading').textContent =
+        'Access denied. An authorised administrator account is required.';
+      return;
+    }
+
+    $('loading').classList.add('hidden');
+    $('manager').classList.remove('hidden');
+
+    await loadAds();
+
+  } catch(error) {
+    $('loading').textContent =
+      'Could not verify administrator access: ' + error.message;
   }
-  $('loading').classList.add('hidden');$('manager').classList.remove('hidden');await loadAds()
- }catch(e){$('loading').textContent='Could not verify access: '+e.message}
 }
 function resetForm(){
  $('adForm').reset();$('adId').value='';$('duration').value='10';$('enabled').value='true';$('footerPosition').value='bottom';
