@@ -107,8 +107,14 @@ footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
   autocomplete="current-password" placeholder="Your password">
 
  <button id="loginButton">SIGN IN</button>
- <a class="button secondary" href="./login.html">CREATE STUDENT ACCOUNT</a>
- <div id="authMessage" class="status hidden"></div>
+
+<button id="subscribeButton" class="hidden">
+ SUBSCRIBE NOW
+</button>
+
+<a class="button secondary" href="./login.html">CREATE STUDENT ACCOUNT</a>
+
+<div id="authMessage" class="status hidden"></div>
 </section>
 
 <section id="app" class="hidden">
@@ -347,6 +353,59 @@ async function signIn(){
   $("loginButton").textContent="SIGN IN";
  }
 }
+ /* CODE 2B: FIND A TUTOR SUBSCRIPTION PAYMENT */
+
+async function startFindTutorSubscription(){
+
+ const button=$("subscribeButton");
+
+ button.disabled=true;
+ button.textContent="CONNECTING TO PAYNOW...";
+
+ showMessage(
+  "authMessage",
+  "Preparing your subscription payment..."
+ );
+
+ try{
+
+  const {data,error}=await db.functions.invoke(
+   "paynow-create",
+   {body:{}}
+  );
+
+  if(error)throw error;
+
+  if(!data || data.success!==true || !data.payment_url){
+   throw new Error(
+    data?.error ||
+    data?.message ||
+    "Paynow did not return a payment link."
+   );
+  }
+
+  showMessage(
+   "authMessage",
+   "Payment created. Reference: "+data.reference,
+   "success"
+  );
+
+  window.location.href=data.payment_url;
+
+ }catch(error){
+
+  console.error("Find Tutor subscription:",error);
+
+  showMessage(
+   "authMessage",
+   error.message || "Could not start payment.",
+   "error"
+  );
+
+  button.disabled=false;
+  button.textContent="SUBSCRIBE NOW";
+ }
+}
 
 async function checkExistingSession(){
 
@@ -398,9 +457,59 @@ async function startApplication(){
   return;
  }
 
+ // VERIFY SUBSCRIPTION ACCESS
+ const {data:accessData,error:accessError}=await db.functions.invoke(
+  "find-tutor-access",
+  {body:{}}
+ );
+
+ if(accessError){
+  throw new Error(
+   accessError.message ||
+   "Could not verify your Find a Tutor subscription."
+  );
+ }
+
+ if(!accessData || accessData.allowed!==true){
+
+  $("app").classList.add("hidden");
+  $("authPanel").classList.remove("hidden");
+
+  if(accessData?.paymentRequired===true){
+
+   $("subscribeButton").classList.remove("hidden");
+
+   // BLUE INFORMATION MESSAGE, NOT RED
+   showMessage(
+    "authMessage",
+    "Subscription not found. "+
+    accessData.currency+" "+accessData.amount+
+    ". Please subscribe to continue."
+   );
+
+  }else{
+
+   $("subscribeButton").classList.add("hidden");
+
+   showMessage(
+    "authMessage",
+    accessData?.error ||
+    "You are not currently allowed to access Find a Tutor.",
+    "error"
+   );
+  }
+
+  return;
+ }
+
+ // ACCESS GRANTED
+ $("subscribeButton").classList.add("hidden");
+
  $("authPanel").classList.add("hidden");
  $("app").classList.remove("hidden");
- $("welcome").textContent="Welcome, "+(profile.username||"Student");
+
+ $("welcome").textContent=
+  "Welcome, "+(profile.username||"Student");
 
  await loadTutors();
  await loadRequests();
@@ -1394,6 +1503,8 @@ $("sendMessageButton").onclick=async()=>{
 
 $("loginButton").onclick=signIn;
 
+$("subscribeButton").onclick=startFindTutorSubscription;
+
 $("logoutButton").onclick=async()=>{
  await db.auth.signOut();
  location.reload();
@@ -1407,13 +1518,8 @@ $("backToBrowse").onclick=()=>{
    14. START
 ===================================== */
 
-(async()=>{
- try{
-  await checkExistingSession();
- }catch(error){
-  showMessage("authMessage",error.message,"error");
- }
-})();
+// Wait for the student to press SIGN IN.
+// Do not automatically check the subscription when the page opens.
 </script>
 </body>
 </html>
