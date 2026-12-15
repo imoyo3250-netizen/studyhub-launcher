@@ -3520,10 +3520,10 @@ if(k==="psychometric" && action==="Manage Folders & Tests"){
    return;
   }
 
-  if(!/\\.html?$/i.test(file.name)){
+  if(!/\.html?$/i.test(file.name)){
    result.textContent="Choose an HTML file.";
    return;
-  }
+}
 
   button.disabled=true;
   result.textContent="Uploading...";
