@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Launcher Advertisement Manager | Study Hub Zim</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d19;color:#f1f5f9;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:1000px;margin:auto}header{margin-bottom:25px}h1{margin:0 0 8px;color:#60a5fa}.subtitle{color:#94a3b8}
+.card{background:#111b2e;border:1px solid #263750;border-radius:15px;padding:22px;margin-bottom:20px}h2{font-size:19px;margin-top:0}
+label{display:block;margin:14px 0 7px;color:#cbd5e1}input,textarea,select{width:100%;padding:12px;border-radius:8px;border:1px solid #334155;background:#080f1e;color:white;font-size:15px}
+textarea{min-height:90px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{border:0;border-radius:8px;padding:12px 17px;font-weight:bold;cursor:pointer;margin-top:16px}.primary{background:#2563eb;color:white}.secondary{background:#334155;color:white}.danger{background:#991b1b;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}.status{margin-top:12px;color:#93c5fd;white-space:pre-wrap}.ad{background:#0a1425;border:1px solid #334155;border-radius:12px;padding:17px;margin-top:13px}
+.ad img{width:100%;max-height:190px;object-fit:cover;border-radius:9px}.ad h3{margin:12px 0 7px}.ad p{color:#cbd5e1}.meta{font-size:12px;color:#94a3b8;line-height:1.8}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{margin-top:10px}.hidden{display:none!important}@media(max-width:650px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<header><h1>Launcher Advertisement Manager</h1><div class="subtitle">Manage advertisements shown when users open Study Hub Zim.</div></header>
+<div id="loading" class="card">Checking administrator access...</div>
+<div id="manager" class="hidden">
+<section class="card">
+<h2 id="formTitle">Create Advertisement</h2>
+<form id="adForm">
+<input type="hidden" id="adId">
+<label>Advertisement title *</label><input id="title" required maxlength="150" placeholder="Enter advertisement title">
+<label>Advertisement message</label><textarea id="message" placeholder="Write your advertisement message"></textarea>
+<label>Image URL</label><input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
+<div class="grid"><div><label>Button text</label><input id="buttonText" placeholder="Learn more"></div><div><label>Button destination URL</label><input id="buttonUrl" type="url" placeholder="https://example.com"></div></div>
+<div class="grid"><div><label>Display duration</label><select id="duration"><option value="5">5 seconds</option><option value="10" selected>10 seconds</option></select></div><div><label>Advertisement status</label><select id="enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div></div>
+<div class="grid"><div><label>Start date and time</label><input id="startsAt" type="datetime-local"></div><div><label>End date and time (optional)</label><input id="endsAt" type="datetime-local"></div></div>
+<div class="actions"><button class="primary" type="submit" id="saveButton">Save Advertisement</button><button class="secondary" type="button" onclick="resetForm()">Clear Form</button></div>
+<div id="formStatus" class="status"></div>
+</form>
+</section>
+<section class="card"><h2>Existing Advertisements</h2><p class="subtitle">Manage advertisements currently stored in the database.</p><button class="secondary" onclick="loadAds()">Refresh Advertisements</button><div id="adsList"></div><div id="listStatus" class="status"></div></section>
+</div></div>
+<script>
+const SUPABASE_URL='https://igxmvgcqpcngkzrppqms.supabase.co';
+const SUPABASE_KEY='sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const TABLE='studyhub_launcher_advertisements';
+const $=id=>document.getElementById(id);
+let currentUser=null;
+function showStatus(id,message,isError=false){const e=$(id);e.textContent=message;e.style.color=isError?'#fca5a5':'#93c5fd'}
+function toLocalInput(value){if(!value)return '';const d=new Date(value),o=d.getTimezoneOffset();return new Date(d.getTime()-o*60000).toISOString().slice(0,16)}
+function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function checkAdmin(){
+ try{
+  const {data:{session},error}=await db.auth.getSession();
+  if(error||!session){$('loading').textContent='Please sign in with an administrator account.';return}
+  currentUser=session.user;
+  const {data:profile,error:pe}=await db.from('profiles').select('role,account_status').eq('id',session.user.id).maybeSingle();
+  const roles=['admin','administrator','master_admin','professor','lecturer'];
+  if(pe||!profile||!roles.includes(String(profile.role||'').toLowerCase())||String(profile.account_status||'').toLowerCase()!=='active'){
+   $('loading').textContent='Access denied. This page is for active administrators only.';return
+  }
+  $('loading').classList.add('hidden');$('manager').classList.remove('hidden');await loadAds()
+ }catch(e){$('loading').textContent='Could not verify access: '+e.message}
+}
+function resetForm(){$('adForm').reset();$('adId').value='';$('duration').value='10';$('enabled').value='true';$('formTitle').textContent='Create Advertisement';$('saveButton').textContent='Save Advertisement';showStatus('formStatus','')}
+async function saveAd(event){
+ event.preventDefault();
+ const id=$('adId').value,title=$('title').value.trim(),message=$('message').value.trim();
+ const image_url=$('imageUrl').value.trim()||null,button_text=$('buttonText').value.trim()||null,button_url=$('buttonUrl').value.trim()||null;
+ const duration_seconds=Number($('duration').value),is_enabled=$('enabled').value==='true';
+ const sv=$('startsAt').value,ev=$('endsAt').value,starts_at=sv?new Date(sv).toISOString():new Date().toISOString(),ends_at=ev?new Date(ev).toISOString():null;
+ if(!title){showStatus('formStatus','Please enter an advertisement title.',true);return}
+ if(![5,10].includes(duration_seconds)){showStatus('formStatus','Duration must be 5 or 10 seconds.',true);return}
+ if(ends_at&&new Date(ends_at)<=new Date(starts_at)){showStatus('formStatus','End date must be later than start date.',true);return}
+ if(button_url&&!button_text){showStatus('formStatus','Enter button text when providing a button URL.',true);return}
+ $('saveButton').disabled=true;showStatus('formStatus','Saving advertisement...');
+ const record={title,message,image_url,button_text,button_url,duration_seconds,starts_at,ends_at,is_enabled,updated_at:new Date().toISOString()};
+ let result;if(id)result=await db.from(TABLE).update(record).eq('id',id);else{record.created_by=currentUser.id;result=await db.from(TABLE).insert(record)}
+ $('saveButton').disabled=false;
+ if(result.error){showStatus('formStatus','Save failed: '+result.error.message,true);return}
+ showStatus('formStatus','Advertisement saved successfully.');resetForm();await loadAds()
+}
+async function loadAds(){
+ showStatus('listStatus','Loading advertisements...');$('adsList').innerHTML='';
+ const {data,error}=await db.from(TABLE).select('*').order('created_at',{ascending:false});
+ if(error){showStatus('listStatus','Could not load advertisements: '+error.message,true);return}
+ if(!data||!data.length){$('adsList').innerHTML='<p class="subtitle">No advertisements created yet.</p>';showStatus('listStatus','');return}
+ $('adsList').innerHTML=data.map(a=>`<article class="ad">${a.image_url?`<img src="${escapeHTML(a.image_url)}" alt="Advertisement image" onerror="this.style.display='none'">`:''}<h3>${escapeHTML(a.title)}</h3><p>${escapeHTML(a.message||'')}</p><div class="meta">Duration: ${a.duration_seconds} seconds<br>Status: ${a.is_enabled?'Enabled':'Disabled'}<br>Starts: ${escapeHTML(new Date(a.starts_at).toLocaleString())}<br>Ends: ${a.ends_at?escapeHTML(new Date(a.ends_at).toLocaleString()):'No end date'}</div><div class="actions"><button class="primary" onclick="editAd('${a.id}')">Edit</button><button class="secondary" onclick="toggleAd('${a.id}',${!a.is_enabled})">${a.is_enabled?'Disable':'Enable'}</button><button class="danger" onclick="deleteAd('${a.id}')">Delete</button></div></article>`).join('');
+ showStatus('listStatus',data.length+' advertisement(s) loaded.')
+}
+async function editAd(id){
+ const {data,error}=await db.from(TABLE).select('*').eq('id',id).single();
+ if(error||!data){alert('Could not load advertisement: '+(error?.message||'Not found'));return}
+ $('adId').value=data.id;$('title').value=data.title||'';$('message').value=data.message||'';$('imageUrl').value=data.image_url||'';
+ $('buttonText').value=data.button_text||'';$('buttonUrl').value=data.button_url||'';$('duration').value=String(data.duration_seconds);$('enabled').value=String(data.is_enabled);
+ $('startsAt').value=toLocalInput(data.starts_at);$('endsAt').value=toLocalInput(data.ends_at);$('formTitle').textContent='Edit Advertisement';$('saveButton').textContent='Update Advertisement';window.scrollTo({top:0,behavior:'smooth'})
+}
+async function toggleAd(id,enabled){const {error}=await db.from(TABLE).update({is_enabled:enabled,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('Could not update advertisement: '+error.message);return}await loadAds()}
+async function deleteAd(id){if(!confirm('Are you sure you want to permanently delete this advertisement?'))return;const {error}=await db.from(TABLE).delete().eq('id',id);if(error){alert('Could not delete advertisement: '+error.message);return}await loadAds()}
+$('adForm').addEventListener('submit',saveAd);
+checkAdmin();
+</script>
+</body></html>
