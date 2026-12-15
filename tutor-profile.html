@@ -1473,22 +1473,9 @@ $("logoutButton").onclick=async()=>{
  location.reload();
 };
 
-/* EXISTING SESSION */
+/* WAIT FOR USER TO PRESS SIGN IN */
 
-(async()=>{
- try{
-  const {data,error}=await db.auth.getSession();
-  if(error)throw error;
-
-  if(data.session){
-   currentUser=data.session.user;
-   await startDashboard();
-  }
-
- }catch(error){
-  showMessage("loginMessage",error.message,"error");
- }
-})();
+$("loginButton").onclick=signIn;
 </script>
 
 </body>
