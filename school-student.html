@@ -6,306 +6,164 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#020712">
 <title>Study Hub Zim | Student Portal</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
- --bg:#020712;
- --panel:#081a2b;
- --panel2:#0c263d;
- --blue:#087cff;
- --cyan:#13d9ee;
- --text:#f5fbff;
- --muted:#a9bfd0;
- --line:#155078;
- --green:#35d58a;
- --red:#ff687e;
+ --bg:#020712;--panel:#081a2b;--panel2:#0c263d;
+ --blue:#087cff;--cyan:#13d9ee;--text:#f5fbff;
+ --muted:#a9bfd0;--line:#155078;
+ --green:#35d58a;--red:#ff687e;
 }
 *{box-sizing:border-box}
 body{
- margin:0;
- min-height:100vh;
- color:var(--text);
- background:
- radial-gradient(ellipse at 50% -15%,#10395b,transparent 48%),
- var(--bg);
+ margin:0;min-height:100vh;color:var(--text);
+ background:radial-gradient(ellipse at 50% -15%,#10395b,transparent 48%),var(--bg);
  font-family:Arial,sans-serif;
 }
 button{font:inherit;cursor:pointer}
 button:disabled{opacity:.5;cursor:wait}
-
 header{
- position:sticky;
- top:0;
- z-index:10;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- padding:15px clamp(14px,4vw,42px);
- background:#041321f2;
- border-bottom:1px solid var(--line);
+ position:sticky;top:0;z-index:10;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;padding:15px clamp(14px,4vw,42px);
+ background:#041321f2;border-bottom:1px solid var(--line);
  backdrop-filter:blur(12px);
 }
 .brand{font-size:19px;font-weight:900;letter-spacing:.5px}
 .brand span{color:var(--cyan)}
 .level-pill{
- border:1px solid var(--cyan);
- color:#bafaff;
- padding:7px 12px;
- border-radius:25px;
- font-size:11px;
- font-weight:bold;
+ border:1px solid var(--cyan);color:#bafaff;padding:7px 12px;
+ border-radius:25px;font-size:11px;font-weight:bold;
 }
 .header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 button{
- border:1px solid #1685bd;
- border-radius:9px;
- padding:11px 15px;
- color:white;
- background:linear-gradient(110deg,#075cc0,#073b91);
+ border:1px solid #1685bd;border-radius:9px;padding:11px 15px;
+ color:white;background:linear-gradient(110deg,#075cc0,#073b91);
  font-weight:bold;
 }
 button.secondary{background:#102b43}
 button:hover{filter:brightness(1.2)}
-
 main{width:min(1150px,94%);margin:25px auto 60px}
-
 .hero{
- padding:22px;
- border:1px solid var(--line);
- border-radius:17px;
+ padding:22px;border:1px solid var(--line);border-radius:17px;
  background:linear-gradient(130deg,#0b2035,#071321);
- box-shadow:0 0 25px #087cff18;
- margin-bottom:20px;
+ box-shadow:0 0 25px #087cff18;margin-bottom:20px;
 }
 .hero h1{margin:0 0 8px;color:var(--cyan);font-size:clamp(23px,4vw,32px)}
 .hero p{margin:0;color:var(--muted);line-height:1.5}
 #welcome{font-weight:bold;color:white;margin-top:12px}
-
 .section-heading{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
- flex-wrap:wrap;
- margin:25px 0 13px;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap;margin:25px 0 13px;
 }
 .section-heading h2{font-size:19px;margin:0}
 .section-heading p{font-size:12px;color:var(--muted);margin:5px 0 0}
-
-/* DISCUSSION ROOMS FEATURE — FIRST SECTION */
-
 .discussion-feature{
- position:relative;
- overflow:hidden;
- display:block;
- width:100%;
- text-align:left;
- padding:22px;
- border:1px solid #078fff;
+ position:relative;overflow:hidden;display:block;width:100%;
+ text-align:left;padding:22px;border:1px solid #078fff;
  border-radius:17px;
- background:
- radial-gradient(circle at 90% 10%,#087cff45,transparent 40%),
- linear-gradient(120deg,#092b49,#071525);
- box-shadow:0 0 22px #087cff30;
- transition:.2s;
+ background:radial-gradient(circle at 90% 10%,#087cff45,transparent 40%),linear-gradient(120deg,#092b49,#071525);
+ box-shadow:0 0 22px #087cff30;transition:.2s;
 }
-.discussion-feature:hover{
- transform:translateY(-2px);
- box-shadow:0 0 30px #08baff55;
-}
-.discussion-top{
- display:flex;
- align-items:center;
- gap:15px;
-}
+.discussion-feature:hover{transform:translateY(-2px);box-shadow:0 0 30px #08baff55}
+.discussion-top{display:flex;align-items:center;gap:15px}
 .discussion-icon{
- width:58px;
- height:58px;
- flex-shrink:0;
- display:grid;
- place-items:center;
- border-radius:15px;
- background:#103b60;
- border:1px solid #168fff;
- font-size:30px;
+ width:58px;height:58px;flex-shrink:0;display:grid;place-items:center;
+ border-radius:15px;background:#103b60;border:1px solid #168fff;font-size:30px;
 }
-.discussion-feature h2{
- margin:0 0 7px;
- font-size:clamp(18px,3vw,24px);
- color:#fff;
-}
-.discussion-feature p{
- margin:0;
- color:#b8d2e7;
- line-height:1.5;
- font-size:13px;
-}
+.discussion-feature h2{margin:0 0 7px;font-size:clamp(18px,3vw,24px);color:#fff}
+.discussion-feature p{margin:0;color:#b8d2e7;line-height:1.5;font-size:13px}
 .live-label{
- display:inline-block;
- margin-top:15px;
- padding:6px 10px;
- border:1px solid #087fff;
- border-radius:20px;
- color:#9deeff;
- font-size:10px;
- font-weight:bold;
- letter-spacing:.5px;
+ display:inline-block;margin-top:15px;padding:6px 10px;
+ border:1px solid #087fff;border-radius:20px;color:#9deeff;
+ font-size:10px;font-weight:bold;letter-spacing:.5px;
 }
 .open-rooms{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
- margin-top:17px;
- padding-top:13px;
- border-top:1px solid #1b537b;
- color:var(--cyan);
- font-weight:bold;
- font-size:13px;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin-top:17px;padding-top:13px;
+ border-top:1px solid #1b537b;color:var(--cyan);
+ font-weight:bold;font-size:13px;
 }
-
-/* ROOM CARDS */
-
 #roomsPanel{
- margin-top:15px;
- padding:18px;
- border:1px solid var(--line);
- border-radius:15px;
- background:#071725;
+ margin-top:15px;padding:18px;border:1px solid var(--line);
+ border-radius:15px;background:#071725;
 }
-.room-grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
- gap:12px;
-}
+.room-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .room-card{
- padding:16px;
- border:1px solid #17618a;
- border-radius:13px;
+ padding:16px;border:1px solid #17618a;border-radius:13px;
  background:linear-gradient(145deg,#102b43,#071523);
 }
-.room-icon{
- font-size:25px;
- margin-bottom:10px;
-}
+.room-icon{font-size:25px;margin-bottom:10px}
 .room-card h3{margin:0 0 7px;font-size:16px}
-.room-card p{
- color:var(--muted);
- font-size:12px;
- line-height:1.5;
- min-height:35px;
-}
-.room-features{
- display:flex;
- flex-wrap:wrap;
- gap:5px;
- margin:10px 0 13px;
-}
-.feature-chip{
- background:#123b56;
- color:#bcecff;
- padding:5px 8px;
- border-radius:20px;
- font-size:10px;
-}
+.room-card p{color:var(--muted);font-size:12px;line-height:1.5;min-height:35px}
+.room-features{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 13px}
+.feature-chip{background:#123b56;color:#bcecff;padding:5px 8px;border-radius:20px;font-size:10px}
 .room-card button{width:100%}
-
-/* FOLDERS */
-
-.folder-grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:13px;
-}
+.folder-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
 .folder-card{
- padding:18px;
- border:1px solid var(--line);
- border-radius:14px;
- background:linear-gradient(145deg,#102b43,#071523);
- transition:.2s;
+ padding:18px;border:1px solid var(--line);border-radius:14px;
+ background:linear-gradient(145deg,#102b43,#071523);transition:.2s;
 }
-.folder-card:hover{
- border-color:var(--cyan);
- box-shadow:0 0 16px #087cff22;
- transform:translateY(-2px);
-}
+.folder-card:hover{border-color:var(--cyan);box-shadow:0 0 16px #087cff22;transform:translateY(-2px)}
 .folder-icon{font-size:30px;margin-bottom:12px}
 .folder-card h3{margin:0 0 8px;font-size:17px}
-.folder-card p{
- color:var(--muted);
- font-size:12px;
- line-height:1.5;
- min-height:34px;
-}
+.folder-card p{color:var(--muted);font-size:12px;line-height:1.5;min-height:34px}
 .folder-card button{width:100%;margin-top:8px}
-
-/* TESTS AND RESOURCES */
-
 .content-panel{
- margin-top:20px;
- padding:18px;
- border:1px solid var(--line);
- border-radius:15px;
- background:#071725;
+ margin-top:20px;padding:18px;border:1px solid var(--line);
+ border-radius:15px;background:#071725;
 }
 .content-panel h2{color:var(--cyan);margin:0 0 8px}
 .content-description{color:var(--muted);font-size:13px;margin:0 0 15px}
-.content-subheading{
- color:#c9efff;
- font-size:14px;
- margin:22px 0 8px;
-}
+.content-subheading{color:#c9efff;font-size:14px;margin:22px 0 8px}
 .content-row{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:12px;
- padding:14px 0;
- border-bottom:1px solid #183b57;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;padding:14px 0;border-bottom:1px solid #183b57;
 }
 .content-row:last-child{border-bottom:0}
 .content-info{min-width:0}
 .content-info strong{display:block;overflow-wrap:anywhere}
-.content-info small{
- display:block;
- color:var(--muted);
- margin-top:5px;
- line-height:1.4;
-}
+.content-info small{display:block;color:var(--muted);margin-top:5px;line-height:1.4}
 .content-row button{flex-shrink:0}
 .empty{
- padding:20px;
- text-align:center;
- color:var(--muted);
- border:1px dashed #315a78;
- border-radius:11px;
+ padding:20px;text-align:center;color:var(--muted);
+ border:1px dashed #315a78;border-radius:11px;
 }
 .status{
- margin:14px 0;
- min-height:20px;
- color:var(--muted);
- font-size:12px;
- line-height:1.5;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
+ margin:14px 0;min-height:20px;color:var(--muted);
+ font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;
 }
 .status.error{color:#ff929f}
 .status.success{color:#7cf0b5}
 .back-button{margin-bottom:15px}
 .hidden{display:none!important}
 
-footer{
- text-align:center;
- color:#7895aa;
- font-size:11px;
- padding:25px 10px;
- border-top:1px solid #14334b;
- margin-top:45px;
+/* MATERIAL PREVIEW */
+.preview-panel{
+ margin-top:20px;padding:16px;border:1px solid #1685bd;
+ border-radius:14px;background:#041321;
 }
-
+.preview-toolbar{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap;margin-bottom:12px;
+}
+.preview-toolbar h3{margin:0;color:var(--cyan);font-size:16px}
+.preview-frame{
+ width:100%;height:75vh;min-height:420px;
+ border:1px solid #315a78;border-radius:9px;background:white;
+}
+.preview-image{display:block;max-width:100%;max-height:75vh;margin:auto}
+.preview-text{
+ white-space:pre-wrap;overflow:auto;max-height:70vh;
+ background:#fff;color:#111;padding:18px;border-radius:9px;
+ font-family:Arial,sans-serif;line-height:1.6;
+}
+.preview-message{color:var(--muted);font-size:13px;line-height:1.5}
+footer{
+ text-align:center;color:#7895aa;font-size:11px;
+ padding:25px 10px;border-top:1px solid #14334b;margin-top:45px;
+}
 @media(max-width:560px){
  header{align-items:flex-start}
  .brand{font-size:16px}
@@ -314,12 +172,12 @@ footer{
  .discussion-icon{width:48px;height:48px;font-size:25px}
  .content-row{align-items:flex-start;flex-direction:column}
  .content-row button{width:100%}
+ .preview-frame{height:65vh;min-height:350px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
  <div class="brand">STUDY HUB <span>ZIM</span></div>
  <div class="header-right">
@@ -329,24 +187,16 @@ footer{
 </header>
 
 <main>
-
  <section class="hero">
   <h1 id="pageTitle">Student Learning Portal</h1>
   <p>Access your subject folders, published tests and learning materials.</p>
   <div id="welcome">Checking your account...</div>
  </section>
 
- <!-- DISCUSSION ROOMS COME FIRST -->
-
  <section id="discussionSection">
-
   <div class="section-heading">
-   <div>
-    <h2>Student Discussions</h2>
-    <p>Connect with other students and learn together.</p>
-   </div>
+   <div><h2>Student Discussions</h2><p>Connect with other students and learn together.</p></div>
   </div>
-
   <button id="discussionToggle" class="discussion-feature" type="button">
    <div class="discussion-top">
     <div class="discussion-icon">💬</div>
@@ -356,132 +206,103 @@ footer{
     </div>
    </div>
    <span class="live-label">STUDENT DISCUSSION AREA</span>
-   <div class="open-rooms">
-    <span>EXPLORE DISCUSSION ROOMS</span>
-    <span>OPEN ROOMS →</span>
-   </div>
+   <div class="open-rooms"><span>EXPLORE DISCUSSION ROOMS</span><span>OPEN ROOMS →</span></div>
   </button>
-
   <section id="roomsPanel" class="hidden">
    <div class="section-heading">
-    <div>
-     <h2>Available Rooms</h2>
-     <p>Select a room to join the discussion.</p>
-    </div>
+    <div><h2>Available Rooms</h2><p>Select a room to join the discussion.</p></div>
     <button id="closeRooms" class="secondary" type="button">Close</button>
    </div>
-   <div id="roomGrid" class="room-grid">
-    <div class="empty">Loading discussion rooms...</div>
-   </div>
+   <div id="roomGrid" class="room-grid"><div class="empty">Loading discussion rooms...</div></div>
   </section>
-
  </section>
-
- <!-- SUBJECT FOLDERS COME AFTER DISCUSSIONS -->
 
  <section id="folderSection">
   <div class="section-heading">
-   <div>
-    <h2>Your Subject Folders</h2>
-    <p>Choose a subject to access its tests and learning materials.</p>
-   </div>
+   <div><h2>Your Subject Folders</h2><p>Choose a subject to access its tests and learning materials.</p></div>
   </div>
-
   <div id="status" class="status">Loading your learning portal...</div>
-
   <div id="folderGrid" class="folder-grid"></div>
  </section>
 
  <section id="contentPanel" class="content-panel hidden">
   <button id="backButton" class="secondary back-button" type="button">← All subject folders</button>
-
   <h2 id="folderTitle">Subject</h2>
   <p id="folderDescription" class="content-description"></p>
-
   <h3 class="content-subheading">📝 Published Tests</h3>
   <div id="testList"></div>
-
   <h3 class="content-subheading">📚 Learning Materials</h3>
   <div id="resourceList"></div>
- </section>
 
+  <section id="previewPanel" class="preview-panel hidden">
+   <div class="preview-toolbar">
+    <h3 id="previewTitle">Material Preview</h3>
+    <div>
+     <button id="downloadPreview" type="button">Download</button>
+     <button id="closePreview" class="secondary" type="button">Close Preview</button>
+    </div>
+   </div>
+   <div id="previewContent"></div>
+  </section>
+ </section>
 </main>
 
-<footer>
- Study Hub Zim · Learn, practise and grow.
-</footer>
+<footer>Study Hub Zim · Learn, practise and grow.</footer>
 
 <script>
 "use strict";
 
-/* ==========================================
-   CODE 14A — CONFIGURATION
-========================================== */
+/* CODE 14A — CONFIGURATION */
 
-const SUPABASE_URL =
- "https://igxmvgcqpcngkzrppqms.supabase.co";
+const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
+const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+const params=new URLSearchParams(location.search);
+const levelParam=params.get("level");
 
-const SUPABASE_KEY =
- "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
-
-const params = new URLSearchParams(location.search);
-
-const levelParam = params.get("level");
-
-const LEVEL =
- levelParam === "A-Level" ? "A-Level" :
- levelParam === "O-Level" ? "O-Level" : null;
+const LEVEL=
+ levelParam==="A-Level"?"A-Level":
+ levelParam==="O-Level"?"O-Level":null;
 
 if(!LEVEL){
- document.body.innerHTML =
- '<div style="padding:30px;color:white;background:#020712;min-height:100vh;font-family:Arial">' +
- '<h2>Invalid student portal</h2>' +
- '<p>Please enter through the correct O-Level or A-Level login page.</p>' +
+ document.body.innerHTML=
+ '<div style="padding:30px;color:white;background:#020712;min-height:100vh;font-family:Arial">'+
+ '<h2>Invalid student portal</h2>'+
+ '<p>Please enter through the correct O-Level or A-Level login page.</p>'+
  '<a style="color:#13d9ee" href="./index.html">Return to homepage</a></div>';
  throw new Error("Missing or invalid education level.");
 }
 
-const PREFIX = LEVEL === "O-Level" ? "olevel" : "alevel";
-
-const TABLES = {
- folders: PREFIX + "_folders",
- tests: PREFIX + "_tests",
- resources: PREFIX + "_resources",
- testBucket: PREFIX + "-tests",
- resourceBucket: PREFIX + "-resources"
+const PREFIX=LEVEL==="O-Level"?"olevel":"alevel";
+const TABLES={
+ folders:PREFIX+"_folders",
+ tests:PREFIX+"_tests",
+ resources:PREFIX+"_resources",
+ testBucket:PREFIX+"-tests",
+ resourceBucket:PREFIX+"-resources"
 };
 
-const ADMIN_ROLES = [
- "admin","administrator","master_admin","professor","lecturer"
-];
-
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY,
- {
-  auth:{
-   storage:window.sessionStorage,
-   persistSession:true,
-   autoRefreshToken:true,
-   detectSessionInUrl:true
-  }
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+ auth:{
+  storage:window.sessionStorage,
+  persistSession:true,
+  autoRefreshToken:true,
+  detectSessionInUrl:true
  }
-);
+});
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+let currentUser=null;
+let currentProfile=null;
+let allFolders=[];
+let currentFolder=null;
+let roomSettings=null;
+let currentPreviewUrl=null;
+let currentDownloadUrl=null;
 
-let currentUser = null;
-let currentProfile = null;
-let allFolders = [];
-let currentFolder = null;
-let roomSettings = null;
+/* CODE 14B — PAGE SETUP */
 
-/* ==========================================
-   CODE 14B — PAGE SETUP
-========================================== */
-
-$("pageTitle").textContent = LEVEL + " Student Portal";
-$("levelPill").textContent = LEVEL.toUpperCase();
+$("pageTitle").textContent=LEVEL+" Student Portal";
+$("levelPill").textContent=LEVEL.toUpperCase();
 
 function setStatus(message,type=""){
  const el=$("status");
@@ -493,96 +314,74 @@ function loginAgain(){
  location.replace("./login.html?level="+encodeURIComponent(LEVEL));
 }
 
-/* ==========================================
-   CODE 14C — ACCOUNT AND SUBSCRIPTION
-========================================== */
+/* CODE 14C — ACCOUNT AND SUBSCRIPTION */
 
 async function verifyAccess(){
-
  const sessionResult=await db.auth.getSession();
 
- if(sessionResult.error || !sessionResult.data.session){
+ if(sessionResult.error||!sessionResult.data.session){
   loginAgain();
   return false;
  }
 
  currentUser=sessionResult.data.session.user;
 
- const profileResult=await db
-  .from("profiles")
+ const profileResult=await db.from("profiles")
   .select("username,role,account_status,education_level")
-  .eq("id",currentUser.id)
-  .maybeSingle();
+  .eq("id",currentUser.id).maybeSingle();
 
- if(profileResult.error || !profileResult.data){
+ if(profileResult.error||!profileResult.data){
   setStatus("We could not verify your student profile. Please sign in again.","error");
   return false;
  }
 
  currentProfile=profileResult.data;
-
  const role=String(currentProfile.role||"").toLowerCase();
  const accountStatus=String(currentProfile.account_status||"active").toLowerCase();
 
- if(
-  accountStatus==="suspended" ||
-  accountStatus==="rejected" ||
-  (accountStatus==="pending" && role!=="tutor")
- ){
+ if(accountStatus==="suspended"||accountStatus==="rejected"||
+    (accountStatus==="pending"&&role!=="tutor")){
   await db.auth.signOut();
   loginAgain();
   return false;
  }
 
- if(currentProfile.education_level !== LEVEL){
+ if(currentProfile.education_level!==LEVEL){
   await db.auth.signOut();
   setStatus("Your account is registered for a different education level. Please use the correct portal.","error");
   return false;
  }
 
  if(role==="student"){
-
   setStatus("Checking your "+LEVEL+" subscription...");
+  const accessResult=await db.functions.invoke("subscription-access",{
+   body:{area_key:LEVEL==="O-Level"?"olevel":"alevel"}
+  });
 
-  const accessResult=await db.functions.invoke(
-   "subscription-access",
-   {body:{area_key:LEVEL==="O-Level"?"olevel":"alevel"}}
-  );
-
-  if(accessResult.error || !accessResult.data){
+  if(accessResult.error||!accessResult.data){
    setStatus("We could not verify your subscription. Please try signing in again.","error");
    return false;
   }
 
   if(!accessResult.data.allowed){
-   setStatus(
-    accessResult.data.reason ||
-    "Your account does not currently have access to this learning area.",
-    "error"
-   );
+   setStatus(accessResult.data.reason||
+    "Your account does not currently have access to this learning area.","error");
    return false;
   }
  }
 
- $("welcome").textContent=
-  "Welcome, "+(currentProfile.username||"Student")+" 👋";
-
+ $("welcome").textContent="Welcome, "+(currentProfile.username||"Student")+" 👋";
  return true;
 }
 
-/* ==========================================
-   CODE 14D — SUBJECT FOLDERS
-========================================== */
+/* CODE 14D — SUBJECT FOLDERS */
 
 async function loadFolders(){
-
  setStatus("Loading your subject folders...");
 
- const result=await db
-  .from(TABLES.folders)
+ const result=await db.from(TABLES.folders)
   .select("id,name,description,sort_order,created_at")
-  .order("sort_order")
-  .order("created_at");
+  .order("sort_order").order("created_at");
 
  if(result.error){
   setStatus("Could not load subject folders: "+result.error.message,"error");
@@ -590,14 +389,11 @@ async function loadFolders(){
  }
 
  allFolders=result.data||[];
-
  renderFolders();
-
  setStatus(allFolders.length+" subject folder(s) available.","success");
 }
 
 function renderFolders(){
-
  const grid=$("folderGrid");
  grid.replaceChildren();
 
@@ -610,7 +406,6 @@ function renderFolders(){
  }
 
  allFolders.forEach(folder=>{
-
   const card=document.createElement("article");
   card.className="folder-card";
 
@@ -622,7 +417,8 @@ function renderFolders(){
   title.textContent=folder.name;
 
   const description=document.createElement("p");
-  description.textContent=folder.description||"Open this subject to explore its tests and learning materials.";
+  description.textContent=folder.description||
+   "Open this subject to explore its tests and learning materials.";
 
   const open=document.createElement("button");
   open.textContent="Open Subject Folder →";
@@ -633,17 +429,14 @@ function renderFolders(){
  });
 }
 
-/* ==========================================
-   CODE 14E — OPEN SUBJECT FOLDER
-========================================== */
+/* CODE 14E — OPEN SUBJECT FOLDER */
 
 async function openFolder(folder){
-
  currentFolder=folder;
+ closeMaterialPreview();
 
  $("folderSection").classList.add("hidden");
  $("contentPanel").classList.remove("hidden");
-
  $("folderTitle").textContent="📁 "+folder.name;
  $("folderDescription").textContent=folder.description||"";
 
@@ -652,86 +445,166 @@ async function openFolder(folder){
 
  window.scrollTo({top:0,behavior:"smooth"});
 
- await Promise.all([
-  loadTests(folder),
-  loadResources(folder)
- ]);
+ await Promise.all([loadTests(folder),loadResources(folder)]);
 }
 
-/* ==========================================
-   CODE 14F — OPEN PRIVATE FILES
-========================================== */
+/* CODE 14F — FILE TYPE AND PREVIEW HANDLING */
+
+function getFileExtension(path){
+ return String(path||"").split("?")[0].split("#")[0].split(".").pop().toLowerCase();
+}
+
+function getMimeType(extension,blobType){
+ const types={
+  html:"text/html",htm:"text/html",
+  pdf:"application/pdf",
+  txt:"text/plain",csv:"text/csv",
+  png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",
+  gif:"image/gif",webp:"image/webp",svg:"image/svg+xml",
+  mp4:"video/mp4",webm:"video/webm",
+  mp3:"audio/mpeg",wav:"audio/wav"
+ };
+ return types[extension]||blobType||"application/octet-stream";
+}
+
+function closeMaterialPreview(){
+ $("previewPanel").classList.add("hidden");
+ $("previewContent").replaceChildren();
+
+ if(currentPreviewUrl){
+  URL.revokeObjectURL(currentPreviewUrl);
+  currentPreviewUrl=null;
+ }
+ if(currentDownloadUrl){
+  URL.revokeObjectURL(currentDownloadUrl);
+  currentDownloadUrl=null;
+ }
+}
+
+function showPreview(title,blob,extension){
+ closeMaterialPreview();
+
+ $("previewTitle").textContent=title;
+ const content=$("previewContent");
+ content.replaceChildren();
+
+ const mime=getMimeType(extension,blob.type);
+ const previewBlob=new Blob([blob],{type:mime});
+ const url=URL.createObjectURL(previewBlob);
+
+ currentPreviewUrl=url;
+ currentDownloadUrl=url;
+
+ $("downloadPreview").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=title||"study-material";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+ };
+
+ if(extension==="pdf"){
+  const frame=document.createElement("iframe");
+  frame.className="preview-frame";
+  frame.title=title;
+  frame.src=url;
+  content.appendChild(frame);
+ }else if(["png","jpg","jpeg","gif","webp"].includes(extension)){
+  const image=document.createElement("img");
+  image.className="preview-image";
+  image.src=url;
+  image.alt=title;
+  content.appendChild(image);
+ }else if(extension==="txt"||extension==="csv"){
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const pre=document.createElement("pre");
+   pre.className="preview-text";
+   pre.textContent=reader.result;
+   content.replaceChildren(pre);
+  };
+  reader.readAsText(previewBlob);
+ }else if(extension==="mp4"||extension==="webm"){
+  const video=document.createElement("video");
+  video.className="preview-frame";
+  video.controls=true;
+  video.src=url;
+  content.appendChild(video);
+ }else if(extension==="mp3"||extension==="wav"){
+  const audio=document.createElement("audio");
+  audio.controls=true;
+  audio.style.width="100%";
+  audio.src=url;
+  content.appendChild(audio);
+ }else{
+  const message=document.createElement("div");
+  message.className="preview-message";
+  message.textContent=
+   "This file type cannot be previewed directly in the browser. Use Download to open it with a suitable application.";
+  content.appendChild(message);
+ }
+
+ $("previewPanel").classList.remove("hidden");
+ $("previewPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function fetchPrivateFile(bucket,path){
+ const signed=await db.storage.from(bucket).createSignedUrl(path,300);
+
+ if(signed.error||!signed.data?.signedUrl){
+  throw signed.error||new Error("Could not create a secure file link.");
+ }
+
+ const response=await fetch(signed.data.signedUrl);
+ if(!response.ok)throw new Error("Could not retrieve the file.");
+
+ return await response.blob();
+}
+
+/* OPEN HTML TESTS AS WEBPAGES; OTHER FILES AS PREVIEWS */
 
 async function openPrivateFile(bucket,path,button,label){
-
  button.disabled=true;
  button.textContent="Opening...";
 
- const newWindow=window.open("about:blank","_blank");
-
- if(!newWindow){
-  setStatus("Please allow pop-ups to open this file.","error");
-  button.disabled=false;
-  button.textContent=label;
-  return;
- }
-
  try{
+  const blob=await fetchPrivateFile(bucket,path);
+  const extension=getFileExtension(path);
 
-  const signed=await db.storage
-   .from(bucket)
-   .createSignedUrl(path,300);
+  if(extension==="html"||extension==="htm"){
+   const htmlBlob=new Blob([blob],{type:"text/html;charset=utf-8"});
+   const url=URL.createObjectURL(htmlBlob);
+   const newWindow=window.open(url,"_blank");
 
-  if(signed.error || !signed.data?.signedUrl){
-   throw signed.error||new Error("Could not create a secure file link.");
+   if(!newWindow){
+    URL.revokeObjectURL(url);
+    throw new Error("Please allow pop-ups to open the test.");
+   }
+
+   setStatus("Test opened successfully.","success");
+  }else{
+   showPreview(path.split("/").pop()||"Study Material",blob,extension);
+   setStatus("Material preview opened.","success");
   }
-
-  const response=await fetch(signed.data.signedUrl);
-
-  if(!response.ok){
-   throw new Error("The file could not be downloaded.");
-  }
-
-  const blob=await response.blob();
-
-  const fileBlob=new Blob([blob],{
-   type:blob.type||"application/octet-stream"
-  });
-
-  const objectUrl=URL.createObjectURL(fileBlob);
-
-  newWindow.location.href=objectUrl;
-
-  setStatus("File opened successfully.","success");
 
  }catch(error){
-
-  newWindow.close();
-
   setStatus("Could not open file: "+error.message,"error");
-
  }finally{
-
   button.disabled=false;
   button.textContent=label;
  }
 }
 
-/* ==========================================
-   CODE 14G — LOAD PUBLISHED TESTS
-========================================== */
+/* CODE 14G — LOAD PUBLISHED TESTS */
 
 async function loadTests(folder){
-
  const list=$("testList");
 
- const result=await db
-  .from(TABLES.tests)
+ const result=await db.from(TABLES.tests)
   .select("id,title,description,file_path,duration_minutes,sort_order,created_at")
-  .eq("folder_id",folder.id)
-  .eq("is_published",true)
-  .order("sort_order")
-  .order("created_at");
+  .eq("folder_id",folder.id).eq("is_published",true)
+  .order("sort_order").order("created_at");
 
  if(result.error){
   list.textContent="Could not load tests: "+result.error.message;
@@ -748,7 +621,6 @@ async function loadTests(folder){
  list.replaceChildren();
 
  tests.forEach(test=>{
-
   const row=document.createElement("div");
   row.className="content-row";
 
@@ -759,42 +631,28 @@ async function loadTests(folder){
   title.textContent=test.title;
 
   const details=document.createElement("small");
-  details.textContent=
-   (test.duration_minutes||"Not specified")+" minutes"+
+  details.textContent=(test.duration_minutes||"Not specified")+" minutes"+
    (test.description?" · "+test.description:"");
 
   info.append(title,details);
 
   const button=document.createElement("button");
   button.textContent="Start Test";
-
-  button.onclick=()=>{
-   openPrivateFile(
-    TABLES.testBucket,
-    test.file_path,
-    button,
-    "Start Test"
-   );
-  };
+  button.onclick=()=>openPrivateFile(TABLES.testBucket,test.file_path,button,"Start Test");
 
   row.append(info,button);
   list.appendChild(row);
  });
 }
 
-/* ==========================================
-   CODE 14H — LOAD LEARNING MATERIALS
-========================================== */
+/* CODE 14H — LOAD LEARNING MATERIALS */
 
 async function loadResources(folder){
-
  const list=$("resourceList");
 
- const result=await db
-  .from(TABLES.resources)
+ const result=await db.from(TABLES.resources)
   .select("id,title,description,file_path,created_at")
-  .eq("folder_id",folder.id)
-  .eq("is_published",true)
+  .eq("folder_id",folder.id).eq("is_published",true)
   .order("created_at");
 
  if(result.error){
@@ -812,7 +670,6 @@ async function loadResources(folder){
  list.replaceChildren();
 
  resources.forEach(resource=>{
-
   const row=document.createElement("div");
   row.className="content-row";
 
@@ -828,33 +685,21 @@ async function loadResources(folder){
   info.append(title,description);
 
   const button=document.createElement("button");
-  button.textContent="Open Material";
-
-  button.onclick=()=>{
-   openPrivateFile(
-    TABLES.resourceBucket,
-    resource.file_path,
-    button,
-    "Open Material"
-   );
-  };
+  button.textContent="Preview Material";
+  button.onclick=()=>openPrivateFile(
+   TABLES.resourceBucket,resource.file_path,button,"Preview Material"
+  );
 
   row.append(info,button);
   list.appendChild(row);
  });
 }
 
-/* ==========================================
-   CODE 14I — DISCUSSION ROOM SETTINGS
-========================================== */
+/* CODE 14I — DISCUSSION ROOM SETTINGS */
 
 async function loadRoomSettings(){
-
- const result=await db
-  .from("school_discussion_settings")
-  .select("*")
-  .eq("level",LEVEL)
-  .maybeSingle();
+ const result=await db.from("school_discussion_settings")
+  .select("*").eq("level",LEVEL).maybeSingle();
 
  if(result.error){
   console.error("Room settings:",result.error.message);
@@ -868,22 +713,15 @@ async function loadRoomSettings(){
  };
 }
 
-/* ==========================================
-   CODE 14J — LOAD DISCUSSION ROOMS
-========================================== */
+/* CODE 14J — LOAD DISCUSSION ROOMS */
 
 async function loadRooms(){
-
  const grid=$("roomGrid");
-
  grid.innerHTML='<div class="empty">Loading available rooms...</div>';
 
- const result=await db
-  .from("school_discussion_rooms")
+ const result=await db.from("school_discussion_rooms")
   .select("id,level,name,room_key,description,enabled,archived,sort_order,features")
-  .eq("level",LEVEL)
-  .eq("enabled",true)
-  .eq("archived",false)
+  .eq("level",LEVEL).eq("enabled",true).eq("archived",false)
   .order("sort_order");
 
  if(result.error){
@@ -901,7 +739,6 @@ async function loadRooms(){
  grid.replaceChildren();
 
  rooms.forEach(room=>{
-
   const card=document.createElement("article");
   card.className="room-card";
 
@@ -913,23 +750,17 @@ async function loadRooms(){
   title.textContent=room.name;
 
   const description=document.createElement("p");
-  description.textContent=
-   roomSettings?.show_descriptions===false
-   ? "Join this student discussion room."
-   : (room.description||"Join this student discussion room.");
+  description.textContent=roomSettings?.show_descriptions===false?
+   "Join this student discussion room.":
+   (room.description||"Join this student discussion room.");
 
   const features=document.createElement("div");
   features.className="room-features";
-
   const settings=room.features||{};
 
-  [
-   ["Audio",settings.audio],
-   ["Video",settings.video],
-   ["Screen sharing",settings.screen],
-   ["Chat",settings.chat]
+  [["Audio",settings.audio],["Video",settings.video],
+   ["Screen sharing",settings.screen],["Chat",settings.chat]
   ].forEach(([name,enabled])=>{
-
    if(enabled){
     const chip=document.createElement("span");
     chip.className="feature-chip";
@@ -947,60 +778,34 @@ async function loadRooms(){
  });
 }
 
-/* ==========================================
-   CODE 14K — JOIN MIROTALK
-========================================== */
+/* CODE 14K — JOIN MIROTALK */
 
 function joinRoom(room,button){
-
- const base=
-  roomSettings?.mirotalk_base_url||
-  "https://p2p.mirotalk.com/join";
-
- const prefix=
-  roomSettings?.student_name_prefix||
-  "Student";
-
- const username=
-  currentProfile?.username||
-  "Student";
-
+ const base=roomSettings?.mirotalk_base_url||"https://p2p.mirotalk.com/join";
+ const prefix=roomSettings?.student_name_prefix||"Student";
+ const username=currentProfile?.username||"Student";
  const displayName=prefix+" "+username;
 
  try{
-
   const url=new URL(base);
-
   url.searchParams.set("room",room.room_key);
   url.searchParams.set("name",displayName);
-
   window.open(url.toString(),"_blank","noopener");
-
  }catch(error){
-
   setStatus("The discussion room link is not configured correctly.","error");
  }
 }
 
-/* ==========================================
-   CODE 14L — NAVIGATION
-========================================== */
+/* CODE 14L — NAVIGATION */
 
 $("discussionToggle").addEventListener("click",async()=>{
-
  const panel=$("roomsPanel");
 
  if(panel.classList.contains("hidden")){
   panel.classList.remove("hidden");
-
-  if(!roomSettings){
-   await loadRoomSettings();
-  }
-
+  if(!roomSettings)await loadRoomSettings();
   await loadRooms();
-
   panel.scrollIntoView({behavior:"smooth",block:"start"});
-
  }else{
   panel.classList.add("hidden");
  }
@@ -1012,19 +817,17 @@ $("closeRooms").addEventListener("click",()=>{
 
 $("backButton").addEventListener("click",()=>{
  currentFolder=null;
-
+ closeMaterialPreview();
  $("contentPanel").classList.add("hidden");
  $("folderSection").classList.remove("hidden");
-
  window.scrollTo({top:0,behavior:"smooth"});
 });
 
-/* ==========================================
-   CODE 14M — SIGN OUT
-========================================== */
+$("closePreview").addEventListener("click",closeMaterialPreview);
+
+/* CODE 14M — SIGN OUT */
 
 $("logoutButton").addEventListener("click",async()=>{
-
  $("logoutButton").disabled=true;
  $("logoutButton").textContent="Signing out...";
 
@@ -1041,30 +844,18 @@ $("logoutButton").addEventListener("click",async()=>{
  location.replace("./index.html");
 });
 
-/* ==========================================
-   CODE 14N — START PAGE
-========================================== */
+/* CODE 14N — START PAGE */
 
 (async()=>{
-
  try{
-
   const allowed=await verifyAccess();
-
   if(!allowed)return;
 
-  await Promise.all([
-   loadFolders(),
-   loadRoomSettings()
-  ]);
-
+  await Promise.all([loadFolders(),loadRoomSettings()]);
  }catch(error){
-
   setStatus("An unexpected error occurred: "+error.message,"error");
  }
-
 })();
-
 </script>
 </body>
 </html>
