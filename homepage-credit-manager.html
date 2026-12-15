@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homepage Credit Manager | Study Hub Zim</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#080d19;color:#f1f5f9;font-family:Arial,sans-serif}
+.container{max-width:850px;margin:auto}
+header{margin-bottom:25px}
+h1{color:#60a5fa;margin-bottom:8px}
+.subtitle,.hint{color:#94a3b8;line-height:1.6}
+.card{background:#111b2e;border:1px solid #263750;border-radius:15px;padding:22px;margin-bottom:20px}
+label{display:block;margin:16px 0 8px;color:#cbd5e1}
+textarea{width:100%;min-height:110px;padding:13px;border-radius:9px;border:1px solid #334155;background:#080f1e;color:white;font-size:15px;resize:vertical}
+button{border:0;border-radius:8px;padding:12px 17px;font-weight:bold;cursor:pointer;margin:12px 7px 0 0}
+.primary{background:#2563eb;color:white}
+.secondary{background:#334155;color:white}
+.danger{background:#991b1b;color:white}
+.status{margin-top:14px;color:#93c5fd;white-space:pre-wrap}
+.preview{padding:16px;background:#080f1e;border:1px dashed #475569;border-radius:9px;color:#94a3b8;text-align:center;margin-top:12px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Homepage Credit / Copyright</h1>
+<div class="subtitle">Manage the permanent creator and copyright line displayed at the bottom of the Study Hub Zim homepage.</div>
+</header>
+
+<div id="loading" class="card">Checking administrator access...</div>
+
+<div id="manager" class="hidden">
+<section class="card">
+<h2>Homepage Credit Settings</h2>
+
+<label for="creditText">Credit / Copyright text</label>
+<textarea id="creditText" maxlength="250"
+placeholder="© 2026 Created by Israel Moyo. All rights reserved."></textarea>
+
+<div class="hint">This credit does not expire automatically. It stays on the homepage until an administrator changes, removes or deletes it.</div>
+
+<label>
+<input type="checkbox" id="publishCredit" style="width:auto">
+ Publish credit on homepage
+</label>
+
+<div class="preview" id="preview">
+Your homepage credit preview will appear here.
+</div>
+
+<button class="primary" id="saveBtn" onclick="saveCredit()">Save / Publish</button>
+<button class="secondary" onclick="removeCredit()">Remove from homepage</button>
+<button class="danger" onclick="deleteCredit()">Permanently Delete</button>
+
+<div id="status" class="status"></div>
+</section>
+
+<section class="card">
+<h2>Current Status</h2>
+<div id="currentStatus" class="hint">Loading current settings...</div>
+</section>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://igxmvgcqpcngkzrppqms.supabase.co";
+const SUPABASE_KEY = "sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth:{
+      storage:window.sessionStorage,
+      persistSession:true,
+      autoRefreshToken:true,
+      detectSessionInUrl:true
+    }
+  }
+);
+
+const $ = id => document.getElementById(id);
+let currentCredit = null;
+
+function showStatus(message){
+  $('status').textContent = message;
+}
+
+function updatePreview(){
+  const value = $('creditText').value.trim();
+  $('preview').textContent =
+    value || 'Your homepage credit preview will appear here.';
+}
+
+$('creditText').addEventListener('input',updatePreview);
+
+async function checkAdmin(){
+  try{
+    const {data:{session},error:sessionError} =
+      await db.auth.getSession();
+
+    if(sessionError || !session){
+      $('loading').textContent =
+        'Please sign in using your administrator account.';
+      return;
+    }
+
+    const {data:profile,error:profileError} = await db
+      .from('profiles')
+      .select('role')
+      .eq('id',session.user.id)
+      .maybeSingle();
+
+    const allowedRoles = [
+      'admin',
+      'administrator',
+      'master_admin',
+      'professor',
+      'lecturer'
+    ];
+
+    const role = String(profile?.role || '').toLowerCase();
+
+    if(profileError || !profile || !allowedRoles.includes(role)){
+      $('loading').textContent =
+        'Access denied. An authorised administrator account is required.';
+      return;
+    }
+
+    $('loading').classList.add('hidden');
+    $('manager').classList.remove('hidden');
+
+    await loadCredit();
+
+  }catch(error){
+    $('loading').textContent =
+      'Could not verify access: ' + error.message;
+  }
+}
+
+async function loadCredit(){
+  const {data,error} = await db
+    .from('studyhub_homepage_credit')
+    .select('*')
+    .eq('id',1)
+    .maybeSingle();
+
+  if(error){
+    showStatus('Could not load homepage credit: '+error.message);
+    return;
+  }
+
+  currentCredit = data || null;
+
+  $('creditText').value = data?.credit_text || '';
+  $('publishCredit').checked = data?.is_enabled === true;
+
+  updatePreview();
+
+  $('currentStatus').textContent = !data
+    ? 'No homepage credit has been created yet.'
+    : data.is_enabled
+      ? 'Published and visible on the homepage.'
+      : 'Saved but currently removed from public view.';
+
+  if(data?.updated_at){
+    $('currentStatus').textContent +=
+      '\nLast updated: '+new Date(data.updated_at).toLocaleString();
+  }
+}
+
+async function saveCredit(){
+  const text = $('creditText').value.trim();
+  const enabled = $('publishCredit').checked;
+
+  if(!text){
+    alert('Please enter the homepage credit text first.');
+    return;
+  }
+
+  $('saveBtn').disabled = true;
+  showStatus('Saving homepage credit...');
+
+  try{
+    const {error} = await db
+      .from('studyhub_homepage_credit')
+      .upsert({
+        id:1,
+        credit_text:text,
+        is_enabled:enabled,
+        updated_at:new Date().toISOString()
+      },{onConflict:'id'});
+
+    if(error) throw error;
+
+    showStatus('Homepage credit saved successfully.');
+    await loadCredit();
+
+  }catch(error){
+    showStatus('Could not save homepage credit: '+error.message);
+  }finally{
+    $('saveBtn').disabled = false;
+  }
+}
+
+async function removeCredit(){
+  if(!currentCredit){
+    showStatus('There is no saved homepage credit to remove.');
+    return;
+  }
+
+  if(!confirm('Remove this credit from the homepage without permanently deleting it?')) return;
+
+  const {error} = await db
+    .from('studyhub_homepage_credit')
+    .update({
+      is_enabled:false,
+      updated_at:new Date().toISOString()
+    })
+    .eq('id',1);
+
+  if(error){
+    showStatus('Could not remove credit: '+error.message);
+    return;
+  }
+
+  showStatus('Credit removed from the homepage. It remains saved and can be published again.');
+  await loadCredit();
+}
+
+async function deleteCredit(){
+  if(!currentCredit){
+    showStatus('There is no saved homepage credit to delete.');
+    return;
+  }
+
+  if(!confirm('Permanently delete the homepage credit? This cannot be undone.')) return;
+
+  const {error} = await db
+    .from('studyhub_homepage_credit')
+    .delete()
+    .eq('id',1);
+
+  if(error){
+    showStatus('Could not delete credit: '+error.message);
+    return;
+  }
+
+  $('creditText').value = '';
+  $('publishCredit').checked = false;
+  currentCredit = null;
+  updatePreview();
+
+  showStatus('Homepage credit permanently deleted.');
+  await loadCredit();
+}
+
+checkAdmin();
+</script>
+</body>
+</html>
