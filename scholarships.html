@@ -441,6 +441,227 @@ let whatsappNumber = "";
 let activeTab = "all";
 
 const $ = id => document.getElementById(id);
+ 
+/* =========================================
+   SCHOLARSHIPS STUDENT LOGIN AND ACCESS
+========================================= */
+
+let scholarshipCurrentUser = null;
+
+function scholarshipMessage(message, type = "info") {
+  const box = $("scholarshipAuthMessage");
+
+  box.style.display = "block";
+  box.textContent = message;
+
+  box.className = "status";
+
+  if (type === "error") {
+    box.classList.add("error");
+  } else if (type === "success") {
+    box.classList.add("ok");
+  }
+}
+
+async function scholarshipSignIn() {
+
+  const email = $("scholarshipEmail").value.trim();
+  const password = $("scholarshipPassword").value;
+
+  if (!email || !password) {
+    scholarshipMessage(
+      "Enter your email address and password.",
+      "error"
+    );
+    return;
+  }
+
+  const button = $("scholarshipLoginButton");
+
+  button.disabled = true;
+  button.textContent = "SIGNING IN...";
+
+  try {
+
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    scholarshipCurrentUser = data.user;
+
+    await checkScholarshipAccess();
+
+  } catch (error) {
+
+    console.error("Scholarship login:", error);
+
+    scholarshipMessage(
+      error.message || "Could not sign in.",
+      "error"
+    );
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "SIGN IN";
+  }
+}
+
+async function checkScholarshipAccess() {
+
+  scholarshipMessage("Checking your student account...");
+
+  const { data: profile, error: profileError } = await db
+    .from("profiles")
+    .select("role,account_status")
+    .eq("id", scholarshipCurrentUser.id)
+    .maybeSingle();
+
+  if (profileError) throw profileError;
+
+  if (!profile) {
+    await db.auth.signOut();
+    scholarshipCurrentUser = null;
+
+    scholarshipMessage(
+      "Your Study Hub profile could not be found.",
+      "error"
+    );
+    return;
+  }
+
+  if (String(profile.role || "").toLowerCase() !== "student") {
+    await db.auth.signOut();
+    scholarshipCurrentUser = null;
+
+    scholarshipMessage(
+      "Scholarships are available to student accounts only.",
+      "error"
+    );
+    return;
+  }
+
+  if (
+    String(profile.account_status || "active").toLowerCase() !== "active"
+  ) {
+    await db.auth.signOut();
+    scholarshipCurrentUser = null;
+
+    scholarshipMessage(
+      "Your student account is not currently active.",
+      "error"
+    );
+    return;
+  }
+
+  const { data: accessData, error: accessError } =
+    await db.functions.invoke(
+      "student-area-access",
+      {
+        body: {
+          area_key: "scholarships"
+        }
+      }
+    );
+
+  if (accessError) throw accessError;
+
+  if (!accessData || accessData.allowed !== true) {
+
+    $("scholarshipApp").style.display = "none";
+    $("scholarshipAuth").style.display = "block";
+
+    if (accessData?.paymentRequired === true) {
+
+      $("scholarshipSubscribeButton").classList.remove("hidden");
+
+      scholarshipMessage(
+        "Subscription not found. " +
+        accessData.currency + " " +
+        accessData.amount +
+        ". Please subscribe to continue."
+      );
+
+    } else {
+
+      $("scholarshipSubscribeButton").classList.add("hidden");
+
+      scholarshipMessage(
+        accessData?.error ||
+        "You are not currently allowed to access Scholarships.",
+        "error"
+      );
+    }
+
+    return;
+  }
+
+  // ACCESS GRANTED
+
+  $("scholarshipSubscribeButton").classList.add("hidden");
+  $("scholarshipAuth").style.display = "none";
+  $("scholarshipApp").style.display = "block";
+
+  await loadScholarshipSettings();
+  await loadScholarships();
+}
+
+async function startScholarshipSubscription() {
+
+  const button = $("scholarshipSubscribeButton");
+
+  button.disabled = true;
+  button.textContent = "CONNECTING TO PAYNOW...";
+
+  scholarshipMessage("Preparing your subscription payment...");
+
+  try {
+
+    const { data, error } = await db.functions.invoke(
+      "paynow-create",
+      { body: {} }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.success !== true || !data.payment_url) {
+      throw new Error(
+        data?.error ||
+        data?.message ||
+        "Paynow did not return a payment link."
+      );
+    }
+
+    scholarshipMessage(
+      "Payment created. Reference: " + data.reference,
+      "success"
+    );
+
+    window.location.href = data.payment_url;
+
+  } catch (error) {
+
+    console.error("Scholarship subscription:", error);
+
+    scholarshipMessage(
+      error.message || "Could not start payment.",
+      "error"
+    );
+
+    button.disabled = false;
+    button.textContent = "SUBSCRIBE NOW";
+  }
+}
+
+// Connect the buttons.
+$("scholarshipLoginButton").onclick = scholarshipSignIn;
+
+$("scholarshipSubscribeButton").onclick =
+  startScholarshipSubscription;
+
 
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g,char=>({
