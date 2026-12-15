@@ -1309,7 +1309,32 @@ $("loginButton").onclick=signIn;
 $("saveTutorProfile").onclick=saveTutorProfile;
 
 $("refreshButton").onclick=async()=>{
+
  try{
+
+  // CODE 4: RECHECK ACCESS BEFORE REFRESH
+  const {data:accessData,error:accessError}=await db.functions.invoke(
+   "tutor-management-access",
+   {body:{}}
+  );
+
+  if(accessError || !accessData || accessData.allowed!==true){
+
+   $("dashboard").classList.add("hidden");
+   $("loginPanel").classList.remove("hidden");
+
+   showMessage(
+    "loginMessage",
+    accessData?.error || "Your Tutor Management access could not be verified. Please sign in again.",
+    "error"
+   );
+
+   await db.auth.signOut();
+   currentUser=null;
+   tutorProfile=null;
+   return;
+  }
+
   const {data,error}=await db
    .from("tutor_profiles")
    .select("id,user_id,full_name,verification_status,is_available,phone,whatsapp,qualifications,teaching_experience,subjects,education_category,teaching_mode,teaching_location,google_maps_url,hourly_rate,monthly_rate,biography")
@@ -1333,6 +1358,7 @@ $("refreshButton").onclick=async()=>{
  }catch(error){
   alert("Could not refresh dashboard: "+error.message);
  }
+
 };
 
 $("logoutButton").onclick=async()=>{
