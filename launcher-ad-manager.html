@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,206 +6,800 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Launcher Advertisement Manager | Study Hub Zim</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080d19;color:#f1f5f9;font-family:Arial,sans-serif;padding:20px}
-.container{max-width:1000px;margin:auto}header{margin-bottom:25px}h1{margin:0 0 8px;color:#60a5fa}.subtitle{color:#94a3b8}
-.card{background:#111b2e;border:1px solid #263750;border-radius:15px;padding:22px;margin-bottom:20px}h2{font-size:19px;margin-top:0}
-label{display:block;margin:14px 0 7px;color:#cbd5e1}input,textarea,select{width:100%;padding:12px;border-radius:8px;border:1px solid #334155;background:#080f1e;color:white;font-size:15px}
-textarea{min-height:90px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-button{border:0;border-radius:8px;padding:12px 17px;font-weight:bold;cursor:pointer;margin-top:16px}.primary{background:#2563eb;color:white}.secondary{background:#334155;color:white}.danger{background:#991b1b;color:white}
-button:disabled{opacity:.5;cursor:not-allowed}.status{margin-top:12px;color:#93c5fd;white-space:pre-wrap}.ad{background:#0a1425;border:1px solid #334155;border-radius:12px;padding:17px;margin-top:13px}
-/* CODE 17: ADVERTISEMENT IMAGE PREVIEW */
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px;
+ background:#080d19;color:#f1f5f9;
+ font-family:Arial,sans-serif
+}
+.container{max-width:1000px;margin:auto}
+header{margin-bottom:24px}
+h1{color:#60a5fa;margin-bottom:8px}
+h2{font-size:19px;margin-top:0}
+.subtitle,.hint{color:#94a3b8;line-height:1.5}
+.card{
+ background:#111b2e;border:1px solid #263750;
+ border-radius:15px;padding:20px;margin-bottom:20px
+}
+label{
+ display:block;margin:14px 0 7px;color:#cbd5e1
+}
+input,textarea,select{
+ width:100%;padding:12px;border-radius:8px;
+ border:1px solid #334155;background:#080f1e;
+ color:white;font-size:15px
+}
+textarea{min-height:75px;resize:vertical}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:14px
+}
+button{
+ border:0;border-radius:8px;padding:12px 17px;
+ font-weight:bold;cursor:pointer;margin-top:15px
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#2563eb;color:white}
+.secondary{background:#334155;color:white}
+.danger{background:#991b1b;color:white}
+.status{margin-top:12px;white-space:pre-wrap;color:#93c5fd}
+.hidden{display:none!important}
+.hint{font-size:12px;margin-top:6px}
+.image-upload{
+ background:#080f1e;border:1px dashed #3b82f6;
+ border-radius:10px;padding:14px
+}
+.image-upload input{border:0;padding:8px 0}
+.image-preview{
+ display:block;width:100%;max-height:280px;
+ object-fit:contain;margin-top:12px;
+ border-radius:10px;background:#02040a
+}
+.ad{
+ background:#0a1425;border:1px solid #334155;
+ border-radius:12px;padding:16px;margin-top:14px
+}
 .ad img{
- width:100%;
- max-height:190px;
- object-fit:cover;
- border-radius:9px
+ width:100%;max-height:250px;
+ object-fit:contain;border-radius:9px
 }
 .ad h3{margin:12px 0 7px}
-.ad p{color:#cbd5e1}
-.meta{font-size:12px;color:#94a3b8;line-height:1.8}
-
-.image-upload{
- background:#080f1e;
- border:1px dashed #3b82f6;
- border-radius:10px;
- padding:14px;
+.ad p{color:#cbd5e1;white-space:pre-wrap}
+.meta{
+ font-size:12px;color:#94a3b8;line-height:1.8
 }
-.image-upload input{
- border:0;
- padding:8px 0;
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{margin-top:10px}
+@media(max-width:650px){
+ body{padding:12px}
+ .grid{grid-template-columns:1fr}
+ .card{padding:15px}
 }
-.image-preview{
- display:block;
- width:100%;
- max-height:260px;
- object-fit:contain;
- margin-top:12px;
- border-radius:10px;
- background:#02040a;
-}
-.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{margin-top:10px}.hidden{display:none!important}
-.hint{font-size:12px;color:#94a3b8;margin-top:6px;line-height:1.5}
-@media(max-width:650px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
+
 <body>
 <div class="container">
-<header><h1>Launcher Advertisement Manager</h1><div class="subtitle">Manage advertisements shown when users open Study Hub Zim.</div></header>
-<div id="loading" class="card">Checking administrator access...</div>
+
+<header>
+ <h1>Launcher Advertisement Manager</h1>
+ <div class="subtitle">
+  Upload and manage picture advertisements shown when users open Study Hub Zim.
+ </div>
+</header>
+
+<div id="loading" class="card">
+ Checking administrator access...
+</div>
+
 <div id="manager" class="hidden">
+
 <section class="card">
-<h2 id="formTitle">Create Advertisement</h2>
-<form id="adForm">
-<input type="hidden" id="adId">
-<label>Advertisement title *</label><input id="title" required maxlength="150" placeholder="Enter advertisement title">
-<label>Advertisement message</label><textarea id="message" placeholder="Write your advertisement message"></textarea>
-<!-- CODE 17: ADVERTISEMENT IMAGE UPLOAD -->
-<label>Advertisement Picture *</label>
-<div class="image-upload">
-  <input
-    id="imageFile"
-    type="file"
-    accept="image/png,image/jpeg,image/webp"
-  >
-  <div class="hint">Upload JPG, PNG or WEBP. Maximum size: 5 MB.</div>
-  <img
-    id="imagePreview"
+ <h2 id="formTitle">Create Advertisement</h2>
+
+ <form id="adForm">
+  <input type="hidden" id="adId">
+
+  <label>Advertisement title *</label>
+  <input id="title" required maxlength="150"
+   placeholder="Enter advertisement title">
+
+  <label>Optional advertisement description</label>
+  <textarea id="message"
+   placeholder="Optional short description"></textarea>
+
+  <label>Advertisement Picture *</label>
+
+  <div class="image-upload">
+   <input id="imageFile" type="file"
+    accept="image/png,image/jpeg,image/webp">
+
+   <div class="hint">
+    Upload JPG, PNG or WEBP. Maximum size: 5 MB.
+   </div>
+
+   <img id="imagePreview"
     class="image-preview hidden"
-    alt="Advertisement preview"
-  >
-</div>
-<div class="grid"><div><label>Button text</label><input id="buttonText" placeholder="Learn more"></div><div><label>Button destination URL</label><input id="buttonUrl" type="url" placeholder="https://example.com"></div></div>
-<div class="grid"><div><label>Display duration</label><select id="duration"><option value="5">5 seconds</option><option value="10" selected>10 seconds</option></select></div><div><label>Advertisement status</label><select id="enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div></div>
-<div class="grid"><div><label>Start date and time</label><input id="startsAt" type="datetime-local"></div><div><label>End date and time (optional)</label><input id="endsAt" type="datetime-local"></div></div>
+    alt="Advertisement preview">
+  </div>
+
+  <div class="grid">
+   <div>
+    <label>Optional button text</label>
+    <input id="buttonText" maxlength="40"
+     placeholder="Learn more">
+   </div>
+
+   <div>
+    <label>Optional destination URL</label>
+    <input id="buttonUrl" type="url"
+     placeholder="https://example.com">
+   </div>
+  </div>
+
+  <div class="grid">
+   <div>
+    <label>Display duration</label>
+    <select id="duration">
+     <option value="5">5 seconds</option>
+     <option value="10" selected>10 seconds</option>
+    </select>
+   </div>
+
+   <div>
+    <label>Advertisement status</label>
+    <select id="enabled">
+     <option value="true">Enabled</option>
+     <option value="false">Disabled</option>
+    </select>
+   </div>
+  </div>
+
+  <div class="grid">
+   <div>
+    <label>Start date and time</label>
+    <input id="startsAt" type="datetime-local">
+   </div>
+
+   <div>
+    <label>End date and time (optional)</label>
+    <input id="endsAt" type="datetime-local">
+   </div>
+  </div>
+
+  <hr style="border-color:#263750;margin:22px 0">
+
+  <h2>Optional Signature / Credit</h2>
+
+  <label>Signature text</label>
+  <input id="footerText" maxlength="180"
+   placeholder="Created by Study Hub Zim">
+
+  <div class="grid">
+   <div>
+    <label>Signature position</label>
+    <select id="footerPosition">
+     <option value="bottom">Bottom</option>
+     <option value="top">Top</option>
+    </select>
+   </div>
+
+   <div>
+    <label>Signature visibility</label>
+    <div class="hint">
+     Leave empty to hide the signature.
+    </div>
+   </div>
+  </div>
+
+  <div class="actions">
+   <button class="primary" type="submit" id="saveButton">
+    Save Advertisement
+   </button>
+
+   <button class="secondary" type="button" id="clearButton">
+    Clear Form
+   </button>
+  </div>
+
+  <div id="formStatus" class="status"></div>
+ </form>
 </section>
+
 <section class="card">
-<h2>Optional signature / credit line</h2>
-<label>Signature text</label>
-<input id="footerText" maxlength="180" placeholder="e.g. Created by Study Hub Zim">
-<div class="grid">
-<div><label>Signature position</label><select id="footerPosition"><option value="bottom" selected>Bottom of advertisement</option><option value="top">Top of advertisement</option></select></div>
-<div><label>Signature visibility</label><div class="hint">Leave the signature text empty to hide it. It is displayed as a small, subtle credit line and is not treated as another advertisement.</div></div>
-</div>
-<div class="actions"><button class="primary" type="submit" id="saveButton">Save Advertisement</button><button class="secondary" type="button" onclick="resetForm()">Clear Form</button></div>
-<div id="formStatus" class="status"></div>
-</form>
+ <h2>Existing Advertisements</h2>
+
+ <p class="subtitle">
+  Edit, enable, disable or permanently delete advertisements.
+ </p>
+
+ <button class="secondary" type="button" id="refreshButton">
+  Refresh Advertisements
+ </button>
+
+ <div id="adsList"></div>
+ <div id="listStatus" class="status"></div>
 </section>
-<section class="card"><h2>Existing Advertisements</h2><p class="subtitle">Manage advertisements currently stored in the database.</p><button class="secondary" onclick="loadAds()">Refresh Advertisements</button><div id="adsList"></div><div id="listStatus" class="status"></div></section>
-</div></div>
+
+</div>
+</div>
+
 <script>
-const SUPABASE_URL='https://igxmvgcqpcngkzrppqms.supabase.co';
-const SUPABASE_KEY='sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b';
-// CODE 13: USE THE SAME ADMIN DASHBOARD SESSION
-const db=window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY,
-  {
-    auth:{
-      storage:window.sessionStorage,
-      persistSession:true,
-      autoRefreshToken:true,
-      detectSessionInUrl:true
-    }
+const SUPABASE_URL =
+ 'https://igxmvgcqpcngkzrppqms.supabase.co';
+
+const SUPABASE_KEY =
+ 'sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b';
+
+const TABLE = 'studyhub_launcher_advertisements';
+const BUCKET = 'competition-leadership-media';
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY,
+ {
+  auth:{
+   storage:window.sessionStorage,
+   persistSession:true,
+   autoRefreshToken:true,
+   detectSessionInUrl:true
   }
+ }
 );
-const TABLE='studyhub_launcher_advertisements';
-const $=id=>document.getElementById(id);
-let currentUser=null;
-function showStatus(id,message,isError=false){const e=$(id);e.textContent=message;e.style.color=isError?'#fca5a5':'#93c5fd'}
-function toLocalInput(value){if(!value)return '';const d=new Date(value),o=d.getTimezoneOffset();return new Date(d.getTime()-o*60000).toISOString().slice(0,16)}
-function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-// CODE 7: ALLOW MASTER ADMIN AND AUTHORISED ADMINISTRATORS
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let existingImage = null;
+let previewObjectUrl = null;
+
+function showStatus(id,message,isError=false){
+ const element = $(id);
+ element.textContent = message;
+ element.style.color =
+  isError ? '#fca5a5' : '#93c5fd';
+}
+
+function escapeHTML(value){
+ return String(value ?? '').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+function toLocalInput(value){
+ if(!value)return '';
+ const date = new Date(value);
+ const offset = date.getTimezoneOffset();
+ return new Date(date.getTime()-offset*60000)
+  .toISOString().slice(0,16);
+}
+
+function imagePathFromUrl(url){
+ if(!url)return null;
+
+ const marker =
+  '/storage/v1/object/public/' + BUCKET + '/';
+
+ const index = url.indexOf(marker);
+
+ if(index < 0)return null;
+
+ return decodeURIComponent(
+  url.substring(index + marker.length)
+ );
+}
+
+/* ADMIN ACCESS */
+
 async function checkAdmin(){
-  try {
-    const {data:{session},error:sessionError} =
-      await db.auth.getSession();
+ try{
+  const {
+   data:{session},
+   error:sessionError
+  } = await db.auth.getSession();
 
-    if(sessionError || !session){
-      $('loading').textContent =
-        'Please sign in using your administrator account.';
-      return;
-    }
-
-    currentUser = session.user;
-
-    const {data:profile,error:profileError} = await db
-      .from('profiles')
-      .select('role')
-      .eq('id',session.user.id)
-      .maybeSingle();
-
-    const allowedRoles = [
-      'admin',
-      'administrator',
-      'master_admin',
-      'professor',
-      'lecturer'
-    ];
-
-    const role = String(profile?.role || '').toLowerCase();
-
-    if(profileError || !profile || !allowedRoles.includes(role)){
-      $('loading').textContent =
-        'Access denied. An authorised administrator account is required.';
-      return;
-    }
-
-    $('loading').classList.add('hidden');
-    $('manager').classList.remove('hidden');
-
-    await loadAds();
-
-  } catch(error) {
-    $('loading').textContent =
-      'Could not verify administrator access: ' + error.message;
+  if(sessionError || !session){
+   $('loading').textContent =
+    'Please sign in using your administrator account.';
+   return;
   }
+
+  currentUser = session.user;
+
+  const {data:profile,error:profileError} = await db
+   .from('profiles')
+   .select('role')
+   .eq('id',session.user.id)
+   .maybeSingle();
+
+  const allowedRoles = [
+   'admin',
+   'administrator',
+   'master_admin',
+   'professor',
+   'lecturer'
+  ];
+
+  const role =
+   String(profile?.role || '').toLowerCase();
+
+  if(profileError || !profile ||
+     !allowedRoles.includes(role)){
+   $('loading').textContent =
+    'Access denied. An authorised administrator account is required.';
+   return;
+  }
+
+  $('loading').classList.add('hidden');
+  $('manager').classList.remove('hidden');
+
+  await loadAds();
+
+ }catch(error){
+  $('loading').textContent =
+   'Could not verify administrator access: ' +
+   error.message;
+ }
 }
+
+/* IMAGE UPLOAD */
+
+async function uploadImage(file){
+ if(!file)return existingImage;
+
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)){
+  throw Error('Use JPG, PNG or WEBP.');
+ }
+
+ if(file.size > 5*1024*1024){
+  throw Error('Image must be 5 MB or smaller.');
+ }
+
+ const extension =
+  file.type === 'image/jpeg'
+   ? 'jpg'
+   : file.type.split('/')[1];
+
+ const path =
+  'launcher-ads/' +
+  Date.now() + '-' +
+  crypto.randomUUID() + '.' + extension;
+
+ const {error} = await db.storage
+  .from(BUCKET)
+  .upload(path,file,{
+   contentType:file.type,
+   upsert:false
+  });
+
+ if(error)throw error;
+
+ const {data} = db.storage
+  .from(BUCKET)
+  .getPublicUrl(path);
+
+ return data.publicUrl;
+}
+
+/* DELETE STORED IMAGE */
+
+async function deleteStoredImage(url){
+ const path = imagePathFromUrl(url);
+
+ if(!path)return;
+
+ const {error} = await db.storage
+  .from(BUCKET)
+  .remove([path]);
+
+ if(error)throw error;
+}
+
+/* PREVIEW */
+
+function clearPreviewObject(){
+ if(previewObjectUrl){
+  URL.revokeObjectURL(previewObjectUrl);
+  previewObjectUrl = null;
+ }
+}
+
+$('imageFile').addEventListener('change',()=>{
+ const file = $('imageFile').files[0];
+
+ if(!file){
+  clearPreviewObject();
+
+  if(existingImage){
+   $('imagePreview').src = existingImage;
+   $('imagePreview').classList.remove('hidden');
+  }else{
+   $('imagePreview').classList.add('hidden');
+  }
+  return;
+ }
+
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)){
+  showStatus('formStatus','Use JPG, PNG or WEBP.',true);
+  $('imageFile').value='';
+  return;
+ }
+
+ if(file.size > 5*1024*1024){
+  showStatus('formStatus','Image must be 5 MB or smaller.',true);
+  $('imageFile').value='';
+  return;
+ }
+
+ clearPreviewObject();
+
+ previewObjectUrl = URL.createObjectURL(file);
+
+ $('imagePreview').src = previewObjectUrl;
+ $('imagePreview').classList.remove('hidden');
+
+ showStatus('formStatus','Picture ready for upload.');
+});
+
+/* RESET FORM */
+
 function resetForm(){
- $('adForm').reset();$('adId').value='';$('duration').value='10';$('enabled').value='true';$('footerPosition').value='bottom';
- $('formTitle').textContent='Create Advertisement';$('saveButton').textContent='Save Advertisement';showStatus('formStatus','')
+ clearPreviewObject();
+
+ $('adForm').reset();
+
+ $('adId').value='';
+ $('duration').value='10';
+ $('enabled').value='true';
+ $('footerPosition').value='bottom';
+
+ existingImage = null;
+
+ $('imagePreview').removeAttribute('src');
+ $('imagePreview').classList.add('hidden');
+
+ $('formTitle').textContent='Create Advertisement';
+ $('saveButton').textContent='Save Advertisement';
+
+ showStatus('formStatus','');
 }
+
+/* SAVE ADVERTISEMENT */
+
 async function saveAd(event){
  event.preventDefault();
- const id=$('adId').value,title=$('title').value.trim(),message=$('message').value.trim();
- const image_url=$('imageUrl').value.trim()||null,button_text=$('buttonText').value.trim()||null,button_url=$('buttonUrl').value.trim()||null;
- const duration_seconds=Number($('duration').value),is_enabled=$('enabled').value==='true';
- const sv=$('startsAt').value,ev=$('endsAt').value,starts_at=sv?new Date(sv).toISOString():new Date().toISOString(),ends_at=ev?new Date(ev).toISOString():null;
- const footer_text=$('footerText').value.trim()||null,footer_position=$('footerPosition').value;
- if(!title){showStatus('formStatus','Please enter an advertisement title.',true);return}
- if(![5,10].includes(duration_seconds)){showStatus('formStatus','Duration must be 5 or 10 seconds.',true);return}
- if(ends_at&&new Date(ends_at)<=new Date(starts_at)){showStatus('formStatus','End date must be later than start date.',true);return}
- if(button_url&&!button_text){showStatus('formStatus','Enter button text when providing a button URL.',true);return}
- if(!['top','bottom'].includes(footer_position)){showStatus('formStatus','Choose top or bottom for the signature position.',true);return}
- $('saveButton').disabled=true;showStatus('formStatus','Saving advertisement...');
- const record={title,message,image_url,button_text,button_url,duration_seconds,starts_at,ends_at,is_enabled,footer_text,footer_position,updated_at:new Date().toISOString()};
- let result;
- if(id)result=await db.from(TABLE).update(record).eq('id',id);
- else{record.created_by=currentUser.id;result=await db.from(TABLE).insert(record)}
- $('saveButton').disabled=false;
- if(result.error){showStatus('formStatus','Save failed: '+result.error.message,true);return}
- showStatus('formStatus','Advertisement saved successfully.');resetForm();await loadAds()
+
+ const id = $('adId').value;
+ const title = $('title').value.trim();
+ const message = $('message').value.trim();
+ const file = $('imageFile').files[0];
+
+ const button_text =
+  $('buttonText').value.trim() || null;
+
+ const button_url =
+  $('buttonUrl').value.trim() || null;
+
+ const duration_seconds =
+  Number($('duration').value);
+
+ const is_enabled =
+  $('enabled').value === 'true';
+
+ const startValue = $('startsAt').value;
+ const endValue = $('endsAt').value;
+
+ const starts_at = startValue
+  ? new Date(startValue).toISOString()
+  : new Date().toISOString();
+
+ const ends_at = endValue
+  ? new Date(endValue).toISOString()
+  : null;
+
+ const footer_text =
+  $('footerText').value.trim() || null;
+
+ const footer_position =
+  $('footerPosition').value;
+
+ if(!title){
+  showStatus('formStatus','Enter an advertisement title.',true);
+  return;
+ }
+
+ if(!file && !existingImage){
+  showStatus('formStatus','Please upload an advertisement picture.',true);
+  return;
+ }
+
+ if(![5,10].includes(duration_seconds)){
+  showStatus('formStatus','Duration must be 5 or 10 seconds.',true);
+  return;
+ }
+
+ if(ends_at && new Date(ends_at) <= new Date(starts_at)){
+  showStatus('formStatus','End date must be later than start date.',true);
+  return;
+ }
+
+ if(button_url && !button_text){
+  showStatus('formStatus','Enter button text when providing a URL.',true);
+  return;
+ }
+
+ if(button_url && !/^https:\/\//i.test(button_url)){
+  showStatus('formStatus','Destination URL must start with https://',true);
+  return;
+ }
+
+ $('saveButton').disabled = true;
+
+ const oldImage = existingImage;
+ let newImage = null;
+
+ try{
+  showStatus('formStatus','Uploading advertisement picture...');
+
+  newImage = await uploadImage(file);
+
+  const record = {
+   title,
+   message,
+   image_url:newImage,
+   button_text,
+   button_url,
+   duration_seconds,
+   starts_at,
+   ends_at,
+   is_enabled,
+   footer_text,
+   footer_position,
+   updated_at:new Date().toISOString()
+  };
+
+  showStatus('formStatus','Saving advertisement...');
+
+  let result;
+
+  if(id){
+   result = await db.from(TABLE)
+    .update(record)
+    .eq('id',id);
+  }else{
+   record.created_by = currentUser.id;
+
+   result = await db.from(TABLE)
+    .insert(record);
+  }
+
+  if(result.error){
+   if(file && newImage && newImage !== oldImage){
+    await deleteStoredImage(newImage).catch(console.error);
+   }
+   throw result.error;
+  }
+
+  if(file && oldImage && oldImage !== newImage){
+   try{
+    await deleteStoredImage(oldImage);
+   }catch(cleanupError){
+    console.warn('Old image cleanup failed:',cleanupError);
+   }
+  }
+
+  showStatus('formStatus','Advertisement saved successfully.');
+
+  resetForm();
+  await loadAds();
+
+ }catch(error){
+  showStatus(
+   'formStatus',
+   'Could not save advertisement: ' + error.message,
+   true
+  );
+ }finally{
+  $('saveButton').disabled = false;
+ }
 }
+
+/* LOAD ADVERTISEMENTS */
+
 async function loadAds(){
- showStatus('listStatus','Loading advertisements...');$('adsList').innerHTML='';
- const {data,error}=await db.from(TABLE).select('*').order('created_at',{ascending:false});
- if(error){showStatus('listStatus','Could not load advertisements: '+error.message,true);return}
- if(!data||!data.length){$('adsList').innerHTML='<p class="subtitle">No advertisements created yet.</p>';showStatus('listStatus','');return}
- $('adsList').innerHTML=data.map(a=>`<article class="ad">${a.image_url?`<img src="${escapeHTML(a.image_url)}" alt="Advertisement image" onerror="this.style.display='none'">`:''}<h3>${escapeHTML(a.title)}</h3><p>${escapeHTML(a.message||'')}</p><div class="meta">Duration: ${a.duration_seconds} seconds<br>Status: ${a.is_enabled?'Enabled':'Disabled'}<br>Starts: ${escapeHTML(new Date(a.starts_at).toLocaleString())}<br>Ends: ${a.ends_at?escapeHTML(new Date(a.ends_at).toLocaleString()):'No end date'}<br>Signature: ${escapeHTML(a.footer_text||'Not set')}<br>Signature position: ${escapeHTML(a.footer_position||'bottom')}</div><div class="actions"><button class="primary" onclick="editAd('${a.id}')">Edit</button><button class="secondary" onclick="toggleAd('${a.id}',${!a.is_enabled})">${a.is_enabled?'Disable':'Enable'}</button><button class="danger" onclick="deleteAd('${a.id}')">Delete</button></div></article>`).join('');
- showStatus('listStatus',data.length+' advertisement(s) loaded.')
+ showStatus('listStatus','Loading advertisements...');
+ $('adsList').innerHTML='';
+
+ const {data,error} = await db
+  .from(TABLE)
+  .select('*')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  showStatus(
+   'listStatus',
+   'Could not load advertisements: '+error.message,
+   true
+  );
+  return;
+ }
+
+ if(!data || !data.length){
+  $('adsList').innerHTML =
+   '<p class="subtitle">No advertisements created yet.</p>';
+
+  showStatus('listStatus','');
+  return;
+ }
+
+ $('adsList').innerHTML = data.map(ad=>`
+  <article class="ad">
+
+   ${ad.image_url ? `
+    <img
+     src="${escapeHTML(ad.image_url)}"
+     alt="Advertisement picture"
+     onerror="this.style.display='none'"
+    >
+   ` : ''}
+
+   <h3>${escapeHTML(ad.title)}</h3>
+
+   ${ad.message ? `
+    <p>${escapeHTML(ad.message)}</p>
+   ` : ''}
+
+   <div class="meta">
+    Duration: ${Number(ad.duration_seconds)} seconds<br>
+    Status: ${ad.is_enabled?'Enabled':'Disabled'}<br>
+    Starts: ${escapeHTML(new Date(ad.starts_at).toLocaleString())}<br>
+    Ends: ${ad.ends_at
+     ? escapeHTML(new Date(ad.ends_at).toLocaleString())
+     : 'No end date'}<br>
+    Signature: ${escapeHTML(ad.footer_text||'Not set')}<br>
+    Signature position: ${escapeHTML(ad.footer_position||'bottom')}
+   </div>
+
+   <div class="actions">
+    <button class="primary"
+     onclick="editAd('${escapeHTML(ad.id)}')">
+     Edit
+    </button>
+
+    <button class="secondary"
+     onclick="toggleAd('${escapeHTML(ad.id)}',${!ad.is_enabled})">
+     ${ad.is_enabled?'Disable':'Enable'}
+    </button>
+
+    <button class="danger"
+     onclick="deleteAd('${escapeHTML(ad.id)}')">
+     Delete
+    </button>
+   </div>
+
+  </article>
+ `).join('');
+
+ showStatus('listStatus',data.length+' advertisement(s) loaded.');
 }
+
+/* EDIT ADVERTISEMENT */
+
 async function editAd(id){
- const {data,error}=await db.from(TABLE).select('*').eq('id',id).single();
- if(error||!data){alert('Could not load advertisement: '+(error?.message||'Not found'));return}
- $('adId').value=data.id;$('title').value=data.title||'';$('message').value=data.message||'';$('imageUrl').value=data.image_url||'';
- $('buttonText').value=data.button_text||'';$('buttonUrl').value=data.button_url||'';$('duration').value=String(data.duration_seconds);$('enabled').value=String(data.is_enabled);
- $('startsAt').value=toLocalInput(data.starts_at);$('endsAt').value=toLocalInput(data.ends_at);
- $('footerText').value=data.footer_text||'';$('footerPosition').value=data.footer_position||'bottom';
- $('formTitle').textContent='Edit Advertisement';$('saveButton').textContent='Update Advertisement';window.scrollTo({top:0,behavior:'smooth'})
+ const {data,error} = await db
+  .from(TABLE)
+  .select('*')
+  .eq('id',id)
+  .single();
+
+ if(error || !data){
+  alert('Could not load advertisement: '+(error?.message||'Not found'));
+  return;
+ }
+
+ resetForm();
+
+ $('adId').value = data.id;
+ $('title').value = data.title||'';
+ $('message').value = data.message||'';
+
+ existingImage = data.image_url||null;
+
+ if(existingImage){
+  $('imagePreview').src = existingImage;
+  $('imagePreview').classList.remove('hidden');
+ }
+
+ $('buttonText').value = data.button_text||'';
+ $('buttonUrl').value = data.button_url||'';
+
+ $('duration').value = String(data.duration_seconds);
+ $('enabled').value = String(data.is_enabled);
+
+ $('startsAt').value = toLocalInput(data.starts_at);
+ $('endsAt').value = toLocalInput(data.ends_at);
+
+ $('footerText').value = data.footer_text||'';
+ $('footerPosition').value = data.footer_position||'bottom';
+
+ $('formTitle').textContent = 'Edit Advertisement';
+ $('saveButton').textContent = 'Update Advertisement';
+
+ window.scrollTo({top:0,behavior:'smooth'});
 }
-async function toggleAd(id,enabled){const {error}=await db.from(TABLE).update({is_enabled:enabled,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('Could not update advertisement: '+error.message);return}await loadAds()}
-async function deleteAd(id){if(!confirm('Are you sure you want to permanently delete this advertisement?'))return;const {error}=await db.from(TABLE).delete().eq('id',id);if(error){alert('Could not delete advertisement: '+error.message);return}await loadAds()}
+
+/* ENABLE / DISABLE */
+
+async function toggleAd(id,enabled){
+ const {error} = await db.from(TABLE)
+  .update({
+   is_enabled:enabled,
+   updated_at:new Date().toISOString()
+  })
+  .eq('id',id);
+
+ if(error){
+  alert('Could not update advertisement: '+error.message);
+  return;
+ }
+
+ await loadAds();
+}
+
+/* PERMANENT DELETE */
+
+async function deleteAd(id){
+ if(!confirm(
+  'Permanently delete this advertisement and its uploaded picture?'
+ ))return;
+
+ const {data,error} = await db
+  .from(TABLE)
+  .select('image_url')
+  .eq('id',id)
+  .single();
+
+ if(error){
+  alert('Could not retrieve advertisement: '+error.message);
+  return;
+ }
+
+ const {error:deleteError} = await db
+  .from(TABLE)
+  .delete()
+  .eq('id',id);
+
+ if(deleteError){
+  alert('Could not delete advertisement: '+deleteError.message);
+  return;
+ }
+
+ if(data?.image_url){
+  try{
+   await deleteStoredImage(data.image_url);
+  }catch(imageError){
+   alert(
+    'Advertisement deleted, but its stored image could not be removed: '+
+    imageError.message
+   );
+  }
+ }
+
+ await loadAds();
+}
+
+/* BUTTONS */
+
 $('adForm').addEventListener('submit',saveAd);
+$('clearButton').addEventListener('click',resetForm);
+$('refreshButton').addEventListener('click',loadAds);
+
 checkAdmin();
 </script>
-</body></html>
+</body>
+</html>
