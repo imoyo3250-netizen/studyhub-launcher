@@ -13,7 +13,36 @@ label{display:block;margin:14px 0 7px;color:#cbd5e1}input,textarea,select{width:
 textarea{min-height:90px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 button{border:0;border-radius:8px;padding:12px 17px;font-weight:bold;cursor:pointer;margin-top:16px}.primary{background:#2563eb;color:white}.secondary{background:#334155;color:white}.danger{background:#991b1b;color:white}
 button:disabled{opacity:.5;cursor:not-allowed}.status{margin-top:12px;color:#93c5fd;white-space:pre-wrap}.ad{background:#0a1425;border:1px solid #334155;border-radius:12px;padding:17px;margin-top:13px}
-.ad img{width:100%;max-height:190px;object-fit:cover;border-radius:9px}.ad h3{margin:12px 0 7px}.ad p{color:#cbd5e1}.meta{font-size:12px;color:#94a3b8;line-height:1.8}
+/* CODE 17: ADVERTISEMENT IMAGE PREVIEW */
+.ad img{
+ width:100%;
+ max-height:190px;
+ object-fit:cover;
+ border-radius:9px
+}
+.ad h3{margin:12px 0 7px}
+.ad p{color:#cbd5e1}
+.meta{font-size:12px;color:#94a3b8;line-height:1.8}
+
+.image-upload{
+ background:#080f1e;
+ border:1px dashed #3b82f6;
+ border-radius:10px;
+ padding:14px;
+}
+.image-upload input{
+ border:0;
+ padding:8px 0;
+}
+.image-preview{
+ display:block;
+ width:100%;
+ max-height:260px;
+ object-fit:contain;
+ margin-top:12px;
+ border-radius:10px;
+ background:#02040a;
+}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{margin-top:10px}.hidden{display:none!important}
 .hint{font-size:12px;color:#94a3b8;margin-top:6px;line-height:1.5}
 @media(max-width:650px){.grid{grid-template-columns:1fr}}
@@ -30,7 +59,21 @@ button:disabled{opacity:.5;cursor:not-allowed}.status{margin-top:12px;color:#93c
 <input type="hidden" id="adId">
 <label>Advertisement title *</label><input id="title" required maxlength="150" placeholder="Enter advertisement title">
 <label>Advertisement message</label><textarea id="message" placeholder="Write your advertisement message"></textarea>
-<label>Image URL</label><input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
+<!-- CODE 17: ADVERTISEMENT IMAGE UPLOAD -->
+<label>Advertisement Picture *</label>
+<div class="image-upload">
+  <input
+    id="imageFile"
+    type="file"
+    accept="image/png,image/jpeg,image/webp"
+  >
+  <div class="hint">Upload JPG, PNG or WEBP. Maximum size: 5 MB.</div>
+  <img
+    id="imagePreview"
+    class="image-preview hidden"
+    alt="Advertisement preview"
+  >
+</div>
 <div class="grid"><div><label>Button text</label><input id="buttonText" placeholder="Learn more"></div><div><label>Button destination URL</label><input id="buttonUrl" type="url" placeholder="https://example.com"></div></div>
 <div class="grid"><div><label>Display duration</label><select id="duration"><option value="5">5 seconds</option><option value="10" selected>10 seconds</option></select></div><div><label>Advertisement status</label><select id="enabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div></div>
 <div class="grid"><div><label>Start date and time</label><input id="startsAt" type="datetime-local"></div><div><label>End date and time (optional)</label><input id="endsAt" type="datetime-local"></div></div>
