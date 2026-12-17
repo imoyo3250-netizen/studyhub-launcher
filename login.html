@@ -691,24 +691,80 @@ if(status==="suspended"||status==="rejected"){
 
 /* University, A-Level and O-Level */
 
- if(role==="student"){
+ 
+if(role==="student"){
 
-  const level=selectedLevel||profile.education_level;
-  const destination=platformUrls[level];
+ const level=selectedLevel||profile.education_level;
+ const destination=platformUrls[level];
 
-  if(!destination){
+ if(!destination){
+
+  message(
+   "We could not identify your section. Please return to the homepage.",
+   "error"
+  );
+
+  return;
+ }
+
+ // University uses secure cross-domain authentication.
+ if(level==="University"){
+
+  message("Preparing secure University access...");
+
+  try{
+
+   const {data:handoff,error:handoffError} =
+    await db.functions.invoke(
+     "university-auth-start"
+    );
+
+   if(
+    handoffError||
+    !handoff||
+    handoff.success!==true||
+    !handoff.code
+   ){
+
+    console.error("University handoff error:",handoffError);
+
+    message(
+     handoff?.error||
+     "Could not prepare University access. Please try again.",
+     "error"
+    );
+
+    return;
+   }
+
+   const universityUrl=new URL(destination);
+
+   universityUrl.searchParams.set(
+    "handoff",
+    handoff.code
+   );
+
+   window.location.replace(universityUrl.toString());
+   return;
+
+  }catch(error){
+
+   console.error("University authentication error:",error);
 
    message(
-    "We could not identify your section. Please return to the homepage.",
+    "University authentication failed. Please try again.",
     "error"
    );
 
    return;
   }
-
-  window.location.replace(destination);
-  return;
  }
+
+ // O-Level and A-Level remain unchanged.
+ window.location.replace(destination);
+ return;
+}
+
 
 /* Tutors retain their existing tutor dashboard. */
 
