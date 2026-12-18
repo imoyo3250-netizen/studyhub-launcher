@@ -1311,7 +1311,23 @@ async function initialiseMentorshipPage(){
  ]);
 }
 
-// The page loads only after student access is approved.
+// Restore the existing Study Hub login session automatically.
+(async function(){
+ try{
+  const session=await getMentorshipSession();
+  if(!session)return;
+
+  mentorshipCurrentUser=session.user;
+  await checkMentorshipAccess();
+
+ }catch(error){
+  console.error("Mentorship session restore:",error);
+  mentorshipAuthMessage(
+   error.message||"Could not restore your session.",
+   "error"
+  );
+ }
+})();
 
 </script>
 </body>
