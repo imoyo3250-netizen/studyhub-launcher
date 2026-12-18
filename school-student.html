@@ -346,12 +346,11 @@ async function verifyAccess(){
   return false;
  }
 
- if(currentProfile.education_level!==LEVEL){
+if(role!=="master_admin" && currentProfile.education_level!==LEVEL){
   await db.auth.signOut();
   setStatus("Your account is registered for a different education level. Please use the correct portal.","error");
   return false;
- }
-
+}
  if(role==="student"){
   setStatus("Checking your "+LEVEL+" subscription...");
   const accessResult=await db.functions.invoke("subscription-access",{
