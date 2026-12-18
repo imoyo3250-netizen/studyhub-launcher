@@ -1522,8 +1522,15 @@ $("backToBrowse").onclick=()=>{
    14. START
 ===================================== */
 
-// Wait for the student to press SIGN IN.
-// Do not automatically check the subscription when the page opens.
+// Restore the existing Study Hub login session automatically.
+checkExistingSession().catch(error=>{
+ console.error("Find Tutor session restore:",error);
+ showMessage(
+  "authMessage",
+  error.message||"Could not restore your session.",
+  "error"
+ );
+});
 </script>
 </body>
 </html>
