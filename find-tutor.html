@@ -441,12 +441,14 @@ async function startApplication(){
   return;
  }
 
- if(String(profile.role||"").toLowerCase()!=="student"){
+const role=String(profile.role||"").toLowerCase();
+
+if(role!=="student" && role!=="master_admin"){
   await db.auth.signOut();
   currentUser=null;
   showMessage("authMessage","This section is available to student accounts only.","error");
   return;
- }
+}
 
  const status=String(profile.account_status||"active").toLowerCase();
 
@@ -456,6 +458,7 @@ async function startApplication(){
   showMessage("authMessage","Your account is not currently active.","error");
   return;
  }
+ if(role==="student"){
 
  // VERIFY SUBSCRIPTION ACCESS
  const {data:accessData,error:accessError}=await db.functions.invoke(
@@ -501,6 +504,7 @@ async function startApplication(){
 
   return;
  }
+}
 
  // ACCESS GRANTED
  $("subscribeButton").classList.add("hidden");
