@@ -543,7 +543,9 @@ async function checkMentorshipAccess(){
   return;
  }
 
- if(String(profile.role||"").toLowerCase()!=="student"){
+ const role=String(profile.role||"").toLowerCase();
+
+if(role!=="student" && role!=="master_admin"){
   await mentorshipDB.auth.signOut();
   mentorshipCurrentUser=null;
 
@@ -552,7 +554,7 @@ async function checkMentorshipAccess(){
    "error"
   );
   return;
- }
+}
 
  if(String(profile.account_status||"active").toLowerCase()!=="active"){
   await mentorshipDB.auth.signOut();
@@ -564,7 +566,7 @@ async function checkMentorshipAccess(){
   );
   return;
  }
-
+if(role==="student"){
  const {data:accessData,error:accessError}=
   await mentorshipDB.functions.invoke(
    "student-area-access",
@@ -606,6 +608,7 @@ async function checkMentorshipAccess(){
 
   return;
  }
+}
 
  // ACCESS GRANTED
 
