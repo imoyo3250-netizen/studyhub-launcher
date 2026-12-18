@@ -536,7 +536,9 @@ async function checkScholarshipAccess() {
     return;
   }
 
-  if (String(profile.role || "").toLowerCase() !== "student") {
+ const role = String(profile.role || "").toLowerCase();
+
+if (role !== "student" && role !== "master_admin") {
     await db.auth.signOut();
     scholarshipCurrentUser = null;
 
@@ -545,7 +547,7 @@ async function checkScholarshipAccess() {
       "error"
     );
     return;
-  }
+}
 
   if (
     String(profile.account_status || "active").toLowerCase() !== "active"
@@ -559,6 +561,7 @@ async function checkScholarshipAccess() {
     );
     return;
   }
+ if (role === "student") {
 
   const { data: accessData, error: accessError } =
     await db.functions.invoke(
@@ -601,6 +604,7 @@ async function checkScholarshipAccess() {
 
     return;
   }
+}
 
   // ACCESS GRANTED
 
