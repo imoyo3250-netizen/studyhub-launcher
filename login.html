@@ -387,6 +387,28 @@ if(selectedLevel){
    5. DASHBOARD
 ====================================== */
 
+async function openMasterAdminUniversity(button){
+ button.disabled=true;
+ button.textContent="Opening University...";
+
+ try{
+  const {data,error}=await db.functions.invoke("university-auth-start");
+
+  if(error||!data||data.success!==true||!data.code){
+   throw new Error(data?.error||error?.message||"University access failed.");
+  }
+
+  const url=new URL(platformUrls["University"]);
+  url.searchParams.set("handoff",data.code);
+  location.assign(url.toString());
+
+ }catch(error){
+  message(error.message||"Could not open University.","error");
+  button.disabled=false;
+  button.textContent="University Student Portal";
+ }
+}
+
 function showDashboard(email,profile){
 
  $("auth").classList.add("hidden");
@@ -401,18 +423,51 @@ function showDashboard(email,profile){
  $("tutorArea").classList.add("hidden");
 
  if(role==="tutor"){
-
-  $("accountInfo").textContent=
-   "Tutor account · "+profile.account_status;
-
+  $("accountInfo").textContent="Tutor account · "+profile.account_status;
   $("tutorArea").classList.remove("hidden");
   return;
  }
 
- $("accountInfo").textContent=
-  "Administrator account · "+profile.account_status;
+ if(role!=="master_admin"){
+  $("accountInfo").textContent="Account · "+(profile.account_status||"active");
+  $("levelInfo").textContent="Your Study Platform";
+  $("studentArea").classList.remove("hidden");
+  return;
+ }
 
- $("levelInfo").textContent="Administrator access";
+ $("accountInfo").textContent="MASTER ADMIN · Universal platform access";
+ $("levelInfo").textContent="Master administrator access — select any platform.";
+
+ const links=$("platformLinks");
+ links.replaceChildren();
+
+ const destinations=[
+  ["O-Level Student Portal","./school-student.html?level=O-Level"],
+  ["A-Level Student Portal","./school-student.html?level=A-Level"],
+  ["Psychometric Tests","./psychometric-tests.html"],
+  ["Online Competition","./online-competition.html"],
+  ["Mentorships","./mentorships.html"],
+  ["Scholarships","./scholarships.html"],
+  ["Find a Tutor","./find-tutor.html"],
+  ["Store / Cart","./store.html"],
+  ["Support Us","./support.html"],
+  ["Administrator Dashboard","./admin-dashboard.html"]
+ ];
+
+ destinations.forEach(([label,href])=>{
+  const a=document.createElement("a");
+  a.className="button primary";
+  a.href=href;
+  a.textContent=label;
+  links.appendChild(a);
+ });
+
+ const universityButton=document.createElement("button");
+ universityButton.className="secondary";
+ universityButton.textContent="University Student Portal";
+ universityButton.onclick=()=>openMasterAdminUniversity(universityButton);
+
+ links.insertBefore(universityButton,links.children[2]);
 
  $("studentArea").classList.remove("hidden");
 }
@@ -562,12 +617,12 @@ async function loadProfile(user){
 
 /* Administrator login */
 
- if(adminRoles.includes(role)&&adminMode){
+if(adminMode&&adminRoles.includes(role)&&role!=="master_admin"){
   location.assign("./admin-dashboard.html");
   return;
- }
+}
 
- if(adminMode){
+if(adminMode&&!adminRoles.includes(role)){
 
   await db.auth.signOut();
 
@@ -577,7 +632,7 @@ async function loadProfile(user){
   );
 
   return;
- }
+}
 
 
 /* Account status verification */
@@ -682,12 +737,11 @@ if(status==="suspended"||status==="rejected"){
    9. DIRECT SECTION REDIRECTION
 ====================================== */
 /* Direct section redirection */
-
- if(returnTo&&role==="student"){
+if(returnTo&&(role==="student"||role==="master_admin")){
 
   window.location.replace(returnTo);
   return;
- }
+}
 
 /* University, A-Level and O-Level */
 
