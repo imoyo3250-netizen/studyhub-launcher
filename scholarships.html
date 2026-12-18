@@ -1073,8 +1073,24 @@ $("tabs").querySelectorAll(".tab").forEach(button=>{
     renderScholarships();
   });
 });
-// Wait for the student to sign in.
-// Scholarships load only after access is approved.
+// Restore the existing Study Hub login session automatically.
+(async function(){
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(!data.session)return;
+
+  scholarshipCurrentUser=data.session.user;
+  await checkScholarshipAccess();
+
+ }catch(error){
+  console.error("Scholarship session restore:",error);
+  scholarshipMessage(
+   error.message||"Could not restore your session.",
+   "error"
+  );
+ }
+})();
 
 </script>
 
