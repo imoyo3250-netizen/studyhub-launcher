@@ -1,23 +1,29 @@
 {
   "id": "./",
-  "name": "Studyhub Zim",
-  "short_name": "Studyhub",
+  "name": "StudyHub Zim",
+  "short_name": "StudyHub",
   "description": "Your learning hub for MedStudy, O Level and A Level.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f5f8fc",
-  "theme_color": "#123b70",
+  "background_color": "#02040a",
+  "theme_color": "#087dff",
   "categories": [
     "education"
   ],
   "icons": [
-  {
-    "src": "./icon.png",
-    "sizes": "512x512",
-    "type": "image/png",
-    "purpose": "any"
-  }
-]
+    {
+      "src": "./studyhub-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
+  ]
+}
