@@ -27,15 +27,12 @@ body{
  display:flex;flex-direction:column
 }
 header{text-align:center;padding:5px 5px clamp(16px,2.5vh,25px)}
-
-/* TOP HOMEPAGE COPYRIGHT */
 .homepage-copyright{
  display:block;width:100%;text-align:center;color:#8492a6;
  font-size:11px;font-weight:400;line-height:1.4;
  padding:2px 5px 8px;margin:0 auto
 }
 .homepage-copyright[hidden]{display:none!important}
-
 .logo{
  width:clamp(76px,12vh,105px);height:clamp(65px,10vh,90px);
  margin:auto;color:#087dff;filter:drop-shadow(0 2px 8px rgba(0,140,255,.4))
@@ -44,7 +41,7 @@ header{text-align:center;padding:5px 5px clamp(16px,2.5vh,25px)}
 h1{font-size:clamp(30px,6vw,48px);font-weight:900;margin-top:5px;text-shadow:0 2px 8px #000}
 .subtitle{font-size:clamp(14px,2.8vw,21px);font-weight:600;margin-top:7px;color:#f3f5fa}
 
-/* NEW: SMART INSTALL BUTTON */
+/* SMART INSTALL BUTTON */
 .install-app-btn{
  display:block;width:min(100%,360px);margin:18px auto 0;
  padding:16px 20px;border:1px solid #36aaff;border-radius:12px;
@@ -53,7 +50,6 @@ h1{font-size:clamp(30px,6vw,48px);font-weight:900;margin-top:5px;text-shadow:0 2
  box-shadow:0 0 18px #087dff55
 }
 .install-app-btn:active{transform:scale(.97)}
-.install-app-btn:disabled{opacity:.75;cursor:default}
 .install-app-message{
  color:#b9d9f5;font-size:12px;text-align:center;
  margin-top:8px;line-height:1.5
@@ -141,7 +137,10 @@ footer{text-align:center;font-size:clamp(10px,1.8vw,13px);color:#8fa5bd;padding:
 }
 #launcherAdOverlay.visible{display:flex}
 .ad-shell{width:100%;max-width:620px;max-height:92vh;overflow:auto;text-align:center}
-.ad-signature{color:#91a8c0;font-size:12px;letter-spacing:.35px;padding:9px 4px;line-height:1.4}
+.ad-signature{
+ color:#91a8c0;font-size:12px;letter-spacing:.35px;
+ padding:9px 4px;line-height:1.4
+}
 .ad-card{
  overflow:hidden;border:1px solid #31516e;border-radius:19px;
  background:linear-gradient(145deg,#12263a,#07111e);
@@ -204,7 +203,6 @@ body.ad-checking #launcherContent{visibility:hidden}
  <h1>Study Hub Zim</h1>
  <p class="subtitle">Learn • Practise • Compete • Grow</p>
 
- <!-- NEW: STUDYHUB ZIM INSTALL BUTTON -->
  <button id="installAppBtn" class="install-app-btn" type="button">
   ⬇ INSTALL STUDYHUB ZIM
  </button>
@@ -457,7 +455,7 @@ if("serviceWorker" in navigator){
  }
 })();
 
-/* NEW: SMART PWA INSTALLATION */
+/* SMART PWA INSTALLATION - HIDE WHEN INSTALLED */
 (function(){
  let deferredInstallPrompt=null;
 
@@ -468,37 +466,41 @@ if("serviceWorker" in navigator){
 
  function isInstalled(){
   return window.matchMedia('(display-mode: standalone)').matches ||
-   window.navigator.standalone===true;
+         window.navigator.standalone===true;
  }
 
- function showInstalled(){
-  installBtn.textContent='✓ STUDYHUB ZIM INSTALLED';
-  installBtn.disabled=true;
-  message.textContent='StudyHub Zim is already installed on this device.';
+ function hideInstallButton(){
+  installBtn.style.display='none';
+  message.style.display='none';
  }
 
+ // Hide button on devices where the app is already installed
  if(isInstalled()){
-  showInstalled();
+  hideInstallButton();
   return;
  }
 
+ // Capture Chrome's native installation prompt
  window.addEventListener('beforeinstallprompt',function(event){
   event.preventDefault();
   deferredInstallPrompt=event;
  });
 
+ // Hide button after successful installation
  window.addEventListener('appinstalled',function(){
   deferredInstallPrompt=null;
-  showInstalled();
+  hideInstallButton();
  });
 
  installBtn.addEventListener('click',async function(){
+
   if(deferredInstallPrompt){
    deferredInstallPrompt.prompt();
+
    const choice=await deferredInstallPrompt.userChoice;
 
    if(choice.outcome==='accepted'){
-    message.textContent='Installation accepted. Welcome to StudyHub Zim!';
+    hideInstallButton();
    }else{
     message.textContent='Installation cancelled. You can try again.';
    }
@@ -508,16 +510,13 @@ if("serviceWorker" in navigator){
   }
 
   if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
-   message.textContent='To install on iPhone: open this page in Safari, tap Share, then Add to Home Screen.';
+   message.textContent=
+    'To install on iPhone: open Safari, tap Share, then Add to Home Screen.';
    return;
   }
 
-  if(isInstalled()){
-   showInstalled();
-   return;
-  }
-
-  message.textContent='If Chrome does not show the install prompt, tap ⋮ and choose Install app or Add to Home screen.';
+  message.textContent=
+   'Open Chrome menu (⋮) and choose Install app or Add to Home screen.';
  });
 })();
 </script>
