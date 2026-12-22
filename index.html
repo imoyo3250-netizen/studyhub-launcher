@@ -391,16 +391,6 @@ body.ad-checking #launcherContent{visibility:hidden}
 </div>
 
 <script>
-function comingSoon(event,service){
- event.preventDefault();
- document.getElementById("noticeText").textContent =
-  service+" is currently being developed. It will be available soon.";
- document.getElementById("notice").style.display="flex";
-}
-function closeNotice(){document.getElementById("notice").style.display="none"}
-document.getElementById("notice").addEventListener("click",function(event){
- if(event.target===this) closeNotice();
-});
 
 /* SUPABASE OPENING ADVERTISEMENT */
 (function(){
