@@ -7,80 +7,208 @@
 <meta name="theme-color" content="#02040a">
 <title>Find a Tutor - Study Hub Zim</title>
 
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:radial-gradient(ellipse at top,#071727,#02060c 55%,#000);
- color:white;font-family:Arial,sans-serif;min-height:100vh
+ margin:0;
+ background:#FFFFFF;
+ color:#171717;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
 }
+
 header{
- padding:22px 15px;text-align:center;
- background:#071321;border-bottom:1px solid #176b91
+ padding:22px 15px;
+ text-align:center;
+ background:#FFFFFF;
+ border-bottom:1px solid #E5E5E5;
 }
-header h1{color:#12d9ed;margin:0 0 7px}
-header p{color:#b9d7eb;margin:0}
+
+header h1{color:#171717;margin:0 0 7px}
+header p{color:#737373;margin:0}
+
 main{max-width:1100px;margin:auto;padding:16px}
+
 .panel{
- background:#0b1d31;border:1px solid #164c70;
- border-radius:13px;padding:17px;margin:14px 0
+ background:#FFFFFF;
+ border:1px solid #E5E5E5;
+ border-radius:13px;
+ padding:17px;
+ margin:14px 0;
+ box-shadow:0 3px 12px rgba(0,0,0,.035);
 }
-h2,h3{color:#12d9ed}
+
+h2,h3{color:#171717}
+
 button,.button{
- display:inline-block;padding:11px 15px;margin:5px 3px;
- border:1px solid #087fff;border-radius:8px;
- background:#073d82;color:white;font-weight:bold;
- cursor:pointer;text-decoration:none
+ display:inline-block;
+ padding:11px 15px;
+ margin:5px 3px;
+ border:1px solid #171717;
+ border-radius:8px;
+ background:#171717;
+ color:#FFFFFF;
+ font-weight:bold;
+ cursor:pointer;
+ text-decoration:none;
 }
+
 button:disabled{opacity:.5;cursor:not-allowed}
-.secondary{background:#092d40;border-color:#287e9e;color:#00d9ed}
+
+.secondary{
+ background:#FFFFFF;
+ border-color:#E5E5E5;
+ color:#171717;
+}
+
 input,select,textarea{
- width:100%;padding:12px;margin:7px 0 13px;
- border:1px solid #31516c;border-radius:8px;
- background:#061323;color:white;font:inherit
+ width:100%;
+ padding:12px;
+ margin:7px 0 13px;
+ border:1.5px solid #8AB8F5;
+ border-radius:8px;
+ background:#EAF3FF;
+ color:#171717;
+ font:inherit;
 }
-label{font-size:13px;color:#dceaf7;font-weight:bold}
+
+input:focus,select:focus,textarea:focus{
+ outline:none;
+ border:2px solid #1677E8;
+ background:#F4F8FF;
+ box-shadow:0 0 0 3px rgba(22,119,232,.12);
+}
+
+label{
+ display:block;
+ font-size:14px;
+ color:#171717;
+ font-weight:bold;
+ margin-bottom:4px;
+}
+
 .hidden{display:none!important}
+
 .tabs{
- display:flex;gap:7px;overflow-x:auto;padding:8px 0
+ display:flex;
+ gap:7px;
+ overflow-x:auto;
+ padding:8px 0;
 }
+
 .tabs button{white-space:nowrap;flex-shrink:0}
-.tabs button.active{background:#087bff;border-color:#55c5ff}
+
+.tabs button.active{
+ background:#1677E8;
+ border-color:#1677E8;
+ color:#FFFFFF;
+}
+
 .grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
- gap:13px
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+ gap:13px;
 }
+
 .tutor-card{
- background:#10263b;border:1px solid #24516d;
- border-radius:12px;padding:15px;min-width:0
+ background:#FFFFFF;
+ border:1px solid #E5E5E5;
+ border-radius:12px;
+ padding:15px;
+ min-width:0;
+ box-shadow:0 2px 8px rgba(0,0,0,.035);
 }
+
 .tutor-card img{
- width:100%;height:190px;object-fit:cover;
- border-radius:9px;background:#061323
+ width:100%;
+ height:190px;
+ object-fit:cover;
+ border-radius:9px;
+ background:#F8F9FA;
 }
+
 .tutor-card h3{margin:10px 0 5px}
-.details{font-size:13px;line-height:1.7;color:#d2e2ef}
-.muted{color:#9fb6c9;font-size:13px;line-height:1.6}
+
+.details{
+ font-size:13px;
+ line-height:1.7;
+ color:#404040;
+}
+
+.muted{
+ color:#737373;
+ font-size:13px;
+ line-height:1.6;
+}
+
 .status{
- padding:12px;border-radius:8px;background:#102b40;
- margin:10px 0;overflow-wrap:anywhere;line-height:1.5
+ padding:12px;
+ border-radius:8px;
+ background:#EAF3FF;
+ color:#1557A0;
+ margin:10px 0;
+ overflow-wrap:anywhere;
+ line-height:1.5;
 }
-.error{background:#481c24;color:#ffd0d0}
-.success{background:#10402e;color:#b7ffdb}
+
+.error{background:#FFF1F1;color:#A32020}
+.success{background:#EFFAF3;color:#176B35}
+
 .profile-image{
- width:110px;height:110px;object-fit:cover;
- border-radius:50%;border:2px solid #12d9ed
+ width:110px;
+ height:110px;
+ object-fit:cover;
+ border-radius:50%;
+ border:2px solid #1677E8;
 }
-.profile-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-hr{border:0;border-top:1px solid #24445d;margin:15px 0}
-.review{padding:12px;background:#10263b;border-radius:8px;margin:9px 0}
-.star{color:#ffd34e;font-size:20px}
+
+.profile-top{
+ display:flex;
+ gap:16px;
+ align-items:center;
+ flex-wrap:wrap;
+}
+
+hr{
+ border:0;
+ border-top:1px solid #E5E5E5;
+ margin:15px 0;
+}
+
+.review{
+ padding:12px;
+ background:#F8F9FA;
+ border:1px solid #E5E5E5;
+ border-radius:8px;
+ margin:9px 0;
+}
+
+.star{color:#D69E00;font-size:20px}
+
 .message-item{
- padding:12px;margin:9px 0;border-radius:9px;
- background:#10263b;border:1px solid #24516d
+ padding:12px;
+ margin:9px 0;
+ border-radius:9px;
+ background:#F8F9FA;
+ border:1px solid #E5E5E5;
+ color:#171717;
 }
-.mine{border-color:#087fff}
-footer{text-align:center;color:#8298ad;padding:20px;font-size:12px}
+
+.mine{
+ border-color:#8AB8F5;
+ background:#EAF3FF;
+}
+
+footer{
+ text-align:center;
+ color:#737373;
+ padding:20px;
+ font-size:12px;
+}
 </style>
+
 </head>
 
 <body>
