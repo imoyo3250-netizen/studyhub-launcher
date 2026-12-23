@@ -4,21 +4,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#020712">
+<meta name="theme-color" content="#ffffff">
 <title>Study Hub Zim | Student Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
- --bg:#020712;--panel:#081a2b;--panel2:#0c263d;
- --blue:#087cff;--cyan:#13d9ee;--text:#f5fbff;
- --muted:#a9bfd0;--line:#155078;
- --green:#35d58a;--red:#ff687e;
+ --bg:#fff;
+ --panel:#f8f9fa;
+ --panel2:#eef4fb;
+ --blue:#1677e8;
+ --cyan:#1677e8;
+ --text:#171717;
+ --muted:#737373;
+ --line:#e5e5e5;
+ --green:#168653;
+ --red:#dc3545;
 }
 *{box-sizing:border-box}
 body{
  margin:0;min-height:100vh;color:var(--text);
- background:radial-gradient(ellipse at 50% -15%,#10395b,transparent 48%),var(--bg);
+ background:var(--bg);
  font-family:Arial,sans-serif;
 }
 button{font:inherit;cursor:pointer}
@@ -27,142 +33,150 @@ header{
  position:sticky;top:0;z-index:10;
  display:flex;justify-content:space-between;align-items:center;
  gap:12px;padding:15px clamp(14px,4vw,42px);
- background:#041321f2;border-bottom:1px solid var(--line);
+ background:#ffffffed;border-bottom:1px solid var(--line);
  backdrop-filter:blur(12px);
 }
-.brand{font-size:19px;font-weight:900;letter-spacing:.5px}
-.brand span{color:var(--cyan)}
+.brand{font-size:19px;font-weight:900;letter-spacing:.5px;color:#171717}
+.brand span{color:var(--blue)}
 .level-pill{
- border:1px solid var(--cyan);color:#bafaff;padding:7px 12px;
- border-radius:25px;font-size:11px;font-weight:bold;
+ border:1px solid var(--blue);color:var(--blue);
+ padding:7px 12px;border-radius:25px;
+ font-size:11px;font-weight:bold;background:#fff;
 }
 .header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 button{
- border:1px solid #1685bd;border-radius:9px;padding:11px 15px;
- color:white;background:linear-gradient(110deg,#075cc0,#073b91);
- font-weight:bold;
+ border:1px solid #171717;border-radius:9px;padding:11px 15px;
+ color:#fff;background:#171717;font-weight:bold;
+ transition:.2s;
 }
-button.secondary{background:#102b43}
-button:hover{filter:brightness(1.2)}
+button.secondary{background:#fff;color:#171717;border:1px solid #171717}
+button:hover{background:var(--blue);border-color:var(--blue);color:#fff}
 main{width:min(1150px,94%);margin:25px auto 60px}
 .hero{
  padding:22px;border:1px solid var(--line);border-radius:17px;
- background:linear-gradient(130deg,#0b2035,#071321);
- box-shadow:0 0 25px #087cff18;margin-bottom:20px;
+ background:#f8f9fa;box-shadow:0 3px 14px #00000008;
+ margin-bottom:20px;
 }
-.hero h1{margin:0 0 8px;color:var(--cyan);font-size:clamp(23px,4vw,32px)}
+.hero h1{margin:0 0 8px;color:#171717;font-size:clamp(23px,4vw,32px)}
 .hero p{margin:0;color:var(--muted);line-height:1.5}
-#welcome{font-weight:bold;color:white;margin-top:12px}
+#welcome{font-weight:bold;color:#171717;margin-top:12px}
 .section-heading{
  display:flex;justify-content:space-between;align-items:center;
  gap:10px;flex-wrap:wrap;margin:25px 0 13px;
 }
-.section-heading h2{font-size:19px;margin:0}
+.section-heading h2{font-size:19px;margin:0;color:#171717}
 .section-heading p{font-size:12px;color:var(--muted);margin:5px 0 0}
 .discussion-feature{
  position:relative;overflow:hidden;display:block;width:100%;
- text-align:left;padding:22px;border:1px solid #078fff;
- border-radius:17px;
- background:radial-gradient(circle at 90% 10%,#087cff45,transparent 40%),linear-gradient(120deg,#092b49,#071525);
- box-shadow:0 0 22px #087cff30;transition:.2s;
+ text-align:left;padding:22px;border:1px solid #171717;
+ border-radius:17px;background:#f8f9fa;
+ box-shadow:0 3px 12px #00000008;transition:.2s;color:#171717;
 }
-.discussion-feature:hover{transform:translateY(-2px);box-shadow:0 0 30px #08baff55}
+.discussion-feature:hover{
+ transform:translateY(-2px);border-color:var(--blue);
+ box-shadow:0 5px 18px #1677e81a;
+}
 .discussion-top{display:flex;align-items:center;gap:15px}
 .discussion-icon{
  width:58px;height:58px;flex-shrink:0;display:grid;place-items:center;
- border-radius:15px;background:#103b60;border:1px solid #168fff;font-size:30px;
+ border-radius:15px;background:#eaf3ff;border:1px solid #8ab8f5;
+ font-size:30px;
 }
-.discussion-feature h2{margin:0 0 7px;font-size:clamp(18px,3vw,24px);color:#fff}
-.discussion-feature p{margin:0;color:#b8d2e7;line-height:1.5;font-size:13px}
+.discussion-feature h2{margin:0 0 7px;font-size:clamp(18px,3vw,24px);color:#171717}
+.discussion-feature p{margin:0;color:#555;line-height:1.5;font-size:13px}
 .live-label{
  display:inline-block;margin-top:15px;padding:6px 10px;
- border:1px solid #087fff;border-radius:20px;color:#9deeff;
- font-size:10px;font-weight:bold;letter-spacing:.5px;
+ border:1px solid var(--blue);border-radius:20px;color:var(--blue);
+ background:#fff;font-size:10px;font-weight:bold;letter-spacing:.5px;
 }
 .open-rooms{
  display:flex;justify-content:space-between;align-items:center;
  gap:10px;margin-top:17px;padding-top:13px;
- border-top:1px solid #1b537b;color:var(--cyan);
+ border-top:1px solid var(--line);color:var(--blue);
  font-weight:bold;font-size:13px;
 }
 #roomsPanel{
  margin-top:15px;padding:18px;border:1px solid var(--line);
- border-radius:15px;background:#071725;
+ border-radius:15px;background:#f8f9fa;color:#171717;
 }
 .room-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .room-card{
- padding:16px;border:1px solid #17618a;border-radius:13px;
- background:linear-gradient(145deg,#102b43,#071523);
+ padding:16px;border:1px solid var(--line);border-radius:13px;
+ background:#fff;color:#171717;
 }
 .room-icon{font-size:25px;margin-bottom:10px}
-.room-card h3{margin:0 0 7px;font-size:16px}
+.room-card h3{margin:0 0 7px;font-size:16px;color:#171717}
 .room-card p{color:var(--muted);font-size:12px;line-height:1.5;min-height:35px}
 .room-features{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 13px}
-.feature-chip{background:#123b56;color:#bcecff;padding:5px 8px;border-radius:20px;font-size:10px}
+.feature-chip{
+ background:#eaf3ff;color:#1559a6;padding:5px 8px;
+ border-radius:20px;font-size:10px;
+}
 .room-card button{width:100%}
 .folder-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
 .folder-card{
  padding:18px;border:1px solid var(--line);border-radius:14px;
- background:linear-gradient(145deg,#102b43,#071523);transition:.2s;
+ background:#fff;color:#171717;transition:.2s;
 }
-.folder-card:hover{border-color:var(--cyan);box-shadow:0 0 16px #087cff22;transform:translateY(-2px)}
+.folder-card:hover{
+ border-color:var(--blue);box-shadow:0 4px 15px #1677e81a;
+ transform:translateY(-2px);
+}
 .folder-icon{font-size:30px;margin-bottom:12px}
-.folder-card h3{margin:0 0 8px;font-size:17px}
+.folder-card h3{margin:0 0 8px;font-size:17px;color:#171717}
 .folder-card p{color:var(--muted);font-size:12px;line-height:1.5;min-height:34px}
 .folder-card button{width:100%;margin-top:8px}
 .content-panel{
  margin-top:20px;padding:18px;border:1px solid var(--line);
- border-radius:15px;background:#071725;
+ border-radius:15px;background:#f8f9fa;color:#171717;
 }
-.content-panel h2{color:var(--cyan);margin:0 0 8px}
+.content-panel h2{color:#171717;margin:0 0 8px}
 .content-description{color:var(--muted);font-size:13px;margin:0 0 15px}
-.content-subheading{color:#c9efff;font-size:14px;margin:22px 0 8px}
+.content-subheading{color:#333;font-size:14px;margin:22px 0 8px}
 .content-row{
  display:flex;align-items:center;justify-content:space-between;
- gap:12px;padding:14px 0;border-bottom:1px solid #183b57;
+ gap:12px;padding:14px 0;border-bottom:1px solid var(--line);
 }
 .content-row:last-child{border-bottom:0}
 .content-info{min-width:0}
-.content-info strong{display:block;overflow-wrap:anywhere}
+.content-info strong{display:block;overflow-wrap:anywhere;color:#171717}
 .content-info small{display:block;color:var(--muted);margin-top:5px;line-height:1.4}
 .content-row button{flex-shrink:0}
 .empty{
  padding:20px;text-align:center;color:var(--muted);
- border:1px dashed #315a78;border-radius:11px;
+ border:1px dashed #b8c5d3;border-radius:11px;background:#fff;
 }
 .status{
  margin:14px 0;min-height:20px;color:var(--muted);
  font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;
 }
-.status.error{color:#ff929f}
-.status.success{color:#7cf0b5}
+.status.error{color:var(--red)}
+.status.success{color:var(--green)}
 .back-button{margin-bottom:15px}
 .hidden{display:none!important}
-
-/* MATERIAL PREVIEW */
 .preview-panel{
- margin-top:20px;padding:16px;border:1px solid #1685bd;
- border-radius:14px;background:#041321;
+ margin-top:20px;padding:16px;border:1px solid var(--line);
+ border-radius:14px;background:#f8f9fa;color:#171717;
 }
 .preview-toolbar{
  display:flex;justify-content:space-between;align-items:center;
  gap:10px;flex-wrap:wrap;margin-bottom:12px;
 }
-.preview-toolbar h3{margin:0;color:var(--cyan);font-size:16px}
+.preview-toolbar h3{margin:0;color:#171717;font-size:16px}
 .preview-frame{
  width:100%;height:75vh;min-height:420px;
- border:1px solid #315a78;border-radius:9px;background:white;
+ border:1px solid var(--line);border-radius:9px;background:white;
 }
 .preview-image{display:block;max-width:100%;max-height:75vh;margin:auto}
 .preview-text{
  white-space:pre-wrap;overflow:auto;max-height:70vh;
- background:#fff;color:#111;padding:18px;border-radius:9px;
+ background:#fff;color:#171717;padding:18px;border-radius:9px;
  font-family:Arial,sans-serif;line-height:1.6;
 }
 .preview-message{color:var(--muted);font-size:13px;line-height:1.5}
 footer{
- text-align:center;color:#7895aa;font-size:11px;
- padding:25px 10px;border-top:1px solid #14334b;margin-top:45px;
+ text-align:center;color:var(--muted);font-size:11px;
+ padding:25px 10px;border-top:1px solid var(--line);margin-top:45px;
 }
 @media(max-width:560px){
  header{align-items:flex-start}
@@ -252,7 +266,7 @@ footer{
 <script>
 "use strict";
 
-/* CODE 14A — CONFIGURATION */
+/* CONFIGURATION */
 
 const SUPABASE_URL="https://igxmvgcqpcngkzrppqms.supabase.co";
 const SUPABASE_KEY="sb_publishable_EtS5E2K4bnibaqkZSoTQiQ_SQCUf6-b";
@@ -265,10 +279,10 @@ const LEVEL=
 
 if(!LEVEL){
  document.body.innerHTML=
- '<div style="padding:30px;color:white;background:#020712;min-height:100vh;font-family:Arial">'+
+ '<div style="padding:30px;color:#171717;background:#fff;min-height:100vh;font-family:Arial">'+
  '<h2>Invalid student portal</h2>'+
  '<p>Please enter through the correct O-Level or A-Level login page.</p>'+
- '<a style="color:#13d9ee" href="./index.html">Return to homepage</a></div>';
+ '<a style="color:#1677e8" href="./index.html">Return to homepage</a></div>';
  throw new Error("Missing or invalid education level.");
 }
 
@@ -299,7 +313,7 @@ let roomSettings=null;
 let currentPreviewUrl=null;
 let currentDownloadUrl=null;
 
-/* CODE 14B — PAGE SETUP */
+/* PAGE SETUP */
 
 $("pageTitle").textContent=LEVEL+" Student Portal";
 $("levelPill").textContent=LEVEL.toUpperCase();
@@ -314,7 +328,7 @@ function loginAgain(){
  location.replace("./login.html?level="+encodeURIComponent(LEVEL));
 }
 
-/* CODE 14C — ACCOUNT AND SUBSCRIPTION */
+/* ACCOUNT AND SUBSCRIPTION */
 
 async function verifyAccess(){
  const sessionResult=await db.auth.getSession();
@@ -346,11 +360,12 @@ async function verifyAccess(){
   return false;
  }
 
-if(role!=="master_admin" && currentProfile.education_level!==LEVEL){
+ if(role!=="master_admin" && currentProfile.education_level!==LEVEL){
   await db.auth.signOut();
   setStatus("Your account is registered for a different education level. Please use the correct portal.","error");
   return false;
-}
+ }
+
  if(role==="student"){
   setStatus("Checking your "+LEVEL+" subscription...");
   const accessResult=await db.functions.invoke("subscription-access",{
@@ -373,7 +388,7 @@ if(role!=="master_admin" && currentProfile.education_level!==LEVEL){
  return true;
 }
 
-/* CODE 14D — SUBJECT FOLDERS */
+/* SUBJECT FOLDERS */
 
 async function loadFolders(){
  setStatus("Loading your subject folders...");
@@ -428,7 +443,7 @@ function renderFolders(){
  });
 }
 
-/* CODE 14E — OPEN SUBJECT FOLDER */
+/* OPEN SUBJECT FOLDER */
 
 async function openFolder(folder){
  currentFolder=folder;
@@ -447,7 +462,7 @@ async function openFolder(folder){
  await Promise.all([loadTests(folder),loadResources(folder)]);
 }
 
-/* CODE 14F — FILE TYPE AND PREVIEW HANDLING */
+/* FILE TYPE AND PREVIEW HANDLING */
 
 function getFileExtension(path){
  return String(path||"").split("?")[0].split("#")[0].split(".").pop().toLowerCase();
@@ -595,7 +610,7 @@ async function openPrivateFile(bucket,path,button,label){
  }
 }
 
-/* CODE 14G — LOAD PUBLISHED TESTS */
+/* LOAD PUBLISHED TESTS */
 
 async function loadTests(folder){
  const list=$("testList");
@@ -644,7 +659,7 @@ async function loadTests(folder){
  });
 }
 
-/* CODE 14H — LOAD LEARNING MATERIALS */
+/* LOAD LEARNING MATERIALS */
 
 async function loadResources(folder){
  const list=$("resourceList");
@@ -694,7 +709,7 @@ async function loadResources(folder){
  });
 }
 
-/* CODE 14I — DISCUSSION ROOM SETTINGS */
+/* DISCUSSION ROOM SETTINGS */
 
 async function loadRoomSettings(){
  const result=await db.from("school_discussion_settings")
@@ -712,7 +727,7 @@ async function loadRoomSettings(){
  };
 }
 
-/* CODE 14J — LOAD DISCUSSION ROOMS */
+/* LOAD DISCUSSION ROOMS */
 
 async function loadRooms(){
  const grid=$("roomGrid");
@@ -777,7 +792,7 @@ async function loadRooms(){
  });
 }
 
-/* CODE 14K — JOIN MIROTALK */
+/* JOIN MIROTALK */
 
 function joinRoom(room,button){
  const base=roomSettings?.mirotalk_base_url||"https://p2p.mirotalk.com/join";
@@ -795,7 +810,7 @@ function joinRoom(room,button){
  }
 }
 
-/* CODE 14L — NAVIGATION */
+/* NAVIGATION */
 
 $("discussionToggle").addEventListener("click",async()=>{
  const panel=$("roomsPanel");
@@ -824,7 +839,7 @@ $("backButton").addEventListener("click",()=>{
 
 $("closePreview").addEventListener("click",closeMaterialPreview);
 
-/* CODE 14M — SIGN OUT */
+/* SIGN OUT */
 
 $("logoutButton").addEventListener("click",async()=>{
  $("logoutButton").disabled=true;
@@ -843,7 +858,7 @@ $("logoutButton").addEventListener("click",async()=>{
  location.replace("./index.html");
 });
 
-/* CODE 14N — START PAGE */
+/* START PAGE */
 
 (async()=>{
  try{
